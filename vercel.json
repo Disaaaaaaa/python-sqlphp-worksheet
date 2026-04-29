@@ -4,8 +4,15 @@
     { "source": "/", "destination": "/index.html" },
     { "source": "/auth", "destination": "/auth.html" },
     { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/pseudocode", "destination": "/pseudocode_guide.html" },
-    { "source": "/sql-practice", "destination": "/sql practice.html" },
-    { "source": "/php-js-practice", "destination": "/php_js_40_tasks (1).html" }
+    { "source": "/pseudocode", "destination": "/pseudocode.html" },
+    { "source": "/sql-practice", "destination": "/sql-practice.html" },
+    { "source": "/php-js-practice", "destination": "/php-js-practice.html" },
+    { "source": "/sql-theory", "destination": "/sql-theory.html" },
+    { "source": "/algorithms", "destination": "/algorithms.html" },
+    { "source": "/paradigms", "destination": "/paradigms.html" },
+    { "source": "/systems", "destination": "/systems.html" },
+    { "source": "/mobile", "destination": "/mobile.html" },
+    { "source": "/scripting", "destination": "/scripting.html" },
+    { "source": "/web", "destination": "/web.html" }
   ]
 }
