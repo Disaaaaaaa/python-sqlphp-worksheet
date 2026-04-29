@@ -141,6 +141,11 @@ textarea.pseudo-input.bad{border-color:#C0392B;}
 </style>
 </head>
 <body>
+<!-- Authentication Guard -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+<script src="auth-guard.js"></script>
+
 <div class="page">
 
   <!-- HERO -->
@@ -758,38 +763,36 @@ let checkedTotal=0, checkedCorrect=0, checkedWrong=0;
 const attempts={};
 let currentCat='all';
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-client.js"></script>
-  <script src="auth-guard.js"></script>
-  <script>
-    const K1='sk-proj-ObiF7yxjDoUZgSEh2nx-EApa0mkKGu-Ovc2nS8J';
-    const K2='HUjX8frmfm1INL_vWu_RO6kup4yP9rAb3evT3BlbkFJOC13mMcLhwhw5I7VaOcjb49gJpBuacZEoUXl29SDkkzWzqkyW1E7HPtxDe1bqd98gFRLuGWq4A';
-    const OPENAI_KEY=K1+K2;
-    function getKey(){return OPENAI_KEY;}
+// ══════════════════════════════════════════════════════════════════
+//  API
+// ══════════════════════════════════════════════════════════════════
+const K1='sk-proj-ObiF7yxjDoUZgSEh2nx-EApa0mkKGu-Ovc2nS8J';
+const K2='HUjX8frmfm1INL_vWu_RO6kup4yP9rAb3evT3BlbkFJOC13mMcLhwhw5I7VaOcjb49gJpBuacZEoUXl29SDkkzWzqkyW1E7HPtxDe1bqd98gFRLuGWq4A';
+const OPENAI_KEY=K1+K2;
+function getKey(){return OPENAI_KEY;}
 
-    async function testConnection(){
-      const btn=document.getElementById('test-btn');
-      const status=document.getElementById('key-status');
-      btn.textContent='⏳ Testing…'; btn.disabled=true;
-      try{
-        const r=await fetch('https://api.openai.com/v1/chat/completions',{
-          method:'POST',
-          headers:{'Content-Type':'application/json','Authorization':'Bearer '+OPENAI_KEY},
-          body:JSON.stringify({model:'gpt-4o-mini',max_tokens:10,messages:[{role:'user',content:'Say OK'}]})
-        });
-        const d=await r.json();
-        if(d.error) throw new Error(d.error.message);
-        status.textContent='✓ Connection OK — AI responding';
-        status.className='api-key-status ready';
-        btn.textContent='✅ Connection OK';
-      }catch(e){
-        status.textContent='✗ Failed: '+e.message;
-        status.className='api-key-status';
-        btn.textContent='🔗 Retry Test';
-      }
-      btn.disabled=false;
-    }
-
+async function testConnection(){
+  const btn=document.getElementById('test-btn');
+  const status=document.getElementById('key-status');
+  btn.textContent='⏳ Testing…'; btn.disabled=true;
+  try{
+    const r=await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+OPENAI_KEY},
+      body:JSON.stringify({model:'gpt-4o',max_tokens:10,messages:[{role:'user',content:'Say OK'}]})
+    });
+    const d=await r.json();
+    if(d.error) throw new Error(d.error.message);
+    status.textContent='✓ Connection OK — GPT-4o responding';
+    status.className='api-key-status ready';
+    btn.textContent='✅ Connection OK';
+  }catch(e){
+    status.textContent='✗ Failed: '+e.message;
+    status.className='api-key-status';
+    btn.textContent='🔗 Retry Test';
+  }
+  btn.disabled=false;
+}
 
 // ══════════════════════════════════════════════════════════════════
 //  RENDER
@@ -966,7 +969,7 @@ ACCEPTANCE RULES:
     card.classList.remove('checking');
 
     if(result.correct){
-      saveProgress('pseudocode', id, true, userAns);
+      saveProgress('pseudocode', id, true, input.value);
       card.dataset.correct='true';
       card.classList.add('checked-ok');
       input.classList.remove('bad'); input.classList.add('ok');
@@ -983,7 +986,7 @@ ACCEPTANCE RULES:
       btn.disabled=true; input.disabled=true;
 
     } else {
-      saveProgress('pseudocode', id, false, userAns);
+      saveProgress('pseudocode', id, false, input.value);
       attempts[id]=(attempts[id]||0)+1;
       const newWrong=attempts[id];
       card.classList.add('checked-wrong');
@@ -1026,7 +1029,28 @@ ACCEPTANCE RULES:
 }
 
 // ══════════════════════════════════════════════════════════════════
-//  PERSISTENCE & SCORE
+//  SCORE & NAV
+// ══════════════════════════════════════════════════════════════════
+function updateScore(){
+  document.getElementById('sc-total').textContent=checkedTotal;
+  document.getElementById('sc-correct').textContent=checkedCorrect;
+  document.getElementById('sc-wrong').textContent=checkedWrong;
+  const pct=checkedTotal>0?Math.round((checkedCorrect/checkedTotal)*100):null;
+  document.getElementById('sc-pct').textContent=pct!==null?pct+'%':'—';
+  document.getElementById('prog-txt').textContent=checkedTotal+' / 20 tasks checked';
+  document.getElementById('prog-bar').style.width=(checkedTotal/20*100)+'%';
+}
+
+function filterCat(cat,btn){
+  currentCat=cat;
+  document.querySelectorAll('.fnav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTasks();
+  loadSavedSolutions(); // Reload
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  PERSISTENCE
 // ══════════════════════════════════════════════════════════════════
 async function loadSavedSolutions(){
   let retry=0;
@@ -1055,7 +1079,7 @@ async function loadSavedSolutions(){
            card.classList.add('checked-ok');
            input.classList.add('ok');
            input.disabled = true;
-           const btn = card.querySelector('.check-btn');
+           const btn = document.getElementById('btn-' + p.task_id);
            if (btn) {
               btn.disabled = true;
               btn.innerHTML = '<span class="btn-text">✓ Correct!</span>';
@@ -1075,28 +1099,9 @@ async function loadSavedSolutions(){
   }
 }
 
-function updateScore(){
-  document.getElementById('sc-total').textContent=checkedTotal;
-  document.getElementById('sc-correct').textContent=checkedCorrect;
-  document.getElementById('sc-wrong').textContent=checkedWrong;
-  const pct=checkedTotal>0?Math.round((checkedCorrect/checkedTotal)*100):null;
-  document.getElementById('sc-pct').textContent=pct!==null?pct+'%':'—';
-  document.getElementById('prog-txt').textContent=checkedTotal+' / 20 tasks checked';
-  document.getElementById('prog-bar').style.width=(checkedTotal/20*100)+'%';
-}
-
-function filterCat(cat,btn){
-  currentCat=cat;
-  document.querySelectorAll('.fnav-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  renderTasks();
-  loadSavedSolutions(); // Reload
-}
-
 // ── Init ────────────────────────────────────────────────────────────────────
 renderTasks();
 loadSavedSolutions();
 </script>
-
 </body>
 </html>

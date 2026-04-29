@@ -356,6 +356,25 @@
 
     <div class="section-title" style="margin-top: 3.5rem;">Interactive Practice</div>
     <div class="module-grid">
+        <!-- Practice: Pseudocode 20 Tasks -->
+        <a href="pseudocode-practice.html" class="module-card" id="pseudocode-practice-card">
+            <div class="module-icon"><span>📝</span></div>
+            <h2>Pseudocode Practice (20 Tasks)</h2>
+            <p>Master standard generic pseudocode directly in your browser with AI trace tables.</p>
+            <div class="progress-container" style="margin-bottom: 12px; display:none;" id="pseudocode-progress">
+                <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; margin-bottom:4px;">
+                    <span>PROGRESS</span><span id="pseudocode-pct">0%</span>
+                </div>
+                <div style="background:#eee; height:6px; border-radius:3px; overflow:hidden;">
+                    <div id="pseudocode-bar" style="background:var(--green); height:100%; width:0%; transition:width 0.5s;"></div>
+                </div>
+            </div>
+            <div class="module-meta">
+                <span class="badge badge-practice">Practice</span>
+                <span class="badge badge-exam">20 Tasks</span>
+            </div>
+        </a>
+
         <!-- Practice: SQL 40 Tasks -->
         <a href="sql-practice.html" class="module-card" id="sql-practice-card">
             <div class="module-icon"><span>🤖</span></div>
@@ -393,25 +412,6 @@
                 <span class="badge badge-exam">40 Tasks</span>
             </div>
         </a>
-
-        <!-- Practice: Pseudocode 20 Tasks -->
-        <a href="pseudocode-practice.html" class="module-card" id="pseudocode-practice-card">
-            <div class="module-icon"><span>📝</span></div>
-            <h2>Pseudocode Practice (20 Tasks)</h2>
-            <p>Master algorithm logic with BEGIN/END syntax and AI-powered progressive hints.</p>
-            <div class="progress-container" style="margin-bottom: 12px; display:none;" id="pseudocode-progress">
-                <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; margin-bottom:4px;">
-                    <span>PROGRESS</span><span id="pseudocode-pct">0%</span>
-                </div>
-                <div style="background:#eee; height:6px; border-radius:3px; overflow:hidden;">
-                    <div id="pseudocode-bar" style="background:var(--accent2); height:100%; width:0%; transition:width 0.5s;"></div>
-                </div>
-            </div>
-            <div class="module-meta">
-                <span class="badge badge-practice">Interactive</span>
-                <span class="badge badge-exam">20 Challenges</span>
-            </div>
-        </a>
     </div>
 
     <footer>
@@ -446,20 +446,36 @@
 
             if (error) throw error;
 
-            // Process SQL progress
-            const sqlTasks = data.filter(d => d.practice_type === 'sql');
-            const sqlUnique = new Set(sqlTasks.map(t => t.task_id)).size;
-            updateCardProgress('sql', sqlUnique, 40);
+            // Track completions per practice type
+            let sqlCompleted = 0;
+            let phpJsCompleted = 0;
+            let pseudoCompleted = 0;
 
-            // Process PHP/JS progress
-            const phpTasks = data.filter(d => d.practice_type === 'php_js');
-            const phpUnique = new Set(phpTasks.map(t => t.task_id)).size;
-            updateCardProgress('php-js', phpUnique, 40);
+            if (data) {
+                data.forEach(task => {
+                    if (task.practice_type === 'sql') sqlCompleted++;
+                    if (task.practice_type === 'php_js') phpJsCompleted++;
+                    if (task.practice_type === 'pseudocode') pseudoCompleted++;
+                });
+            }
 
-            // Process Pseudocode progress
-            const pseudoTasks = data.filter(d => d.practice_type === 'pseudocode');
-            const pseudoUnique = new Set(pseudoTasks.map(t => t.task_id)).size;
-            updateCardProgress('pseudocode', pseudoUnique, 20);
+            // Update SQL Progress (40 tasks max)
+            const sqlPct = Math.min(100, Math.round((sqlCompleted / 40) * 100));
+            document.getElementById('sql-progress').style.display = 'block';
+            document.getElementById('sql-pct').textContent = sqlPct + '%';
+            document.getElementById('sql-bar').style.width = sqlPct + '%';
+
+            // Update PHP/JS Progress (40 tasks max)
+            const phpPct = Math.min(100, Math.round((phpJsCompleted / 40) * 100));
+            document.getElementById('php-js-progress').style.display = 'block';
+            document.getElementById('php-js-pct').textContent = phpPct + '%';
+            document.getElementById('php-js-bar').style.width = phpPct + '%';
+
+            // Update Pseudocode Progress (20 tasks max)
+            const pseudoPct = Math.min(100, Math.round((pseudoCompleted / 20) * 100));
+            document.getElementById('pseudocode-progress').style.display = 'block';
+            document.getElementById('pseudocode-pct').textContent = pseudoPct + '%';
+            document.getElementById('pseudocode-bar').style.width = pseudoPct + '%';
 
         } catch (e) {
             console.error("Dashboard progress failed:", e);

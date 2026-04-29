@@ -59,7 +59,7 @@
 
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 20px;
             margin-bottom: 2rem;
         }
@@ -167,7 +167,7 @@
                 </div>
                 <div class="stat-card">
                     <div class="stat-val" id="avg-pseudo">0%</div>
-                    <div class="stat-label">Avg Pseudocode Progress</div>
+                    <div class="stat-label">Avg Pseudo Progress</div>
                 </div>
             </div>
 
@@ -178,7 +178,7 @@
                             <th>Student Email</th>
                             <th>SQL Mastery</th>
                             <th>PHP & JS Mastery</th>
-                            <th>Pseudocode</th>
+                            <th>Pseudocode Mastery</th>
                             <th>Last Active</th>
                         </tr>
                     </thead>
@@ -285,8 +285,8 @@
                         <span style="font-size:11px; color:#999; margin-left:8px;">${userPhpCount}/40</span>
                     </td>
                     <td>
-                        <span class="prog-badge" style="background:#EEEDFE; color:#26215C;">${pseudoPct}%</span>
-                        <div class="progress-bar-bg"><div class="progress-fill" style="width:${pseudoPct}%; background:#3C3489;"></div></div>
+                        <span class="prog-badge prog-php" style="background:#EAF3DE; color:#27500A;">${pseudoPct}%</span>
+                        <div class="progress-bar-bg"><div class="progress-fill" style="width:${pseudoPct}%; background:#27500A;"></div></div>
                         <span style="font-size:11px; color:#999; margin-left:8px;">${userPseudoCount}/20</span>
                     </td>
                     <td class="time-cell">${new Date(user.last_active).toLocaleString()}</td>
