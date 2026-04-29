@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Supabase Auth -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+<script src="auth-guard.js"></script>
+<title>CS — Pseudocode · Complete Algorithm Guide · Cambridge AS &amp; A Level</title>
+<style>
+:root{
+  --green:#1D9E75;--blue:#185FA5;--purple:#3C3489;--orange:#D85A30;--amber:#BA7517;
+  --ps:#0A4C7A;--algo:#5E2D8B;
+  --font-sans:system-ui,-apple-system,sans-serif;
+  --font-mono:'Courier New',Courier,monospace;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);color:#1a1a1a;background:#f0f2f5;min-height:100vh;}
+.page{max-width:980px;margin:0 auto;padding:1rem 0.75rem 5rem;}
+.hero{background:linear-gradient(135deg,#091E42 0%,#0A4C7A 38%,#5E2D8B 72%,#1D9E75 100%);border-radius:22px;padding:2.8rem 2.2rem 2.2rem;margin-bottom:1.6rem;color:white;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-50px;right:-50px;width:220px;height:220px;background:rgba(255,255,255,0.05);border-radius:50%;}
+.hero::after{content:'';position:absolute;bottom:-70px;left:-40px;width:260px;height:260px;background:rgba(255,255,255,0.04);border-radius:50%;}
+.hero-inner{position:relative;z-index:1;}
+.hero-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;opacity:.7;margin-bottom:.5rem;}
+.hero h1{font-size:28px;font-weight:800;margin-bottom:.5rem;line-height:1.25;}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#7BFFD4,#C4B5FD);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:14.5px;opacity:.88;max-width:640px;line-height:1.6;}
+.hero-tags{display:flex;gap:8px;margin-top:1.2rem;flex-wrap:wrap;}
+.htag{background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);border-radius:20px;padding:5px 14px;font-size:11.5px;font-weight:600;backdrop-filter:blur(4px);}
+.nav{display:flex;gap:5px;margin-bottom:1.5rem;flex-wrap:wrap;background:white;padding:10px;border-radius:var(--radius);box-shadow:0 2px 12px rgba(0,0,0,0.08);}
+.nav-btn{background:#f4f4f6;border:1.5px solid #e2e2e6;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:600;cursor:pointer;color:#555;transition:all .2s;white-space:nowrap;}
+.nav-btn:hover{background:#185FA5;color:white;border-color:#185FA5;transform:translateY(-1px);box-shadow:0 4px 12px rgba(24,95,165,.3);}
+.nav-btn.active{background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-color:transparent;box-shadow:0 4px 14px rgba(29,158,117,.35);}
+.section{display:none;}.section.active{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.lo-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:1.6rem;padding-bottom:1.1rem;border-bottom:2.5px solid #e8e8e8;flex-wrap:wrap;}
+.lo-pill{display:flex;flex-direction:column;gap:4px;flex-shrink:0;}
+.lo-badge{background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-radius:10px;padding:7px 18px;font-size:13px;font-weight:700;box-shadow:0 3px 10px rgba(29,158,117,.3);text-align:center;}
+.lo-code-row{display:flex;gap:5px;flex-wrap:wrap;}
+.lo-code{font-size:10.5px;background:#EEEDFE;color:#26215C;border-radius:7px;padding:3px 9px;font-weight:700;border:1px solid #AFA9EC;display:inline-block;}
+.lo-title{flex:1;}
+.lo-title h2{font-size:20px;font-weight:700;line-height:1.35;margin-bottom:.25rem;}
+.lo-title p{font-size:13px;color:#666;line-height:1.5;}
+.outcomes-box{background:linear-gradient(135deg,#F0FAF6,#E6F4FB);border:1.5px solid #5DCAA5;border-radius:var(--radius);padding:1.2rem 1.4rem;margin-bottom:1.3rem;}
+.outcomes-box h4{font-size:11.5px;font-weight:800;color:#085041;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.7rem;}
+.outcomes-box ul{list-style:none;}
+.outcomes-box ul li{font-size:13px;color:#0C447C;padding:4px 0 4px 22px;position:relative;line-height:1.55;}
+.outcomes-box ul li::before{content:'🎯';position:absolute;left:0;font-size:11px;top:5px;}
+.card{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:1.5rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.card h3{font-size:16px;font-weight:700;margin-bottom:1rem;color:#111;display:flex;align-items:center;gap:8px;}
+.card h3 .icon{font-size:20px;}
+.card.ps-card{border-left:5px solid #0A4C7A;}
+.card.sel-card{border-left:5px solid #5E2D8B;}
+.card.loop-card{border-left:5px solid #1D9E75;}
+.card.sub-card{border-left:5px solid #D85A30;}
+.card.arr-card{border-left:5px solid #BA7517;}
+.card.file-card{border-left:5px solid #3C3489;}
+.theory-p{font-size:14px;line-height:1.85;color:#333;margin-bottom:.9rem;}
+.key-term{font-weight:700;color:#185FA5;background:#E6F1FB;padding:1px 5px;border-radius:4px;}
+.key-term.green{color:#0A7C5A;background:#E6F9F1;}
+.key-term.purple{color:#5E2D8B;background:#F3ECFD;}
+.key-term.red{color:#C0392B;background:#FDEDEB;}
+.key-term.amber{color:#8A6000;background:#FFF8E6;}
+.callout{border-radius:12px;padding:1rem 1.1rem;margin:.9rem 0;font-size:13.5px;line-height:1.7;}
+.callout .callout-label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;margin-bottom:.45rem;}
+.callout.tip{background:#FFF8E6;border:1.5px solid #F5C842;}.callout.tip .callout-label{color:#8A6000;}
+.callout.info{background:#E6F4FB;border:1.5px solid #7ABBDD;}.callout.info .callout-label{color:#185FA5;}
+.callout.warn{background:#FFF0DC;border:1.5px solid #EF9F27;}.callout.warn .callout-label{color:#BA7517;}
+.callout.danger{background:#FDEDEB;border:1.5px solid #E8A48B;}.callout.danger .callout-label{color:#C0392B;}
+.callout.success{background:#EAF3DE;border:1.5px solid #7DC55A;}.callout.success .callout-label{color:#27500A;}
+.callout.purple{background:#F3ECFD;border:1.5px solid #C89FE8;}.callout.purple .callout-label{color:#5E2D8B;}
+pre{background:#16213E;color:#E0E0E0;border-radius:12px;padding:1.2rem 1rem;font-family:var(--font-mono);font-size:12.5px;line-height:1.85;overflow-x:auto;margin:.9rem 0;}
+pre.bad{background:#2A0F0F;border:1.5px solid #7A2020;}
+pre.good{background:#0A2018;border:1.5px solid #207A40;}
+code{background:#f0f2f6;color:#C0392B;padding:1px 6px;border-radius:4px;font-family:var(--font-mono);font-size:12.5px;}
+.kw{color:#569CD6;font-weight:700;}
+.fn{color:#DCDCAA;}
+.str{color:#CE9178;}
+.cm{color:#6A9955;font-style:italic;}
+.num{color:#B5CEA8;}
+.var{color:#9CDCFE;}
+.op{color:#D4D4D4;}
+.bool{color:#4EC9B0;}
+.arr{color:#FFD700;}
+.lbl{color:#FF79C6;font-weight:700;}
+.compare-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:.9rem 0;}
+.cbox{border-radius:12px;padding:1.1rem;}
+.cbox h4{font-size:13.5px;font-weight:700;margin-bottom:.6rem;}
+.cbox ul{list-style:none;}
+.cbox ul li{font-size:13px;padding:4px 0 4px 17px;position:relative;border-bottom:1px solid rgba(0,0,0,.06);line-height:1.5;}
+.cbox ul li:last-child{border-bottom:none;}
+.cbox ul li::before{position:absolute;left:0;font-weight:700;}
+.cbox.good-box{background:linear-gradient(135deg,#E1F5EE,#C5EEE0);border:1.5px solid #5DCAA5;}
+.cbox.good-box h4{color:#085041;}.cbox.good-box li::before{content:'✓';color:#1D9E75;}
+.cbox.bad-box{background:linear-gradient(135deg,#FDEDEB,#FAD5D0);border:1.5px solid #E8A48B;}
+.cbox.bad-box h4{color:#7A1A1A;}.cbox.bad-box li::before{content:'✗';color:#C0392B;}
+.cbox.ps-box{background:linear-gradient(135deg,#E6F1FB,#CCE0F5);border:1.5px solid #7ABBDD;}
+.cbox.ps-box h4{color:#0A3D6E;}.cbox.ps-box li::before{content:'⟩';color:#185FA5;}
+.cbox.algo-box{background:linear-gradient(135deg,#F3ECFD,#E8D5FA);border:1.5px solid #C89FE8;}
+.cbox.algo-box h4{color:#3A1A6E;}.cbox.algo-box li::before{content:'⟩';color:#5E2D8B;}
+table.ref-table{width:100%;border-collapse:collapse;font-size:13px;margin:.9rem 0;border-radius:12px;overflow:hidden;}
+table.ref-table th{padding:10px 13px;text-align:left;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px;background:#16213E;color:white;}
+table.ref-table th.ps-th{background:#0A3D6E;}
+table.ref-table td{padding:9px 13px;border-bottom:1px solid #f0f0f0;vertical-align:top;line-height:1.55;}
+table.ref-table tr:nth-child(even) td{background:#fafafa;}
+table.ref-table tr:last-child td{border-bottom:none;}
+table.ref-table td:first-child{font-family:var(--font-mono);font-size:12px;font-weight:700;color:#0A4C7A;}
+table.trace-table{width:100%;border-collapse:collapse;font-size:12.5px;margin:.9rem 0;font-family:var(--font-mono);}
+table.trace-table th{background:linear-gradient(90deg,#3C3489,#185FA5);color:white;padding:8px 10px;text-align:center;font-weight:700;}
+table.trace-table td{padding:7px 10px;border:1px solid #d0d0d0;text-align:center;}
+table.trace-table tr:nth-child(even) td{background:#f5f0ff;}
+table.trace-table .hl{background:#FFF8E6;font-weight:700;color:#412402;}
+table.trace-table .chg{background:#E6F4FB;font-weight:700;color:#0C447C;}
+table.trace-table .fin{background:#EAF3DE;font-weight:700;color:#27500A;}
+table.trace-table .bad{background:#FDEDEB;font-weight:700;color:#7A1A1A;}
+.mcq-block{margin-bottom:1.4rem;}
+.mcq-q{font-size:14px;font-weight:600;margin-bottom:.75rem;line-height:1.5;}
+.qnum{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-radius:50%;width:24px;height:24px;font-size:11.5px;font-weight:700;margin-right:7px;flex-shrink:0;}
+.mcq-options{display:grid;gap:7px;}
+.mcq-opt{background:#f7f8fa;border:2px solid #e5e7eb;border-radius:10px;padding:10px 13px;font-size:13px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:9px;line-height:1.5;text-align:left;width:100%;}
+.mcq-opt:hover{border-color:var(--blue);background:#E6F1FB;}
+.mcq-opt.correct{background:#EAF3DE;border-color:var(--green);color:#27500A;}
+.mcq-opt.wrong{background:#FDEDEB;border-color:#E8A48B;color:#4A1B0C;}
+.mcq-opt.correct::before{content:'✓';font-weight:800;color:var(--green);}
+.mcq-opt.wrong::before{content:'✗';font-weight:800;color:#C0392B;}
+.opt-l{width:23px;height:23px;border-radius:50%;background:#e2e5ea;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.gap-task .gap-p{font-size:14px;line-height:3;margin-bottom:.5rem;}
+.gap-input{border:none;border-bottom:2.5px solid var(--blue);background:transparent;width:130px;text-align:center;font-size:13px;outline:none;color:var(--blue);font-weight:600;padding:0 4px;font-family:var(--font-mono);transition:all .2s;}
+.gap-input.kc-correct{border-color:var(--green);color:var(--green);background:#EAF3DE;border-radius:4px;}
+.gap-input.kc-wrong{border-color:#C0392B;color:#C0392B;background:#FDEDEB;border-radius:4px;}
+.wordbank{font-size:12px;color:#777;font-style:italic;background:#f4f4f6;padding:5px 10px;border-radius:7px;margin-bottom:8px;line-height:1.6;}
+.kc-section{background:white;border:2px solid #378ADD;border-radius:var(--radius);padding:1.4rem;margin-bottom:1.2rem;}
+.kc-header{display:flex;align-items:center;gap:9px;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:2px solid #E6F1FB;flex-wrap:wrap;}
+.kc-badge{background:linear-gradient(135deg,#378ADD,var(--blue));color:white;border-radius:9px;padding:6px 14px;font-size:13px;font-weight:700;}
+.exam-section{background:white;border:2px solid var(--blue);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.2rem;}
+.exam-header{display:flex;align-items:center;gap:9px;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:2px solid #e8e8e8;flex-wrap:wrap;}
+.exam-badge{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;border-radius:9px;padding:6px 14px;font-size:13px;font-weight:700;}
+.exam-marks{margin-left:auto;background:#FAEEDA;color:#633806;border-radius:9px;padding:5px 12px;font-size:13px;font-weight:700;}
+.exam-q{font-size:14px;font-weight:600;margin:11px 0 7px;line-height:1.5;}
+.exam-qnum{display:inline-flex;align-items:center;justify-content:center;background:var(--blue);color:white;border-radius:50%;width:22px;height:22px;font-size:11px;font-weight:700;margin-right:7px;}
+.answer-input{width:100%;border:1.5px solid #dce0e8;border-radius:10px;padding:9px 12px;font-size:13px;background:#fafbfc;color:#333;font-family:var(--font-sans);resize:vertical;min-height:65px;outline:none;transition:border-color .2s;}
+.answer-input:focus{border-color:var(--blue);background:white;box-shadow:0 0 0 3px rgba(24,95,165,.08);}
+.answer-input:disabled{background:#f0f0f0;color:#666;border-color:#ddd;cursor:not-allowed;}
+.answer-input.code-ans{font-family:var(--font-mono);font-size:12.5px;background:#16213E;color:#E0E0E0;border-color:#2a3a5a;}
+.answer-input.code-ans:focus{border-color:#569CD6;box-shadow:none;}
+.mark-scheme{background:#EAF3DE;border:1.5px solid #7DC55A;border-radius:11px;padding:1rem;margin-top:.8rem;display:none;}
+.mark-scheme h5{color:#1D9E75;font-size:13px;font-weight:700;margin-bottom:8px;}
+.mark-scheme ul{list-style:none;}
+.mark-scheme ul li{font-size:12.5px;color:#27500A;padding:3px 0 3px 16px;position:relative;line-height:1.65;}
+.mark-scheme ul li::before{content:'✓';position:absolute;left:0;color:var(--green);font-weight:700;}
+.mark-scheme .tip{background:#FFF8E6;border:1px solid #EF9F27;border-radius:8px;padding:7px 10px;margin-top:7px;font-size:12px;color:#412402;}
+.show-ms-btn{background:var(--green);color:white;border:none;border-radius:9px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;margin-top:9px;transition:all .2s;}
+.show-ms-btn:hover{background:#0F6E56;transform:translateY(-1px);}
+.check-btn{background:linear-gradient(135deg,var(--green),#0F6E56);color:white;border:none;border-radius:10px;padding:10px 24px;font-size:14px;font-weight:700;cursor:pointer;margin-top:9px;box-shadow:0 4px 12px rgba(29,158,117,.3);transition:all .2s;}
+.check-btn:hover{transform:translateY(-1px);}
+.feedback{font-size:13px;margin-top:8px;padding:8px 12px;border-radius:9px;display:none;}
+.feedback.correct{background:#EAF3DE;color:#27500A;border:1px solid #7DC55A;}
+.feedback.wrong{background:#FDEDEB;color:#4A1B0C;border:1px solid #E8A48B;}
+.ws-section{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:1.4rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.ws-title{font-size:15.5px;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.diff-badge{font-size:10.5px;padding:3px 10px;border-radius:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.diff-badge.easy{background:#EAF3DE;color:#27500A;}
+.diff-badge.medium{background:#FAEEDA;color:#633806;}
+.diff-badge.hard{background:#FDEDEB;color:#4A1B0C;}
+.diff-badge.ext{background:#EEEDFE;color:#26215C;}
+.task{margin-bottom:1.1rem;padding-bottom:1.1rem;border-bottom:1px dashed #e5e7eb;}
+.task:last-child{border-bottom:none;padding-bottom:0;}
+.task-q{font-size:14px;font-weight:600;margin-bottom:5px;line-height:1.5;}
+.task-hint{font-size:12px;color:#777;font-style:italic;background:#f7f8fa;padding:5px 10px;border-radius:7px;margin-bottom:7px;}
+.step-list{counter-reset:stp;list-style:none;margin:.9rem 0;}
+.step-list li{counter-increment:stp;padding:7px 0 7px 38px;position:relative;font-size:13.5px;line-height:1.6;border-bottom:1px solid #f0f0f0;}
+.step-list li:last-child{border-bottom:none;}
+.step-list li::before{content:counter(stp);position:absolute;left:0;top:7px;background:linear-gradient(135deg,var(--blue),var(--green));color:white;border-radius:50%;width:25px;height:25px;text-align:center;line-height:25px;font-size:11.5px;font-weight:700;}
+.sec-divider{display:flex;align-items:center;gap:12px;margin:1.5rem 0 .5rem;color:#999;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+.sec-divider::before,.sec-divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#e0e0e0,transparent);}
+.tf-scoreboard{background:linear-gradient(135deg,#E6F1FB,#D0E6F7);border:2px solid #85B7EB;border-radius:var(--radius);padding:1.2rem;margin-bottom:1.2rem;display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+.tf-score-item .tf-num-big{font-size:32px;font-weight:800;color:var(--blue);}
+.tf-score-item .tf-lbl{font-size:11px;color:#555;font-weight:600;}
+.tf-bar-wrap{flex:1;min-width:100px;}
+.tf-bar-bg{background:#d5dbe6;border-radius:10px;height:10px;overflow:hidden;}
+.tf-bar{height:10px;border-radius:10px;width:0%;transition:width .5s,background .4s;}
+.tf-card{background:white;border:2px solid #e5e7eb;border-radius:var(--radius);padding:1.1rem 1.2rem;margin-bottom:9px;display:flex;gap:12px;align-items:flex-start;transition:all .3s;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.tf-num{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;border-radius:8px;min-width:31px;height:31px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;flex-shrink:0;}
+.tf-body{flex:1;}
+.tf-q{font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:9px;line-height:1.6;}
+.tf-btns{display:flex;gap:7px;}
+.tf-btn{border:none;border-radius:9px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;}
+.tf-true{background:#EAF3DE;color:#27500A;}
+.tf-true:hover:not(:disabled){background:var(--green);color:white;transform:translateY(-1px);}
+.tf-false{background:#FDEDEB;color:#4A1B0C;}
+.tf-false:hover:not(:disabled){background:#C0392B;color:white;transform:translateY(-1px);}
+.tf-btn:disabled{cursor:not-allowed;}
+.tf-fb{font-size:13px;margin-top:7px;padding:7px 10px;border-radius:8px;line-height:1.5;}
+.tf-fb.correct{background:#EAF3DE;color:#27500A;border:1px solid #7DC55A;}
+.tf-fb.wrong{background:#FDEDEB;color:#4A1B0C;border:1px solid #E8A48B;}
+.reset-btn{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;border:none;border-radius:10px;padding:9px 22px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.reset-btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(24,95,165,.4);}
+@media(max-width:650px){.compare-2{grid-template-columns:1fr;}.hero h1{font-size:22px;}}
+</style>
+</head>
+<body>
+<div class="page">
+<!-- ═══ HERO ═══ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Computer Science · Cambridge AS &amp; A Level · Algorithm Design</div>
+    <h1>Complete Guide to<br><em>Cambridge Pseudocode</em></h1>
+    <p>Master every pseudocode construct used in NIS examinations — from variables and data types through to file handling, trace tables, and full exam-style practice with mark schemes.</p>
+    <div class="hero-tags">
+      <span class="htag">📝 LO1 — Variables &amp; Types</span>
+      <span class="htag">🔀 LO2 — Selection</span>
+      <span class="htag">🔁 LO3 — Iteration</span>
+      <span class="htag">🧩 LO4 — Sub-Programs</span>
+      <span class="htag">📦 LO5 — Arrays</span>
+      <span class="htag">📁 LO6 — Files &amp; Trace</span>
+      <span class="htag">✅ 32-question Quiz</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ NAV ═══ -->
+<div class="nav">
+  <button class="nav-btn" onclick="window.location.href='index.html'" style="background: #091E42; color: white; border: none;">🏠 Dashboard</button>
+  <button class="nav-btn active" onclick="show('lo1',this)">📝 LO1 — Basics</button>
+  <button class="nav-btn"        onclick="show('ws1',this)">📄 WS1</button>
+  <button class="nav-btn"        onclick="show('lo2',this)">🔀 LO2 — Selection</button>
+  <button class="nav-btn"        onclick="show('ws2',this)">📄 WS2</button>
+  <button class="nav-btn"        onclick="show('lo3',this)">🔁 LO3 — Iteration</button>
+  <button class="nav-btn"        onclick="show('ws3',this)">📄 WS3</button>
+  <button class="nav-btn"        onclick="show('lo4',this)">🧩 LO4 — Sub-Programs</button>
+  <button class="nav-btn"        onclick="show('ws4',this)">📄 WS4</button>
+  <button class="nav-btn"        onclick="show('lo5',this)">📦 LO5 — Arrays</button>
+  <button class="nav-btn"        onclick="show('ws5',this)">📄 WS5</button>
+  <button class="nav-btn"        onclick="show('lo6',this)">📁 LO6 — Files &amp; Trace</button>
+  <button class="nav-btn"        onclick="show('ws6',this)">📄 WS6</button>
+  <button class="nav-btn"        onclick="show('lo_quiz',this)">✅ Quiz</button>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     LO 1 — VARIABLES, TYPES, I/O
+═══════════════════════════════════════════ -->
+<div class="section active" id="lo1">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge">LO 1</div>
+      <div class="lo-code-row"><span class="lo-code">Basics</span><span class="lo-code">Foundation</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Variables, Data Types, Input &amp; Output</h2>
+      <p>The foundation of every algorithm — how to declare, assign, read, and display data</p>
+    </div>
+  </div>
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Explain what pseudocode is and why it is used instead of a real programming language</li>
+    <li>Declare variables and constants using correct Cambridge syntax</li>
+    <li>Assign values using the ← operator (never =)</li>
+    <li>Read input with INPUT and display output with OUTPUT</li>
+    <li>Perform arithmetic and use DIV, MOD, and built-in functions correctly</li>
+    <li>Write inline comments using // notation</li>
+  </ul></div>
+
+  <div class="card ps-card">
+    <h3><span class="icon">💡</span>What Is Pseudocode — and Why Use It?</h3>
+    <p class="theory-p"><span class="key-term">Pseudocode</span> is a structured, language-neutral notation for writing algorithms. It uses a small vocabulary of capitalised keywords (IF, FOR, WHILE, PROCEDURE…) combined with natural English to describe logic without the syntax rules of any real programming language.</p>
+    <p class="theory-p">Cambridge AS &amp; A Level uses a specific pseudocode standard in Paper 2 (Problem Solving). Every exam answer must follow this notation — not Python, not JavaScript.</p>
+    <div class="callout info">
+      <div class="callout-label">📋 Why Pseudocode in Exams?</div>
+      Pseudocode is <strong>language-neutral</strong> — the examiner assesses your <em>algorithmic thinking</em>, not your memory of one language's syntax. A well-written pseudocode algorithm can be implemented in any programming language by any developer.
+    </div>
+    <div class="compare-2">
+      <div class="cbox good-box"><h4>✅ Cambridge Style Rules</h4><ul>
+        <li>Keywords in UPPERCASE: IF, THEN, ELSE, FOR, WHILE, REPEAT…</li>
+        <li>Variable names in mixed case: studentScore, totalCount</li>
+        <li>Assignment uses ← never = or :=</li>
+        <li>Indentation shows structure — 3 or 4 spaces per level</li>
+        <li>// starts a comment — ignored by the algorithm</li>
+        <li>Strings in double quotes; single CHAR in single quotes</li>
+      </ul></div>
+      <div class="cbox bad-box"><h4>✗ Common Exam Errors</h4><ul>
+        <li>score = 87 — wrong, must be score ← 87</li>
+        <li>if score > 50 — wrong, must be IF (uppercase)</li>
+        <li>end if — wrong, must be ENDIF (one word)</li>
+        <li>else if — wrong, must be ELSEIF (one word)</li>
+        <li>DECLARE x = 5 — wrong, DECLARE only states type</li>
+        <li>Forgetting ENDIF, ENDWHILE, NEXT, ENDFUNCTION</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="card ps-card">
+    <h3><span class="icon">📦</span>DECLARE and Assignment</h3>
+    <p class="theory-p">Every variable must be declared before use. DECLARE states the name and data type. A separate assignment statement using ← stores the first value.</p>
+<pre><span class="cm">// DECLARE &lt;identifier&gt; : &lt;DataType&gt;</span>
+<span class="kw">DECLARE</span> <span class="var">studentName</span> : <span class="fn">STRING</span>
+<span class="kw">DECLARE</span> <span class="var">score</span>       : <span class="fn">INTEGER</span>
+<span class="kw">DECLARE</span> <span class="var">average</span>     : <span class="fn">REAL</span>
+<span class="kw">DECLARE</span> <span class="var">passed</span>      : <span class="fn">BOOLEAN</span>
+<span class="kw">DECLARE</span> <span class="var">grade</span>       : <span class="fn">CHAR</span>
+<span class="kw">DECLARE</span> <span class="var">birthDate</span>   : <span class="fn">DATE</span>
+
+<span class="cm">// Assign values with ← (left-arrow, never =)</span>
+<span class="var">studentName</span> <span class="lbl">←</span> <span class="str">"Aizat Bekova"</span>
+<span class="var">score</span>       <span class="lbl">←</span> <span class="num">87</span>
+<span class="var">average</span>     <span class="lbl">←</span> <span class="num">73.5</span>
+<span class="var">passed</span>      <span class="lbl">←</span> <span class="bool">TRUE</span>
+<span class="var">grade</span>       <span class="lbl">←</span> <span class="str">'B'</span>      <span class="cm">// single CHAR uses single quotes</span>
+
+<span class="cm">// Constants — declared once, never changed</span>
+<span class="kw">CONSTANT</span> <span class="var">MAX_SCORE</span> <span class="lbl">←</span> <span class="num">100</span>
+<span class="kw">CONSTANT</span> <span class="var">PI</span>        <span class="lbl">←</span> <span class="num">3.14159</span>
+<span class="kw">CONSTANT</span> <span class="var">SCHOOL</span>    <span class="lbl">←</span> <span class="str">"NIS Kyzylorda"</span></pre>
+
+    <table class="ref-table">
+      <tr><th class="ps-th">Data Type</th><th class="ps-th">Description</th><th class="ps-th">Valid Values</th><th class="ps-th">Example</th></tr>
+      <tr><td>INTEGER</td><td>Whole numbers — no decimal point ever</td><td>…−2, −1, 0, 1, 2, 3…</td><td><code>score ← 87</code></td></tr>
+      <tr><td>REAL</td><td>Numbers with a decimal point (floating-point)</td><td>3.14, −0.5, 100.0</td><td><code>avg ← 73.5</code></td></tr>
+      <tr><td>BOOLEAN</td><td>Logical — exactly two possible states</td><td>TRUE or FALSE only</td><td><code>ok ← TRUE</code></td></tr>
+      <tr><td>CHAR</td><td>A single character (letter, digit, symbol)</td><td>Any one character</td><td><code>g ← 'B'</code></td></tr>
+      <tr><td>STRING</td><td>Zero or more characters in sequence</td><td>Any text in double quotes</td><td><code>n ← "Alice"</code></td></tr>
+      <tr><td>DATE</td><td>A calendar date value</td><td>Day/Month/Year</td><td><code>d ← 14/03/2007</code></td></tr>
+    </table>
+    <div class="callout warn">
+      <div class="callout-label">⚠ The Most Common Exam Error</div>
+      <strong>score = 87</strong> → WRONG — = means comparison, not assignment<br>
+      <strong>score ← 87</strong> → CORRECT — ← always means "store this value"<br>
+      In an IF condition, = means "equals" (comparison). Only ← means "assign".
+    </div>
+  </div>
+
+  <div class="card ps-card">
+    <h3><span class="icon">⌨️</span>INPUT, OUTPUT, Arithmetic &amp; Built-in Functions</h3>
+<pre><span class="cm">// Complete example — rectangle area calculator</span>
+<span class="kw">DECLARE</span> <span class="var">length</span> : <span class="fn">REAL</span>
+<span class="kw">DECLARE</span> <span class="var">width</span>  : <span class="fn">REAL</span>
+<span class="kw">DECLARE</span> <span class="var">area</span>   : <span class="fn">REAL</span>
+
+<span class="kw">OUTPUT</span> <span class="str">"Enter length (cm): "</span>
+<span class="kw">INPUT</span>  <span class="var">length</span>
+<span class="kw">OUTPUT</span> <span class="str">"Enter width (cm): "</span>
+<span class="kw">INPUT</span>  <span class="var">width</span>
+
+<span class="var">area</span> <span class="lbl">←</span> <span class="var">length</span> * <span class="var">width</span>
+<span class="kw">OUTPUT</span> <span class="str">"Area = "</span> &amp; <span class="var">area</span> &amp; <span class="str">" cm²"</span>    <span class="cm">// &amp; joins strings</span>
+
+<span class="cm">// ── Arithmetic operators ──────────────────────────────────</span>
+<span class="var">r</span> <span class="lbl">←</span> <span class="num">10</span> + <span class="num">3</span>    <span class="cm">// 13    addition</span>
+<span class="var">r</span> <span class="lbl">←</span> <span class="num">10</span> - <span class="num">3</span>    <span class="cm">// 7     subtraction</span>
+<span class="var">r</span> <span class="lbl">←</span> <span class="num">10</span> * <span class="num">3</span>    <span class="cm">// 30    multiplication</span>
+<span class="var">r</span> <span class="lbl">←</span> <span class="num">10</span> / <span class="num">3</span>    <span class="cm">// 3.333 real division</span>
+<span class="var">r</span> <span class="lbl">←</span> <span class="num">10</span> <span class="kw">DIV</span> <span class="num">3</span>  <span class="cm">// 3     integer quotient (no remainder)</span>
+<span class="var">r</span> <span class="lbl">←</span> <span class="num">10</span> <span class="kw">MOD</span> <span class="num">3</span>  <span class="cm">// 1     remainder after integer division</span>
+<span class="var">r</span> <span class="lbl">←</span> <span class="num">2</span>  ^ <span class="num">8</span>    <span class="cm">// 256   exponentiation (2 to the power 8)</span>
+
+<span class="cm">// ── Built-in functions ────────────────────────────────────</span>
+<span class="var">x</span> <span class="lbl">←</span> <span class="fn">SQRT</span>(<span class="num">16</span>)              <span class="cm">// 4.0   — square root</span>
+<span class="var">x</span> <span class="lbl">←</span> <span class="fn">ROUND</span>(<span class="num">3.7</span>)            <span class="cm">// 4     — nearest integer</span>
+<span class="var">x</span> <span class="lbl">←</span> <span class="fn">ABS</span>(<span class="op">-</span><span class="num">15</span>)              <span class="cm">// 15    — absolute value</span>
+<span class="var">x</span> <span class="lbl">←</span> <span class="fn">INT</span>(<span class="num">7.9</span>)              <span class="cm">// 7     — truncate to integer (no rounding)</span>
+<span class="var">x</span> <span class="lbl">←</span> <span class="fn">LENGTH</span>(<span class="str">"Hello"</span>)      <span class="cm">// 5     — number of characters in string</span>
+<span class="var">x</span> <span class="lbl">←</span> <span class="fn">UCASE</span>(<span class="str">"hello"</span>)      <span class="cm">// "HELLO"</span>
+<span class="var">x</span> <span class="lbl">←</span> <span class="fn">LCASE</span>(<span class="str">"HELLO"</span>)      <span class="cm">// "hello"</span>
+<span class="var">x</span> <span class="lbl">←</span> <span class="fn">SUBSTRING</span>(<span class="str">"Hello"</span>,<span class="num">1</span>,<span class="num">3</span>) <span class="cm">// "Hel" — chars at positions 1,2,3</span>
+<span class="var">x</span> <span class="lbl">←</span> <span class="fn">RANDOM</span>()             <span class="cm">// random REAL where 0 ≤ x &lt; 1</span>
+
+<span class="cm">// ── Comparison operators (used in conditions) ─────────────</span>
+<span class="cm">// =   equal to           &lt;&gt;  not equal to</span>
+<span class="cm">// &gt;   greater than       &lt;   less than</span>
+<span class="cm">// &gt;=  greater or equal   &lt;=  less or equal</span>
+
+<span class="cm">// ── Logical operators ─────────────────────────────────────</span>
+<span class="cm">// AND   both sides must be TRUE</span>
+<span class="cm">// OR    at least one side must be TRUE</span>
+<span class="cm">// NOT   reverses: NOT TRUE = FALSE</span></pre>
+
+    <div class="callout tip">
+      <div class="callout-label">💡 DIV and MOD — Essential for Exams</div>
+      <strong>17 DIV 5 = 3</strong> — how many complete times does 5 go into 17? (5×3=15, answer is 3)<br>
+      <strong>17 MOD 5 = 2</strong> — what is left over? (17 − 15 = 2)<br>
+      <strong>Classic use:</strong> check if n is even: <code>IF n MOD 2 = 0 THEN OUTPUT "Even"</code><br>
+      <strong>Classic use:</strong> extract digits: units digit of 347 is <code>347 MOD 10 = 7</code>
+    </div>
+  </div>
+
+  <div class="card ps-card">
+    <h3><span class="icon">❓</span>Quick Check — MCQ</h3>
+    <div class="mcq-block">
+      <p class="mcq-q"><span class="qnum">1</span>Which statement correctly assigns the value 50 to a variable called <code>limit</code> in Cambridge pseudocode?</p>
+      <div class="mcq-options">
+        <button class="mcq-opt" onclick="mc(this,'w')"><span class="opt-l">A</span>limit = 50</button>
+        <button class="mcq-opt" onclick="mc(this,'c')"><span class="opt-l">B</span>limit ← 50</button>
+        <button class="mcq-opt" onclick="mc(this,'w')"><span class="opt-l">C</span>DECLARE limit = 50</button>
+        <button class="mcq-opt" onclick="mc(this,'w')"><span class="opt-l">D</span>SET limit TO 50</button>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <p class="mcq-q"><span class="qnum">2</span>What is the result of <code>29 MOD 6</code>?</p>
+      <div class="mcq-options">
+        <button class="mcq-opt" onclick="mc(this,'w')"><span class="opt-l">A</span>4</button>
+        <button class="mcq-opt" onclick="mc(this,'w')"><span class="opt-l">B</span>24</button>
+        <button class="mcq-opt" onclick="mc(this,'c')"><span class="opt-l">C</span>5</button>
+        <button class="mcq-opt" onclick="mc(this,'w')"><span class="opt-l">D</span>6</button>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <p class="mcq-q"><span class="qnum">3</span>Which data type should be used to store the value 3.14?</p>
+      <div class="mcq-options">
+        <button class="mcq-opt" onclick="mc(this,'w')"><span class="opt-l">A</span>INTEGER</button>
+        <button class="mcq-opt" onclick="mc(this,'c')"><span class="opt-l">B</span>REAL</button>
+        <button class="mcq-opt" onclick="mc(this,'w')"><span class="opt-l">C</span>STRING</button>
+        <button class="mcq-opt" onclick="mc(this,'w')"><span class="opt-l">D</span>CHAR</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WS1 -->
+<div class="section" id="ws1">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">WS 1</div><div class="lo-code-row"><span class="lo-code">Variables · Types · I/O</span></div></div>
+    <div class="lo-title"><h2>Worksheet 1 — Basics Practice</h2><p>Gap fill, error spotting, and exam-style writing tasks</p></div>
+  </div>
+
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">🧠 Gap Fill — Complete the Pseudocode</span></div>
+    <div class="wordbank">Word bank: DECLARE · INTEGER · REAL · BOOLEAN · STRING · CHAR · INPUT · OUTPUT · CONSTANT · MOD · DIV · LENGTH</div>
+    <div class="gap-task">
+      <p class="gap-p">To create a whole-number variable: <input class="gap-input" id="g1a" placeholder="?"> age : <input class="gap-input" id="g1b" placeholder="?"></p>
+      <p class="gap-p">To read a value from the user: <input class="gap-input" id="g1c" placeholder="?"> age</p>
+      <p class="gap-p">To show text on screen: <input class="gap-input" id="g1d" placeholder="?"> "Hello, NIS!"</p>
+      <p class="gap-p">To find the remainder: 23 <input class="gap-input" id="g1e" placeholder="?"> 7 = 2</p>
+      <p class="gap-p">A fixed value that never changes: <input class="gap-input" id="g1f" placeholder="?"> MAX ← 100</p>
+      <p class="gap-p">Number of characters in a string: <input class="gap-input" id="g1g" placeholder="?">(<span style="font-family:monospace">"Hello"</span>) = 5</p>
+    </div>
+    <button class="check-btn" onclick="checkGaps(['g1a','g1b','g1c','g1d','g1e','g1f','g1g'],['declare','integer','input','output','mod','constant','length'],'fb1')">✔ Check Answers</button>
+    <div class="feedback" id="fb1"></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">🐛 Error Spotting <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. Find and correct all four errors in this pseudocode:</div>
+<pre class="bad">DECLARE name : string
+name = "Daniyar"
+output "Hello, " & name
+DECLARE score = 85</pre>
+      <div class="task-hint">Hint: check case of type names, assignment operator, OUTPUT keyword, and what DECLARE does.</div>
+      <textarea class="answer-input code-ans" rows="5" placeholder="Write corrected pseudocode here..."></textarea>
+      <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Answer</button>
+      <div class="mark-scheme"><h5>Corrected Version</h5>
+        <ul>
+          <li><code>string</code> → <code>STRING</code> (data types are uppercase) [1]</li>
+          <li><code>name = "Daniyar"</code> → <code>name ← "Daniyar"</code> (use ← for assignment) [1]</li>
+          <li><code>output</code> → <code>OUTPUT</code> (keywords are uppercase) [1]</li>
+          <li><code>DECLARE score = 85</code> → <code>DECLARE score : INTEGER</code> then <code>score ← 85</code> on a new line (DECLARE only gives the type) [1]</li>
+        </ul>
+<pre class="good"><span class="kw">DECLARE</span> <span class="var">name</span> : <span class="fn">STRING</span>
+<span class="var">name</span> <span class="lbl">←</span> <span class="str">"Daniyar"</span>
+<span class="kw">OUTPUT</span> <span class="str">"Hello, "</span> &amp; <span class="var">name</span>
+<span class="kw">DECLARE</span> <span class="var">score</span> : <span class="fn">INTEGER</span>
+<span class="var">score</span> <span class="lbl">←</span> <span class="num">85</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">✍️ Writing Tasks <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. Write complete pseudocode that: declares a variable <code>radius</code> (REAL) and a CONSTANT <code>PI ← 3.14159</code>; reads the radius from the user; calculates the area (π × r²) and circumference (2 × π × r); outputs both results with labels.</div>
+      <div class="task-hint">Area = PI * radius ^ 2 &nbsp;&nbsp; Circumference = 2 * PI * radius</div>
+      <textarea class="answer-input code-ans" rows="12" placeholder="DECLARE radius : REAL&#10;CONSTANT PI ← 3.14159&#10;..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">3. Write pseudocode that reads two integers A and B, then outputs: A DIV B (with label "Quotient:"), A MOD B (with label "Remainder:"), and the BOOLEAN result of whether A is exactly divisible by B (with label "Divisible:").</div>
+      <textarea class="answer-input code-ans" rows="12" placeholder="DECLARE a : INTEGER&#10;..."></textarea>
+      <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Model Answer</button>
+      <div class="mark-scheme"><h5>Model Answer</h5>
+<pre class="good"><span class="kw">DECLARE</span> <span class="var">a</span>, <span class="var">b</span>        : <span class="fn">INTEGER</span>
+<span class="kw">DECLARE</span> <span class="var">divisible</span>   : <span class="fn">BOOLEAN</span>
+<span class="kw">OUTPUT</span> <span class="str">"Enter A: "</span>  <span class="kw">INPUT</span> <span class="var">a</span>
+<span class="kw">OUTPUT</span> <span class="str">"Enter B: "</span>  <span class="kw">INPUT</span> <span class="var">b</span>
+<span class="kw">OUTPUT</span> <span class="str">"Quotient:  "</span> &amp; (<span class="var">a</span> <span class="kw">DIV</span> <span class="var">b</span>)
+<span class="kw">OUTPUT</span> <span class="str">"Remainder: "</span> &amp; (<span class="var">a</span> <span class="kw">MOD</span> <span class="var">b</span>)
+<span class="var">divisible</span> <span class="lbl">←</span> (<span class="var">a</span> <span class="kw">MOD</span> <span class="var">b</span> = <span class="num">0</span>)
+<span class="kw">OUTPUT</span> <span class="str">"Divisible: "</span> &amp; <span class="var">divisible</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam Practice</span><span class="exam-marks">[4 marks]</span></div>
+    <p class="exam-q"><span class="exam-qnum">a</span>Write pseudocode to: declare a variable <code>temperature</code> of type REAL; read a value from the user; output the message "Freezing!" if the temperature is below zero, otherwise output "OK". [4]</p>
+    <textarea class="answer-input code-ans" rows="10" placeholder="Write pseudocode here..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>Mark Scheme</h5><ul>
+      <li>DECLARE temperature : REAL [1]</li>
+      <li>INPUT temperature [1]</li>
+      <li>IF temperature &lt; 0 THEN [1]</li>
+      <li>OUTPUT "Freezing!" / ELSE / OUTPUT "OK" / ENDIF [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- LO2 — SELECTION -->
+<div class="section" id="lo2">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">LO 2</div><div class="lo-code-row"><span class="lo-code">Selection</span></div></div>
+    <div class="lo-title"><h2>Selection — IF·THEN·ELSE and CASE·OF</h2><p>Control which statements execute based on conditions</p></div>
+  </div>
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Write IF … THEN … ELSE … ENDIF with correct structure and indentation</li>
+    <li>Chain multiple conditions using ELSEIF (one word)</li>
+    <li>Combine conditions using AND, OR, NOT</li>
+    <li>Write nested IF statements</li>
+    <li>Use CASE … OF … OTHERWISE … ENDCASE for multi-way discrete selection</li>
+    <li>Choose the correct construct for a given problem</li>
+  </ul></div>
+
+  <div class="card sel-card">
+    <h3><span class="icon">🔀</span>IF … THEN … ELSE … ENDIF</h3>
+<pre><span class="cm">// Single-branch: no ELSE needed</span>
+<span class="kw">IF</span> <span class="var">score</span> >= <span class="num">50</span>
+  <span class="kw">THEN</span>
+    <span class="kw">OUTPUT</span> <span class="str">"Passed"</span>
+<span class="kw">ENDIF</span>
+
+<span class="cm">// Two-branch: IF … THEN … ELSE … ENDIF</span>
+<span class="kw">IF</span> <span class="var">score</span> >= <span class="num">50</span>
+  <span class="kw">THEN</span>
+    <span class="kw">OUTPUT</span> <span class="str">"Passed"</span>
+  <span class="kw">ELSE</span>
+    <span class="kw">OUTPUT</span> <span class="str">"Failed — resit required"</span>
+<span class="kw">ENDIF</span>
+
+<span class="cm">// Multi-branch with ELSEIF (note: ONE word)</span>
+<span class="kw">IF</span> <span class="var">score</span> >= <span class="num">90</span>
+  <span class="kw">THEN</span>
+    <span class="var">grade</span> <span class="lbl">←</span> <span class="str">"A"</span>
+  <span class="kw">ELSEIF</span> <span class="var">score</span> >= <span class="num">70</span>
+    <span class="kw">THEN</span>
+      <span class="var">grade</span> <span class="lbl">←</span> <span class="str">"B"</span>
+    <span class="kw">ELSEIF</span> <span class="var">score</span> >= <span class="num">50</span>
+      <span class="kw">THEN</span>
+        <span class="var">grade</span> <span class="lbl">←</span> <span class="str">"C"</span>
+      <span class="kw">ELSE</span>
+        <span class="var">grade</span> <span class="lbl">←</span> <span class="str">"F"</span>
+<span class="kw">ENDIF</span>
+<span class="kw">OUTPUT</span> <span class="str">"Grade: "</span> &amp; <span class="var">grade</span>
+
+<span class="cm">// Compound conditions — AND, OR, NOT</span>
+<span class="kw">IF</span> <span class="var">age</span> >= <span class="num">16</span> <span class="kw">AND</span> <span class="var">age</span> <= <span class="num">18</span>
+  <span class="kw">THEN</span>
+    <span class="kw">OUTPUT</span> <span class="str">"Eligible for NIS admission"</span>
+<span class="kw">ENDIF</span>
+
+<span class="kw">IF</span> <span class="kw">NOT</span> <span class="var">passed</span>
+  <span class="kw">THEN</span>
+    <span class="kw">OUTPUT</span> <span class="str">"Please resit the examination"</span>
+<span class="kw">ENDIF</span>
+
+<span class="cm">// Nested IF — IF inside another IF</span>
+<span class="kw">IF</span> <span class="var">score</span> >= <span class="num">50</span>
+  <span class="kw">THEN</span>
+    <span class="kw">IF</span> <span class="var">score</span> >= <span class="num">80</span>
+      <span class="kw">THEN</span>
+        <span class="kw">OUTPUT</span> <span class="str">"Distinction"</span>
+      <span class="kw">ELSE</span>
+        <span class="kw">OUTPUT</span> <span class="str">"Pass"</span>
+    <span class="kw">ENDIF</span>
+  <span class="kw">ELSE</span>
+    <span class="kw">OUTPUT</span> <span class="str">"Fail"</span>
+<span class="kw">ENDIF</span></pre>
+    <div class="callout warn">
+      <div class="callout-label">⚠ Structure Rules — Memorise These</div>
+      Every <strong>IF</strong> must close with <strong>ENDIF</strong>.<br>
+      <strong>THEN</strong> goes on its own line after the condition.<br>
+      <strong>ELSEIF</strong> is one word — never "else if" with a space.<br>
+      Nested IFs each need their own ENDIF — count your IFs, count your ENDIFs.
+    </div>
+  </div>
+
+  <div class="card sel-card">
+    <h3><span class="icon">🗂️</span>CASE … OF … ENDCASE</h3>
+    <p class="theory-p"><code>CASE OF</code> tests one variable against a list of exact values. Each branch handles one specific value. Otherwise handles everything else.</p>
+<pre><span class="cm">// CASE OF &lt;variable&gt;</span>
+<span class="kw">CASE OF</span> <span class="var">dayNumber</span>
+    <span class="num">1</span>       : <span class="kw">OUTPUT</span> <span class="str">"Monday"</span>
+    <span class="num">2</span>       : <span class="kw">OUTPUT</span> <span class="str">"Tuesday"</span>
+    <span class="num">3</span>       : <span class="kw">OUTPUT</span> <span class="str">"Wednesday"</span>
+    <span class="num">4</span>       : <span class="kw">OUTPUT</span> <span class="str">"Thursday"</span>
+    <span class="num">5</span>       : <span class="kw">OUTPUT</span> <span class="str">"Friday"</span>
+    <span class="num">6</span>, <span class="num">7</span>    : <span class="kw">OUTPUT</span> <span class="str">"Weekend"</span>     <span class="cm">// comma = multiple values</span>
+    <span class="kw">OTHERWISE</span> : <span class="kw">OUTPUT</span> <span class="str">"Invalid"</span>
+<span class="kw">ENDCASE</span>
+
+<span class="cm">// CASE on a CHAR variable</span>
+<span class="kw">CASE OF</span> <span class="var">grade</span>
+    <span class="str">'A'</span> : <span class="kw">OUTPUT</span> <span class="str">"Excellent — 90 to 100"</span>
+    <span class="str">'B'</span> : <span class="kw">OUTPUT</span> <span class="str">"Good — 70 to 89"</span>
+    <span class="str">'C'</span> : <span class="kw">OUTPUT</span> <span class="str">"Pass — 50 to 69"</span>
+    <span class="str">'F'</span> : <span class="kw">OUTPUT</span> <span class="str">"Fail — below 50"</span>
+    <span class="kw">OTHERWISE</span> : <span class="kw">OUTPUT</span> <span class="str">"Unknown grade"</span>
+<span class="kw">ENDCASE</span></pre>
+
+    <div class="compare-2">
+      <div class="cbox ps-box"><h4>Use IF…ELSEIF when…</h4><ul>
+        <li>Conditions involve ranges: score >= 90</li>
+        <li>Compound logic: AND, OR, NOT</li>
+        <li>Comparing different variables</li>
+        <li>Boolean conditions: IF passed THEN</li>
+      </ul></div>
+      <div class="cbox algo-box"><h4>Use CASE OF when…</h4><ul>
+        <li>ONE variable is tested against exact values</li>
+        <li>Values are discrete: 1, 2, 3… or 'A', 'B', 'C'</li>
+        <li>Menu choices: user picks option 1, 2, 3, or 4</li>
+        <li>Many exact branches — cleaner than long ELSEIF chain</li>
+      </ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- WS2 -->
+<div class="section" id="ws2">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">WS 2</div><div class="lo-code-row"><span class="lo-code">Selection</span></div></div>
+    <div class="lo-title"><h2>Worksheet 2 — Selection Practice</h2></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">🐛 Error Spotting <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. Find and correct all four errors in this pseudocode:</div>
+<pre class="bad">IF score > 50
+    OUTPUT "Pass"
+else if score > 30
+    OUTPUT "Borderline"
+else
+    OUTPUT "Fail"
+end if</pre>
+      <textarea class="answer-input code-ans" rows="9" placeholder="Write corrected pseudocode..."></textarea>
+      <button class="show-ms-btn" onclick="lockMS(this)">📋 Answer</button>
+      <div class="mark-scheme"><h5>Corrections</h5>
+        <ul>
+          <li>THEN missing on its own line after IF condition [1]</li>
+          <li>else if → ELSEIF (one word, uppercase); also needs THEN on next line [1]</li>
+          <li>else → ELSE (uppercase) [1]</li>
+          <li>end if → ENDIF (one word, uppercase) [1]</li>
+        </ul>
+<pre class="good"><span class="kw">IF</span> <span class="var">score</span> > <span class="num">50</span>
+  <span class="kw">THEN</span>
+    <span class="kw">OUTPUT</span> <span class="str">"Pass"</span>
+  <span class="kw">ELSEIF</span> <span class="var">score</span> > <span class="num">30</span>
+    <span class="kw">THEN</span>
+      <span class="kw">OUTPUT</span> <span class="str">"Borderline"</span>
+  <span class="kw">ELSE</span>
+    <span class="kw">OUTPUT</span> <span class="str">"Fail"</span>
+<span class="kw">ENDIF</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">✍️ Writing Tasks <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. Write pseudocode using CASE OF that reads a menu choice (1–4) and outputs: 1 → "New game", 2 → "Load game", 3 → "Settings", 4 → "Quit". Print "Invalid choice" for any other number.</div>
+      <textarea class="answer-input code-ans" rows="13" placeholder="DECLARE choice : INTEGER&#10;INPUT choice&#10;CASE OF choice&#10;    ..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">3. <span class="diff-badge hard">Hard</span> Write pseudocode that: reads three REAL numbers; validates each is in range 0–100 (output "Invalid" and stop if not); calculates the average; outputs "Distinction" if average ≥ 85, "Merit" if ≥ 70, "Pass" if ≥ 50, "Fail" otherwise.</div>
+      <textarea class="answer-input code-ans" rows="22" placeholder="DECLARE a, b, c : REAL&#10;..."></textarea>
+    </div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam Practice</span><span class="exam-marks">[6 marks]</span></div>
+    <p class="exam-q"><span class="exam-qnum">a</span>Write pseudocode for a program that: reads a student score (0–100); outputs "A" for 90+, "B" for 70–89, "C" for 50–69, "F" below 50; outputs "Invalid" if the score is outside 0–100. [6]</p>
+    <textarea class="answer-input code-ans" rows="20" placeholder="Write pseudocode here..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>Mark Scheme</h5><ul>
+      <li>DECLARE score : INTEGER and INPUT score [1]</li>
+      <li>Outer IF score &lt; 0 OR score &gt; 100 THEN OUTPUT "Invalid" with ELSE / ENDIF [1]</li>
+      <li>IF score >= 90 THEN grade ← "A" [1]</li>
+      <li>ELSEIF score >= 70 THEN grade ← "B" [1]</li>
+      <li>ELSEIF score >= 50 THEN grade ← "C" / ELSE grade ← "F" [1]</li>
+      <li>ENDIF and OUTPUT grade [1]</li>
+    </ul><div class="tip">💡 The outer validation IF must wrap the inner grade logic — both IFs need their own ENDIF.</div></div>
+  </div>
+</div>
+
+<!-- LO3 — ITERATION -->
+<div class="section" id="lo3">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">LO 3</div><div class="lo-code-row"><span class="lo-code">Iteration</span></div></div>
+    <div class="lo-title"><h2>Iteration — FOR · WHILE · REPEAT</h2><p>Repeat statements — the right loop for every scenario</p></div>
+  </div>
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Write FOR … TO … NEXT loops with optional STEP</li>
+    <li>Write WHILE … DO … ENDWHILE pre-condition loops</li>
+    <li>Write REPEAT … UNTIL post-condition loops</li>
+    <li>Explain which loop type is most appropriate for a given scenario</li>
+    <li>Complete a trace table by hand for any loop algorithm</li>
+    <li>Write sentinel-controlled loops and input-validation loops</li>
+  </ul></div>
+
+  <div class="card loop-card">
+    <h3><span class="icon">🔢</span>FOR … TO … NEXT — Count-Controlled</h3>
+    <p class="theory-p">Use FOR when you know <em>exactly</em> how many repetitions are needed before the loop starts. The loop variable counts automatically.</p>
+<pre><span class="cm">// Basic: count from 1 to 5</span>
+<span class="kw">FOR</span> <span class="var">i</span> <span class="lbl">←</span> <span class="num">1</span> <span class="kw">TO</span> <span class="num">5</span>
+    <span class="kw">OUTPUT</span> <span class="var">i</span>
+<span class="kw">NEXT</span> <span class="var">i</span>
+
+<span class="cm">// Step by 2 — optional STEP clause</span>
+<span class="kw">FOR</span> <span class="var">n</span> <span class="lbl">←</span> <span class="num">0</span> <span class="kw">TO</span> <span class="num">20</span> <span class="kw">STEP</span> <span class="num">2</span>
+    <span class="kw">OUTPUT</span> <span class="var">n</span>                  <span class="cm">// 0, 2, 4, 6 … 20</span>
+<span class="kw">NEXT</span> <span class="var">n</span>
+
+<span class="cm">// Count DOWN with negative STEP</span>
+<span class="kw">FOR</span> <span class="var">i</span> <span class="lbl">←</span> <span class="num">10</span> <span class="kw">TO</span> <span class="num">1</span> <span class="kw">STEP</span> <span class="op">-</span><span class="num">1</span>
+    <span class="kw">OUTPUT</span> <span class="var">i</span>                  <span class="cm">// 10, 9, 8 … 1</span>
+<span class="kw">NEXT</span> <span class="var">i</span>
+
+<span class="cm">// Worked example — sum of 1 to N, count even numbers</span>
+<span class="kw">DECLARE</span> <span class="var">n</span>, <span class="var">sum</span>, <span class="var">evenCount</span> : <span class="fn">INTEGER</span>
+<span class="kw">OUTPUT</span> <span class="str">"Enter N: "</span>  <span class="kw">INPUT</span> <span class="var">n</span>
+<span class="var">sum</span>       <span class="lbl">←</span> <span class="num">0</span>
+<span class="var">evenCount</span> <span class="lbl">←</span> <span class="num">0</span>
+<span class="kw">FOR</span> <span class="var">i</span> <span class="lbl">←</span> <span class="num">1</span> <span class="kw">TO</span> <span class="var">n</span>
+    <span class="var">sum</span> <span class="lbl">←</span> <span class="var">sum</span> + <span class="var">i</span>
+    <span class="kw">IF</span> <span class="var">i</span> <span class="kw">MOD</span> <span class="num">2</span> = <span class="num">0</span>
+      <span class="kw">THEN</span> <span class="var">evenCount</span> <span class="lbl">←</span> <span class="var">evenCount</span> + <span class="num">1</span>
+    <span class="kw">ENDIF</span>
+<span class="kw">NEXT</span> <span class="var">i</span>
+<span class="kw">OUTPUT</span> <span class="str">"Sum: "</span> &amp; <span class="var">sum</span> &amp; <span class="str">"  Even numbers: "</span> &amp; <span class="var">evenCount</span></pre>
+  </div>
+
+  <div class="card loop-card">
+    <h3><span class="icon">♾️</span>WHILE … DO … ENDWHILE — Pre-Condition</h3>
+    <p class="theory-p">Checks the condition <em>before</em> each iteration. The loop body may execute zero times if the condition is FALSE at the start.</p>
+<pre><span class="cm">// Validate input — keep asking until valid</span>
+<span class="kw">DECLARE</span> <span class="var">score</span> : <span class="fn">INTEGER</span>
+<span class="kw">OUTPUT</span> <span class="str">"Enter score (0–100): "</span>
+<span class="kw">INPUT</span>  <span class="var">score</span>
+<span class="kw">WHILE</span> <span class="var">score</span> &lt; <span class="num">0</span> <span class="kw">OR</span> <span class="var">score</span> &gt; <span class="num">100</span>
+    <span class="kw">DO</span>
+        <span class="kw">OUTPUT</span> <span class="str">"Invalid. Re-enter: "</span>
+        <span class="kw">INPUT</span>  <span class="var">score</span>
+<span class="kw">ENDWHILE</span>
+
+<span class="cm">// Sentinel loop — process until 0 entered</span>
+<span class="kw">DECLARE</span> <span class="var">value</span>, <span class="var">total</span>, <span class="var">count</span> : <span class="fn">INTEGER</span>
+<span class="var">total</span> <span class="lbl">←</span> <span class="num">0</span>  <span class="var">count</span> <span class="lbl">←</span> <span class="num">0</span>
+<span class="kw">INPUT</span> <span class="var">value</span>
+<span class="kw">WHILE</span> <span class="var">value</span> &lt;&gt; <span class="num">0</span>
+    <span class="kw">DO</span>
+        <span class="var">total</span> <span class="lbl">←</span> <span class="var">total</span> + <span class="var">value</span>
+        <span class="var">count</span> <span class="lbl">←</span> <span class="var">count</span> + <span class="num">1</span>
+        <span class="kw">INPUT</span> <span class="var">value</span>
+<span class="kw">ENDWHILE</span>
+<span class="kw">IF</span> <span class="var">count</span> &gt; <span class="num">0</span>
+  <span class="kw">THEN</span> <span class="kw">OUTPUT</span> <span class="str">"Average: "</span> &amp; (<span class="var">total</span> / <span class="var">count</span>)
+<span class="kw">ENDIF</span></pre>
+  </div>
+
+  <div class="card loop-card">
+    <h3><span class="icon">🔄</span>REPEAT … UNTIL — Post-Condition</h3>
+    <p class="theory-p">Checks the condition <em>after</em> each iteration. The body always executes at least once — guaranteed. Ideal when the user must see the prompt before the condition can be evaluated.</p>
+<pre><span class="cm">// Password prompt — must show at least once</span>
+<span class="kw">DECLARE</span> <span class="var">password</span>  : <span class="fn">STRING</span>
+<span class="kw">DECLARE</span> <span class="var">attempts</span>  : <span class="fn">INTEGER</span>
+<span class="var">attempts</span> <span class="lbl">←</span> <span class="num">0</span>
+<span class="kw">REPEAT</span>
+    <span class="kw">OUTPUT</span> <span class="str">"Enter password: "</span>
+    <span class="kw">INPUT</span>  <span class="var">password</span>
+    <span class="var">attempts</span> <span class="lbl">←</span> <span class="var">attempts</span> + <span class="num">1</span>
+<span class="kw">UNTIL</span> <span class="var">password</span> = <span class="str">"NIS2024"</span> <span class="kw">OR</span> <span class="var">attempts</span> >= <span class="num">3</span>
+<span class="kw">IF</span> <span class="var">password</span> = <span class="str">"NIS2024"</span>
+  <span class="kw">THEN</span> <span class="kw">OUTPUT</span> <span class="str">"Access granted"</span>
+  <span class="kw">ELSE</span> <span class="kw">OUTPUT</span> <span class="str">"Locked out"</span>
+<span class="kw">ENDIF</span>
+
+<span class="cm">// Menu — must show before user can choose</span>
+<span class="kw">DECLARE</span> <span class="var">choice</span> : <span class="fn">INTEGER</span>
+<span class="kw">REPEAT</span>
+    <span class="kw">OUTPUT</span> <span class="str">"1. New  2. Load  3. Quit"</span>
+    <span class="kw">INPUT</span>  <span class="var">choice</span>
+<span class="kw">UNTIL</span> <span class="var">choice</span> >= <span class="num">1</span> <span class="kw">AND</span> <span class="var">choice</span> <= <span class="num">3</span></pre>
+
+    <div class="compare-2">
+      <div class="cbox ps-box"><h4>WHILE — Use When</h4><ul>
+        <li>Condition checked BEFORE first iteration</li>
+        <li>Loop may execute ZERO times if already valid</li>
+        <li>Input validation: value may already be valid</li>
+        <li>Sentinel loops: INPUT before loop starts</li>
+        <li>File reading: check EOF before reading</li>
+      </ul></div>
+      <div class="cbox algo-box"><h4>REPEAT — Use When</h4><ul>
+        <li>Condition checked AFTER first iteration</li>
+        <li>Loop always executes AT LEAST ONCE</li>
+        <li>Password / PIN prompts: must show once</li>
+        <li>Menu systems: menu must appear before choice</li>
+        <li>Any "do something, then check" pattern</li>
+      </ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- WS3 -->
+<div class="section" id="ws3">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">WS 3</div><div class="lo-code-row"><span class="lo-code">Iteration</span></div></div>
+    <div class="lo-title"><h2>Worksheet 3 — Iteration &amp; Trace Tables</h2></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">📊 Trace Table <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">1. Complete the trace table for this algorithm when inputs are: 5, 3, 8, 0 (sentinel stops the loop).</div>
+<pre><span class="kw">DECLARE</span> <span class="var">value</span>, <span class="var">total</span>, <span class="var">count</span> : <span class="fn">INTEGER</span>
+<span class="var">total</span> <span class="lbl">←</span> <span class="num">0</span>  <span class="var">count</span> <span class="lbl">←</span> <span class="num">0</span>
+<span class="kw">INPUT</span> <span class="var">value</span>
+<span class="kw">WHILE</span> <span class="var">value</span> &lt;&gt; <span class="num">0</span>
+    <span class="kw">DO</span>
+        <span class="var">total</span> <span class="lbl">←</span> <span class="var">total</span> + <span class="var">value</span>
+        <span class="var">count</span> <span class="lbl">←</span> <span class="var">count</span> + <span class="num">1</span>
+        <span class="kw">INPUT</span> <span class="var">value</span>
+<span class="kw">ENDWHILE</span>
+<span class="kw">OUTPUT</span> <span class="var">total</span> <span class="kw">DIV</span> <span class="var">count</span></pre>
+      <table class="trace-table">
+        <tr><th>value</th><th>total</th><th>count</th><th>value&lt;&gt;0?</th><th>OUTPUT</th></tr>
+        <tr><td>—</td><td class="chg">0</td><td class="chg">0</td><td>—</td><td>—</td></tr>
+        <tr><td class="hl">5</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="hl">3</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="hl">8</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="hl">0</td><td></td><td></td><td></td><td></td></tr>
+      </table>
+      <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Completed Table</button>
+      <div class="mark-scheme"><h5>Completed Trace Table</h5>
+        <table class="trace-table">
+          <tr><th>value</th><th>total</th><th>count</th><th>value&lt;&gt;0?</th><th>OUTPUT</th></tr>
+          <tr><td>—</td><td class="chg">0</td><td class="chg">0</td><td>—</td><td>—</td></tr>
+          <tr><td class="hl">5</td><td class="chg">5</td><td class="chg">1</td><td class="fin">TRUE</td><td>—</td></tr>
+          <tr><td class="hl">3</td><td class="chg">8</td><td class="chg">2</td><td class="fin">TRUE</td><td>—</td></tr>
+          <tr><td class="hl">8</td><td class="chg">16</td><td class="chg">3</td><td class="fin">TRUE</td><td>—</td></tr>
+          <tr><td class="hl">0</td><td>16</td><td>3</td><td class="bad">FALSE → exit</td><td class="fin">5 (16 DIV 3)</td></tr>
+        </table>
+        <ul><li>16 DIV 3 = 5 (integer division — truncates the remainder) [1]</li>
+        <li>The loop exits when value = 0 because 0 &lt;&gt; 0 is FALSE [1]</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">✍️ Writing Tasks <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. Write pseudocode using a FOR loop to: read 10 exam scores one by one; calculate the total; count how many are above 70; output the average and the count of high scores.</div>
+      <textarea class="answer-input code-ans" rows="15" placeholder="DECLARE score, total, highCount : INTEGER&#10;..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">3. <span class="diff-badge hard">Hard</span> Write a REPEAT…UNTIL loop that asks the user to guess a secret number (stored in CONSTANT SECRET ← 42). Give "Too low", "Too high", or "Correct!" feedback after each guess. Stop when they guess correctly. Count the number of attempts and output it at the end.</div>
+      <textarea class="answer-input code-ans" rows="18" placeholder="CONSTANT SECRET ← 42&#10;DECLARE guess, attempts : INTEGER&#10;..."></textarea>
+      <button class="show-ms-btn" onclick="lockMS(this)">📋 Model Answer</button>
+      <div class="mark-scheme"><h5>Model Answer</h5>
+<pre class="good"><span class="kw">CONSTANT</span> <span class="var">SECRET</span> <span class="lbl">←</span> <span class="num">42</span>
+<span class="kw">DECLARE</span> <span class="var">guess</span>, <span class="var">attempts</span> : <span class="fn">INTEGER</span>
+<span class="var">attempts</span> <span class="lbl">←</span> <span class="num">0</span>
+<span class="kw">REPEAT</span>
+    <span class="kw">OUTPUT</span> <span class="str">"Enter your guess: "</span>
+    <span class="kw">INPUT</span>  <span class="var">guess</span>
+    <span class="var">attempts</span> <span class="lbl">←</span> <span class="var">attempts</span> + <span class="num">1</span>
+    <span class="kw">IF</span> <span class="var">guess</span> &lt; <span class="var">SECRET</span>
+      <span class="kw">THEN</span> <span class="kw">OUTPUT</span> <span class="str">"Too low"</span>
+      <span class="kw">ELSEIF</span> <span class="var">guess</span> &gt; <span class="var">SECRET</span>
+        <span class="kw">THEN</span> <span class="kw">OUTPUT</span> <span class="str">"Too high"</span>
+      <span class="kw">ELSE</span>
+        <span class="kw">OUTPUT</span> <span class="str">"Correct!"</span>
+    <span class="kw">ENDIF</span>
+<span class="kw">UNTIL</span> <span class="var">guess</span> = <span class="var">SECRET</span>
+<span class="kw">OUTPUT</span> <span class="str">"Attempts: "</span> &amp; <span class="var">attempts</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam Practice</span><span class="exam-marks">[6 marks]</span></div>
+    <p class="exam-q"><span class="exam-qnum">a</span>Write pseudocode using a FOR loop to read 10 exam scores; calculate and output the average; output the highest score. [4]</p>
+    <textarea class="answer-input code-ans" rows="16" placeholder="DECLARE score, total, highest : INTEGER&#10;..."></textarea>
+    <p class="exam-q" style="margin-top:1rem;"><span class="exam-qnum">b</span>Explain the difference between a WHILE loop and a REPEAT…UNTIL loop. Give one scenario where each is the better choice. [2]</p>
+    <textarea class="answer-input" rows="5" placeholder="Write your answer..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>Mark Scheme</h5><ul>
+      <li>(a) DECLARE score, total, highest : INTEGER; total ← 0; highest ← 0 [1]</li>
+      <li>FOR i ← 1 TO 10; INPUT score; total ← total + score [1]</li>
+      <li>IF score &gt; highest THEN highest ← score ENDIF; NEXT i [1]</li>
+      <li>OUTPUT total / 10; OUTPUT "Highest: " &amp; highest [1]</li>
+      <li>(b) WHILE checks condition before — may run zero times if condition is already false; use for: input validation where data may already be valid / sentinel loops [1]; REPEAT checks after — always runs at least once; use for: menus or prompts that must appear once before the user can respond [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- LO4 — SUB-PROGRAMS -->
+<div class="section" id="lo4">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">LO 4</div><div class="lo-code-row"><span class="lo-code">Sub-Programs</span></div></div>
+    <div class="lo-title"><h2>Procedures &amp; Functions</h2><p>Modular design — named, reusable blocks of logic</p></div>
+  </div>
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Define and call PROCEDURE sub-programs (perform an action, no return value)</li>
+    <li>Define and call FUNCTION sub-programs (return exactly one value)</li>
+    <li>Pass parameters BYVAL (copy) and BYREF (reference)</li>
+    <li>Explain the difference between local and global scope</li>
+    <li>State advantages of modular design</li>
+  </ul></div>
+
+  <div class="card sub-card">
+    <h3><span class="icon">🧩</span>PROCEDURE — Action, No Return Value</h3>
+<pre><span class="cm">// Define: PROCEDURE name(params) … ENDPROCEDURE</span>
+<span class="kw">PROCEDURE</span> <span class="fn">PrintBorder</span>(<span class="var">width</span> : <span class="fn">INTEGER</span>)
+    <span class="kw">DECLARE</span> <span class="var">i</span>    : <span class="fn">INTEGER</span>
+    <span class="kw">DECLARE</span> <span class="var">line</span> : <span class="fn">STRING</span>
+    <span class="var">line</span> <span class="lbl">←</span> <span class="str">""</span>
+    <span class="kw">FOR</span> <span class="var">i</span> <span class="lbl">←</span> <span class="num">1</span> <span class="kw">TO</span> <span class="var">width</span>
+        <span class="var">line</span> <span class="lbl">←</span> <span class="var">line</span> &amp; <span class="str">"*"</span>
+    <span class="kw">NEXT</span> <span class="var">i</span>
+    <span class="kw">OUTPUT</span> <span class="var">line</span>
+<span class="kw">ENDPROCEDURE</span>
+
+<span class="cm">// Call with CALL keyword</span>
+<span class="kw">CALL</span> <span class="fn">PrintBorder</span>(<span class="num">20</span>)         <span class="cm">// outputs ********************</span>
+<span class="kw">CALL</span> <span class="fn">PrintBorder</span>(<span class="num">40</span>)
+
+<span class="cm">// Procedure with multiple parameters</span>
+<span class="kw">PROCEDURE</span> <span class="fn">PrintReport</span>(<span class="var">name</span> : <span class="fn">STRING</span>, <span class="var">score</span> : <span class="fn">INTEGER</span>)
+    <span class="kw">DECLARE</span> <span class="var">grade</span> : <span class="fn">CHAR</span>
+    <span class="kw">IF</span>     <span class="var">score</span> >= <span class="num">90</span> <span class="kw">THEN</span> <span class="var">grade</span> <span class="lbl">←</span> <span class="str">'A'</span>
+    <span class="kw">ELSEIF</span> <span class="var">score</span> >= <span class="num">70</span> <span class="kw">THEN</span> <span class="var">grade</span> <span class="lbl">←</span> <span class="str">'B'</span>
+    <span class="kw">ELSEIF</span> <span class="var">score</span> >= <span class="num">50</span> <span class="kw">THEN</span> <span class="var">grade</span> <span class="lbl">←</span> <span class="str">'C'</span>
+    <span class="kw">ELSE</span>                      <span class="var">grade</span> <span class="lbl">←</span> <span class="str">'F'</span>
+    <span class="kw">ENDIF</span>
+    <span class="kw">OUTPUT</span> <span class="var">name</span> &amp; <span class="str">": "</span> &amp; <span class="var">score</span> &amp; <span class="str">" ("</span> &amp; <span class="var">grade</span> &amp; <span class="str">")"</span>
+<span class="kw">ENDPROCEDURE</span>
+
+<span class="kw">CALL</span> <span class="fn">PrintReport</span>(<span class="str">"Malika"</span>, <span class="num">85</span>)    <span class="cm">// Malika: 85 (B)</span>
+<span class="kw">CALL</span> <span class="fn">PrintReport</span>(<span class="str">"Arman"</span>, <span class="num">92</span>)     <span class="cm">// Arman: 92 (A)</span></pre>
+  </div>
+
+  <div class="card sub-card">
+    <h3><span class="icon">🔙</span>FUNCTION — Returns Exactly One Value</h3>
+<pre><span class="cm">// FUNCTION name(params) RETURNS DataType</span>
+<span class="kw">FUNCTION</span> <span class="fn">Square</span>(<span class="var">n</span> : <span class="fn">INTEGER</span>) <span class="kw">RETURNS</span> <span class="fn">INTEGER</span>
+    <span class="kw">RETURN</span> <span class="var">n</span> * <span class="var">n</span>
+<span class="kw">ENDFUNCTION</span>
+
+<span class="cm">// Functions are called as part of an expression (not with CALL)</span>
+<span class="var">result</span> <span class="lbl">←</span> <span class="fn">Square</span>(<span class="num">7</span>)                  <span class="cm">// result = 49</span>
+<span class="kw">OUTPUT</span> <span class="fn">Square</span>(<span class="num">5</span>) + <span class="fn">Square</span>(<span class="num">3</span>)         <span class="cm">// outputs 34 (25 + 9)</span>
+
+<span class="cm">// Larger function with complex logic</span>
+<span class="kw">FUNCTION</span> <span class="fn">GetGrade</span>(<span class="var">score</span> : <span class="fn">INTEGER</span>) <span class="kw">RETURNS</span> <span class="fn">CHAR</span>
+    <span class="kw">IF</span>     <span class="var">score</span> >= <span class="num">90</span> <span class="kw">THEN</span> <span class="kw">RETURN</span> <span class="str">'A'</span>
+    <span class="kw">ELSEIF</span> <span class="var">score</span> >= <span class="num">70</span> <span class="kw">THEN</span> <span class="kw">RETURN</span> <span class="str">'B'</span>
+    <span class="kw">ELSEIF</span> <span class="var">score</span> >= <span class="num">50</span> <span class="kw">THEN</span> <span class="kw">RETURN</span> <span class="str">'C'</span>
+    <span class="kw">ELSE</span>                     <span class="kw">RETURN</span> <span class="str">'F'</span>
+    <span class="kw">ENDIF</span>
+<span class="kw">ENDFUNCTION</span>
+
+<span class="kw">OUTPUT</span> <span class="str">"Grade: "</span> &amp; <span class="fn">GetGrade</span>(<span class="num">83</span>)      <span class="cm">// Grade: B</span>
+
+<span class="cm">// BYVAL — a COPY is passed; changes don't affect the original</span>
+<span class="kw">PROCEDURE</span> <span class="fn">DoubleVal</span>(<span class="kw">BYVAL</span> <span class="var">x</span> : <span class="fn">INTEGER</span>)
+    <span class="var">x</span> <span class="lbl">←</span> <span class="var">x</span> * <span class="num">2</span>     <span class="cm">// only the LOCAL copy changes</span>
+    <span class="kw">OUTPUT</span> <span class="var">x</span>
+<span class="kw">ENDPROCEDURE</span>
+
+<span class="kw">DECLARE</span> <span class="var">num</span> : <span class="fn">INTEGER</span>
+<span class="var">num</span> <span class="lbl">←</span> <span class="num">5</span>
+<span class="kw">CALL</span> <span class="fn">DoubleVal</span>(<span class="var">num</span>)   <span class="cm">// outputs 10</span>
+<span class="kw">OUTPUT</span> <span class="var">num</span>              <span class="cm">// still 5 — original unchanged</span>
+
+<span class="cm">// BYREF — the actual variable is shared; changes affect the original</span>
+<span class="kw">PROCEDURE</span> <span class="fn">Swap</span>(<span class="kw">BYREF</span> <span class="var">a</span> : <span class="fn">INTEGER</span>, <span class="kw">BYREF</span> <span class="var">b</span> : <span class="fn">INTEGER</span>)
+    <span class="kw">DECLARE</span> <span class="var">temp</span> : <span class="fn">INTEGER</span>
+    <span class="var">temp</span> <span class="lbl">←</span> <span class="var">a</span>  <span class="var">a</span> <span class="lbl">←</span> <span class="var">b</span>  <span class="var">b</span> <span class="lbl">←</span> <span class="var">temp</span>
+<span class="kw">ENDPROCEDURE</span>
+
+<span class="kw">DECLARE</span> <span class="var">x</span>, <span class="var">y</span> : <span class="fn">INTEGER</span>
+<span class="var">x</span> <span class="lbl">←</span> <span class="num">10</span>  <span class="var">y</span> <span class="lbl">←</span> <span class="num">20</span>
+<span class="kw">CALL</span> <span class="fn">Swap</span>(<span class="var">x</span>, <span class="var">y</span>)
+<span class="kw">OUTPUT</span> <span class="var">x</span> &amp; <span class="str">" "</span> &amp; <span class="var">y</span>   <span class="cm">// outputs 20 10 — both changed</span></pre>
+
+    <div class="callout info">
+      <div class="callout-label">📋 PROCEDURE vs FUNCTION — The Key Distinction</div>
+      <strong>PROCEDURE</strong>: performs an action (print, modify, update). Called with <code>CALL</code>. Returns <em>nothing</em>.<br>
+      <strong>FUNCTION</strong>: calculates and returns <em>one value</em>. Called as part of an expression. Must declare <code>RETURNS DataType</code> and use <code>RETURN</code> to send back the value.
+    </div>
+    <div class="callout success">
+      <div class="callout-label">✅ Scope — Local vs Global</div>
+      <strong>Local</strong>: declared inside a sub-program. Only accessible within it. Created when called, destroyed when it ends. Use local for most things.<br>
+      <strong>Global</strong>: declared in the main program. Accessible everywhere. Use sparingly — makes code harder to test and debug.
+    </div>
+  </div>
+</div>
+
+<!-- WS4 -->
+<div class="section" id="ws4">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">WS 4</div><div class="lo-code-row"><span class="lo-code">Sub-Programs</span></div></div>
+    <div class="lo-title"><h2>Worksheet 4 — Procedures &amp; Functions</h2></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">✍️ Writing Tasks <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">1. Write a FUNCTION called <code>Max</code> that takes two INTEGER parameters and returns the larger of the two.</div>
+      <textarea class="answer-input code-ans" rows="9" placeholder="FUNCTION Max(a : INTEGER, b : INTEGER) RETURNS INTEGER&#10;    ...&#10;ENDFUNCTION"></textarea>
+      <button class="show-ms-btn" onclick="lockMS(this)">📋 Model Answer</button>
+      <div class="mark-scheme"><h5>Model Answer</h5>
+<pre class="good"><span class="kw">FUNCTION</span> <span class="fn">Max</span>(<span class="var">a</span> : <span class="fn">INTEGER</span>, <span class="var">b</span> : <span class="fn">INTEGER</span>) <span class="kw">RETURNS</span> <span class="fn">INTEGER</span>
+    <span class="kw">IF</span> <span class="var">a</span> >= <span class="var">b</span>
+      <span class="kw">THEN</span> <span class="kw">RETURN</span> <span class="var">a</span>
+      <span class="kw">ELSE</span> <span class="kw">RETURN</span> <span class="var">b</span>
+    <span class="kw">ENDIF</span>
+<span class="kw">ENDFUNCTION</span>
+
+<span class="cm">// Usage:</span>
+<span class="kw">OUTPUT</span> <span class="fn">Max</span>(<span class="num">17</span>, <span class="num">25</span>)    <span class="cm">// outputs 25</span></pre>
+      </div>
+    </div>
+    <div class="task">
+      <div class="task-q">2. Write a PROCEDURE called <code>Swap</code> that takes two INTEGER parameters BYREF and swaps their values using a temporary variable.</div>
+      <div class="task-hint">You need three assignment steps: temp ← a, a ← b, b ← temp</div>
+      <textarea class="answer-input code-ans" rows="9" placeholder="PROCEDURE Swap(BYREF a : INTEGER, BYREF b : INTEGER)&#10;    ...&#10;ENDPROCEDURE"></textarea>
+    </div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam Practice</span><span class="exam-marks">[6 marks]</span></div>
+    <p class="exam-q"><span class="exam-qnum">a</span>Explain the difference between passing a parameter BYVAL and BYREF. Give one situation where each should be used. [4]</p>
+    <textarea class="answer-input" rows="7" placeholder="Write your answer..."></textarea>
+    <p class="exam-q" style="margin-top:1rem;"><span class="exam-qnum">b</span>State two advantages of using sub-programs (procedures and functions) in algorithm design. [2]</p>
+    <textarea class="answer-input" rows="4" placeholder="Write your answer..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>Mark Scheme</h5><ul>
+      <li>(a) BYVAL: a copy of the argument is passed; changes made inside the sub-program do NOT change the original variable in the calling code [1]; use when you only need to read/use the value (e.g. passing a score to calculate a grade) [1]</li>
+      <li>(a) BYREF: the address/reference of the variable is passed; changes made inside DO change the original [1]; use when the sub-program needs to update the caller's variable (e.g. Swap needs to change both original variables) [1]</li>
+      <li>(b) Any two from: code reuse — write once, call many times; easier testing and debugging — each sub-program tested independently; reduces duplication — change logic in one place; readability — main program reads as high-level description; teamwork — different people can write different sub-programs [1 each, max 2]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- LO5 — ARRAYS -->
+<div class="section" id="lo5">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">LO 5</div><div class="lo-code-row"><span class="lo-code">Arrays</span></div></div>
+    <div class="lo-title"><h2>Arrays — 1D and 2D</h2><p>Storing and processing collections of values under one name</p></div>
+  </div>
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Declare 1D arrays with correct pseudocode syntax and access by index</li>
+    <li>Read, write, and process all array elements using FOR loops</li>
+    <li>Write classic array algorithms: find maximum, count, linear search</li>
+    <li>Declare and use 2D arrays with nested FOR loops</li>
+    <li>Pass arrays as parameters to sub-programs</li>
+  </ul></div>
+
+  <div class="card arr-card">
+    <h3><span class="icon">📦</span>1D Arrays — Declaration, Access, Classic Algorithms</h3>
+<pre><span class="cm">// DECLARE name : ARRAY[lower:upper] OF DataType</span>
+<span class="kw">DECLARE</span> <span class="arr">scores</span> : <span class="kw">ARRAY</span>[<span class="num">1</span>:<span class="num">5</span>] <span class="kw">OF</span> <span class="fn">INTEGER</span>   <span class="cm">// 1-indexed, 5 elements</span>
+<span class="kw">DECLARE</span> <span class="arr">names</span>  : <span class="kw">ARRAY</span>[<span class="num">1</span>:<span class="num">30</span>] <span class="kw">OF</span> <span class="fn">STRING</span>    <span class="cm">// 30 student names</span>
+
+<span class="cm">// Assign individual elements</span>
+<span class="arr">scores</span>[<span class="num">1</span>] <span class="lbl">←</span> <span class="num">87</span>    <span class="arr">scores</span>[<span class="num">2</span>] <span class="lbl">←</span> <span class="num">92</span>
+<span class="arr">scores</span>[<span class="num">3</span>] <span class="lbl">←</span> <span class="num">74</span>    <span class="arr">scores</span>[<span class="num">4</span>] <span class="lbl">←</span> <span class="num">68</span>    <span class="arr">scores</span>[<span class="num">5</span>] <span class="lbl">←</span> <span class="num">95</span>
+
+<span class="cm">// Read all elements from user with FOR loop</span>
+<span class="kw">FOR</span> <span class="var">i</span> <span class="lbl">←</span> <span class="num">1</span> <span class="kw">TO</span> <span class="num">5</span>
+    <span class="kw">OUTPUT</span> <span class="str">"Enter score "</span> &amp; <span class="var">i</span> &amp; <span class="str">": "</span>
+    <span class="kw">INPUT</span>  <span class="arr">scores</span>[<span class="var">i</span>]
+<span class="kw">NEXT</span> <span class="var">i</span>
+
+<span class="cm">// ── Find MAXIMUM value ─────────────────────────────────</span>
+<span class="kw">DECLARE</span> <span class="var">maxVal</span> : <span class="fn">INTEGER</span>
+<span class="var">maxVal</span> <span class="lbl">←</span> <span class="arr">scores</span>[<span class="num">1</span>]             <span class="cm">// assume first is largest</span>
+<span class="kw">FOR</span> <span class="var">i</span> <span class="lbl">←</span> <span class="num">2</span> <span class="kw">TO</span> <span class="num">5</span>
+    <span class="kw">IF</span> <span class="arr">scores</span>[<span class="var">i</span>] > <span class="var">maxVal</span>
+      <span class="kw">THEN</span> <span class="var">maxVal</span> <span class="lbl">←</span> <span class="arr">scores</span>[<span class="var">i</span>]
+    <span class="kw">ENDIF</span>
+<span class="kw">NEXT</span> <span class="var">i</span>
+<span class="kw">OUTPUT</span> <span class="str">"Maximum: "</span> &amp; <span class="var">maxVal</span>
+
+<span class="cm">// ── LINEAR SEARCH — find a target value ────────────────</span>
+<span class="kw">DECLARE</span> <span class="var">target</span>, <span class="var">position</span> : <span class="fn">INTEGER</span>
+<span class="kw">DECLARE</span> <span class="var">found</span>             : <span class="fn">BOOLEAN</span>
+<span class="kw">OUTPUT</span> <span class="str">"Search for: "</span>  <span class="kw">INPUT</span> <span class="var">target</span>
+<span class="var">found</span>    <span class="lbl">←</span> <span class="bool">FALSE</span>
+<span class="var">position</span> <span class="lbl">←</span> <span class="num">0</span>
+<span class="kw">FOR</span> <span class="var">i</span> <span class="lbl">←</span> <span class="num">1</span> <span class="kw">TO</span> <span class="num">5</span>
+    <span class="kw">IF</span> <span class="arr">scores</span>[<span class="var">i</span>] = <span class="var">target</span>
+      <span class="kw">THEN</span>
+        <span class="var">found</span>    <span class="lbl">←</span> <span class="bool">TRUE</span>
+        <span class="var">position</span> <span class="lbl">←</span> <span class="var">i</span>
+    <span class="kw">ENDIF</span>
+<span class="kw">NEXT</span> <span class="var">i</span>
+<span class="kw">IF</span> <span class="var">found</span>
+  <span class="kw">THEN</span> <span class="kw">OUTPUT</span> <span class="str">"Found at position "</span> &amp; <span class="var">position</span>
+  <span class="kw">ELSE</span> <span class="kw">OUTPUT</span> <span class="str">"Not found"</span>
+<span class="kw">ENDIF</span>
+
+<span class="cm">// ── COUNT values meeting a condition ───────────────────</span>
+<span class="kw">DECLARE</span> <span class="var">highCount</span> : <span class="fn">INTEGER</span>
+<span class="var">highCount</span> <span class="lbl">←</span> <span class="num">0</span>
+<span class="kw">FOR</span> <span class="var">i</span> <span class="lbl">←</span> <span class="num">1</span> <span class="kw">TO</span> <span class="num">5</span>
+    <span class="kw">IF</span> <span class="arr">scores</span>[<span class="var">i</span>] >= <span class="num">80</span>
+      <span class="kw">THEN</span> <span class="var">highCount</span> <span class="lbl">←</span> <span class="var">highCount</span> + <span class="num">1</span>
+    <span class="kw">ENDIF</span>
+<span class="kw">NEXT</span> <span class="var">i</span>
+<span class="kw">OUTPUT</span> <span class="str">"High scorers (80+): "</span> &amp; <span class="var">highCount</span></pre>
+    <div class="callout warn">
+      <div class="callout-label">⚠ Index Bounds — Read the Declaration Carefully</div>
+      <code>DECLARE arr : ARRAY[1:5] OF INTEGER</code> → valid indices are <strong>1, 2, 3, 4, 5</strong><br>
+      <code>DECLARE arr : ARRAY[0:4] OF INTEGER</code> → valid indices are <strong>0, 1, 2, 3, 4</strong><br>
+      Always loop from the declared lower bound to the upper bound. Never assume 0-based unless declared that way.
+    </div>
+  </div>
+
+  <div class="card arr-card">
+    <h3><span class="icon">🏛️</span>2D Arrays — Grids and Tables</h3>
+<pre><span class="cm">// DECLARE name : ARRAY[row1:rowN, col1:colN] OF DataType</span>
+<span class="kw">DECLARE</span> <span class="arr">marks</span> : <span class="kw">ARRAY</span>[<span class="num">1</span>:<span class="num">3</span>, <span class="num">1</span>:<span class="num">4</span>] <span class="kw">OF</span> <span class="fn">INTEGER</span>
+<span class="cm">// 3 students × 4 subjects = 12 elements total</span>
+<span class="cm">// Access: marks[row, column] = marks[student, subject]</span>
+
+<span class="arr">marks</span>[<span class="num">1</span>,<span class="num">1</span>] <span class="lbl">←</span> <span class="num">85</span>    <span class="cm">// student 1, subject 1</span>
+<span class="arr">marks</span>[<span class="num">2</span>,<span class="num">3</span>] <span class="lbl">←</span> <span class="num">71</span>    <span class="cm">// student 2, subject 3</span>
+
+<span class="cm">// Fill entire 2D array — nested FOR loops</span>
+<span class="kw">FOR</span> <span class="var">row</span> <span class="lbl">←</span> <span class="num">1</span> <span class="kw">TO</span> <span class="num">3</span>
+    <span class="kw">FOR</span> <span class="var">col</span> <span class="lbl">←</span> <span class="num">1</span> <span class="kw">TO</span> <span class="num">4</span>
+        <span class="kw">OUTPUT</span> <span class="str">"Marks for student "</span> &amp; <span class="var">row</span> &amp; <span class="str">" subject "</span> &amp; <span class="var">col</span> &amp; <span class="str">": "</span>
+        <span class="kw">INPUT</span>  <span class="arr">marks</span>[<span class="var">row</span>, <span class="var">col</span>]
+    <span class="kw">NEXT</span> <span class="var">col</span>
+<span class="kw">NEXT</span> <span class="var">row</span>
+
+<span class="cm">// Calculate row average (average per student)</span>
+<span class="kw">FOR</span> <span class="var">row</span> <span class="lbl">←</span> <span class="num">1</span> <span class="kw">TO</span> <span class="num">3</span>
+    <span class="kw">DECLARE</span> <span class="var">rowTotal</span> : <span class="fn">INTEGER</span>
+    <span class="var">rowTotal</span> <span class="lbl">←</span> <span class="num">0</span>
+    <span class="kw">FOR</span> <span class="var">col</span> <span class="lbl">←</span> <span class="num">1</span> <span class="kw">TO</span> <span class="num">4</span>
+        <span class="var">rowTotal</span> <span class="lbl">←</span> <span class="var">rowTotal</span> + <span class="arr">marks</span>[<span class="var">row</span>, <span class="var">col</span>]
+    <span class="kw">NEXT</span> <span class="var">col</span>
+    <span class="kw">OUTPUT</span> <span class="str">"Student "</span> &amp; <span class="var">row</span> &amp; <span class="str">" average: "</span> &amp; (<span class="var">rowTotal</span> / <span class="num">4</span>)
+<span class="kw">NEXT</span> <span class="var">row</span></pre>
+  </div>
+</div>
+
+<!-- WS5 -->
+<div class="section" id="ws5">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">WS 5</div><div class="lo-code-row"><span class="lo-code">Arrays</span></div></div>
+    <div class="lo-title"><h2>Worksheet 5 — Array Practice</h2></div>
+  </div>
+
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">🧠 Gap Fill — Arrays</span></div>
+    <div class="wordbank">Word bank: ARRAY · DECLARE · INTEGER · 1 · 5 · FOR · NEXT · scores[i] · maxVal · found · BOOLEAN · BYREF</div>
+    <div class="gap-task">
+      <p class="gap-p">To declare an INTEGER array of 5 elements (1-indexed): DECLARE scores : <input class="gap-input" id="g5a" placeholder="?">[<input class="gap-input" id="g5b" placeholder="?">:<input class="gap-input" id="g5c" placeholder="?>] OF INTEGER</p>
+      <p class="gap-p">To process all elements: <input class="gap-input" id="g5d" placeholder="?"> i ← 1 TO 5 / OUTPUT <input class="gap-input" id="g5e" placeholder="?"> / <input class="gap-input" id="g5f" placeholder="?"> i</p>
+      <p class="gap-p">To track whether a search found its target, declare: <input class="gap-input" id="g5g" placeholder="?"> found : <input class="gap-input" id="g5h" placeholder="?"></p>
+    </div>
+    <button class="check-btn" onclick="checkGaps(['g5a','g5b','g5c','g5d','g5e','g5f','g5g','g5h'],['array','1','5','for','scores[i]','next','declare','boolean'],'fb5')">✔ Check Answers</button>
+    <div class="feedback" id="fb5"></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">✍️ Writing Tasks <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">1. Write pseudocode that: declares an array of 10 REAL scores; reads all 10 from the user; finds and outputs the minimum value.</div>
+      <div class="task-hint">Start by assuming scores[1] is the minimum, then compare every other element.</div>
+      <textarea class="answer-input code-ans" rows="14" placeholder="DECLARE scores : ARRAY[1:10] OF REAL&#10;..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">2. <span class="diff-badge hard">Hard</span> Write a FUNCTION called <code>CountAbove</code> that takes an array of 10 INTEGERs and a threshold INTEGER, and returns the count of elements that are strictly above the threshold.</div>
+      <textarea class="answer-input code-ans" rows="14" placeholder="FUNCTION CountAbove(arr : ARRAY[1:10] OF INTEGER, threshold : INTEGER) RETURNS INTEGER&#10;    ...&#10;ENDFUNCTION"></textarea>
+    </div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam Practice</span><span class="exam-marks">[6 marks]</span></div>
+    <p class="exam-q"><span class="exam-qnum">a</span>An array called <code>temps</code> of type REAL is declared as <code>ARRAY[1:7] OF REAL</code> and stores daily temperatures. Write pseudocode to: read 7 values into the array; calculate the weekly average; count how many days were above the average; output both results. [6]</p>
+    <textarea class="answer-input code-ans" rows="22" placeholder="DECLARE temps : ARRAY[1:7] OF REAL&#10;..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>Mark Scheme</h5><ul>
+      <li>DECLARE temps : ARRAY[1:7] OF REAL; DECLARE total, aboveCount : REAL/INTEGER; DECLARE average : REAL [1]</li>
+      <li>FOR i ← 1 TO 7; INPUT temps[i]; NEXT i [1]</li>
+      <li>total ← 0; FOR i ← 1 TO 7; total ← total + temps[i]; NEXT i [1]</li>
+      <li>average ← total / 7; OUTPUT "Average: " &amp; average [1]</li>
+      <li>aboveCount ← 0; FOR i ← 1 TO 7; IF temps[i] &gt; average THEN aboveCount ← aboveCount + 1; ENDIF; NEXT i [1]</li>
+      <li>OUTPUT "Days above average: " &amp; aboveCount [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- LO6 — FILES & TRACE -->
+<div class="section" id="lo6">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">LO 6</div><div class="lo-code-row"><span class="lo-code">Files</span><span class="lo-code">Trace Tables</span></div></div>
+    <div class="lo-title"><h2>File Handling &amp; Trace Tables</h2><p>Persistent storage and algorithm verification by hand</p></div>
+  </div>
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Open files for READ, WRITE, and APPEND modes</li>
+    <li>Use READFILE, WRITEFILE, CLOSEFILE and the EOF function correctly</li>
+    <li>Complete a trace table step-by-step for any given algorithm</li>
+    <li>Explain what trace tables are used for and how to construct one</li>
+  </ul></div>
+
+  <div class="card file-card">
+    <h3><span class="icon">📁</span>File Handling — OPENFILE, READFILE, WRITEFILE, CLOSEFILE</h3>
+<pre><span class="cm">// ── READ mode — read existing file line by line ───────────</span>
+<span class="kw">OPENFILE</span> <span class="str">"students.txt"</span> <span class="kw">FOR READ</span>
+<span class="kw">DECLARE</span> <span class="var">line</span> : <span class="fn">STRING</span>
+<span class="kw">WHILE NOT</span> <span class="fn">EOF</span>(<span class="str">"students.txt"</span>)
+    <span class="kw">DO</span>
+        <span class="kw">READFILE</span>  <span class="str">"students.txt"</span>, <span class="var">line</span>
+        <span class="kw">OUTPUT</span> <span class="var">line</span>
+<span class="kw">ENDWHILE</span>
+<span class="kw">CLOSEFILE</span> <span class="str">"students.txt"</span>
+
+<span class="cm">// ── WRITE mode — create new file (overwrites if exists) ───</span>
+<span class="kw">OPENFILE</span> <span class="str">"results.txt"</span> <span class="kw">FOR WRITE</span>
+<span class="kw">WRITEFILE</span> <span class="str">"results.txt"</span>, <span class="str">"Name,Score,Grade"</span>
+<span class="kw">FOR</span> <span class="var">i</span> <span class="lbl">←</span> <span class="num">1</span> <span class="kw">TO</span> <span class="num">10</span>
+    <span class="kw">WRITEFILE</span> <span class="str">"results.txt"</span>, <span class="arr">names</span>[<span class="var">i</span>] &amp; <span class="str">","</span> &amp; <span class="arr">scores</span>[<span class="var">i</span>]
+<span class="kw">NEXT</span> <span class="var">i</span>
+<span class="kw">CLOSEFILE</span> <span class="str">"results.txt"</span>
+
+<span class="cm">// ── APPEND mode — add to end of existing file ─────────────</span>
+<span class="kw">OPENFILE</span> <span class="str">"log.txt"</span> <span class="kw">FOR APPEND</span>
+<span class="kw">WRITEFILE</span> <span class="str">"log.txt"</span>, <span class="str">"Login: "</span> &amp; <span class="var">userName</span>
+<span class="kw">CLOSEFILE</span> <span class="str">"log.txt"</span></pre>
+
+    <table class="ref-table">
+      <tr><th class="ps-th">Mode</th><th class="ps-th">Effect on File</th><th class="ps-th">Operations Allowed</th><th class="ps-th">Use Case</th></tr>
+      <tr><td>READ</td><td>Opens existing file — no changes made</td><td>READFILE, EOF check</td><td>Display, search, process existing data</td></tr>
+      <tr><td>WRITE</td><td>Creates new file OR overwrites existing from the beginning</td><td>WRITEFILE only</td><td>Save fresh results, generate report file</td></tr>
+      <tr><td>APPEND</td><td>Opens existing file — cursor moves to end</td><td>WRITEFILE only</td><td>Add new records to an existing log or data file</td></tr>
+    </table>
+    <div class="callout danger">
+      <div class="callout-label">⚠ Always CLOSEFILE — No Exceptions</div>
+      Always close every file you open, even if nothing was written. An unclosed file may be corrupted, locked, or incomplete. CLOSEFILE flushes the write buffer to disk and releases the file handle.
+    </div>
+  </div>
+
+  <div class="card file-card">
+    <h3><span class="icon">📊</span>Trace Tables — Purpose, Method, Worked Example</h3>
+    <p class="theory-p">A <span class="key-term">trace table</span> is a manual, step-by-step simulation of an algorithm. You execute each statement in order, writing the new value of any variable that changes. Trace tables are used to <strong>verify correctness</strong> and <strong>find logic errors</strong> before the algorithm is coded.</p>
+
+    <ol class="step-list">
+      <li>Write each variable name as a column heading. Add an OUTPUT column at the end.</li>
+      <li>Work through the algorithm <em>line by line in order</em>. Do exactly what the pseudocode says.</li>
+      <li>Each time a variable changes, write its new value in the next row under its column. Leave other columns blank (they haven't changed).</li>
+      <li>For loops: record the loop variable updating on each iteration. For IF: only show branches that actually execute.</li>
+      <li>Record any OUTPUT in the output column on the same row as the OUTPUT statement executes.</li>
+    </ol>
+
+    <div class="sec-divider">Worked Trace Example</div>
+    <p class="theory-p">Trace this algorithm for inputs: 6, 2, 9, −1 (sentinel).</p>
+<pre><span class="kw">DECLARE</span> <span class="var">n</span>, <span class="var">total</span>, <span class="var">count</span>, <span class="var">maxVal</span> : <span class="fn">INTEGER</span>
+<span class="var">total</span>  <span class="lbl">←</span> <span class="num">0</span>  <span class="var">count</span> <span class="lbl">←</span> <span class="num">0</span>  <span class="var">maxVal</span> <span class="lbl">←</span> <span class="num">0</span>
+<span class="kw">INPUT</span> <span class="var">n</span>
+<span class="kw">WHILE</span> <span class="var">n</span> &lt;&gt; <span class="op">-</span><span class="num">1</span>
+    <span class="kw">DO</span>
+        <span class="var">total</span> <span class="lbl">←</span> <span class="var">total</span> + <span class="var">n</span>
+        <span class="var">count</span> <span class="lbl">←</span> <span class="var">count</span> + <span class="num">1</span>
+        <span class="kw">IF</span> <span class="var">n</span> > <span class="var">maxVal</span> <span class="kw">THEN</span> <span class="var">maxVal</span> <span class="lbl">←</span> <span class="var">n</span> <span class="kw">ENDIF</span>
+        <span class="kw">INPUT</span> <span class="var">n</span>
+<span class="kw">ENDWHILE</span>
+<span class="kw">OUTPUT</span> <span class="var">total</span> / <span class="var">count</span>
+<span class="kw">OUTPUT</span> <span class="var">maxVal</span></pre>
+
+    <table class="trace-table">
+      <tr><th>n</th><th>total</th><th>count</th><th>maxVal</th><th>n≠−1?</th><th>n&gt;maxVal?</th><th>OUTPUT</th></tr>
+      <tr><td>—</td><td class="chg">0</td><td class="chg">0</td><td class="chg">0</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td class="hl">6</td><td></td><td></td><td></td><td class="fin">TRUE</td><td></td><td>—</td></tr>
+      <tr><td></td><td class="chg">6</td><td class="chg">1</td><td></td><td></td><td class="fin">T(6&gt;0)</td><td>—</td></tr>
+      <tr><td></td><td></td><td></td><td class="chg">6</td><td></td><td></td><td>—</td></tr>
+      <tr><td class="hl">2</td><td></td><td></td><td></td><td class="fin">TRUE</td><td></td><td>—</td></tr>
+      <tr><td></td><td class="chg">8</td><td class="chg">2</td><td></td><td></td><td class="bad">F(2&gt;6)</td><td>—</td></tr>
+      <tr><td class="hl">9</td><td></td><td></td><td></td><td class="fin">TRUE</td><td></td><td>—</td></tr>
+      <tr><td></td><td class="chg">17</td><td class="chg">3</td><td></td><td></td><td class="fin">T(9&gt;6)</td><td>—</td></tr>
+      <tr><td></td><td></td><td></td><td class="chg">9</td><td></td><td></td><td>—</td></tr>
+      <tr><td class="hl">-1</td><td></td><td></td><td></td><td class="bad">FALSE→exit</td><td></td><td class="fin">5 (17/3 truncated? 17/3=5.67)</td></tr>
+      <tr><td colspan="6">OUTPUT maxVal</td><td class="fin">9</td></tr>
+    </table>
+    <div class="callout tip">
+      <div class="callout-label">💡 Trace Table Tips for Exams</div>
+      Only record values that <strong>actually change</strong> — blank means "same as before". Show every loop iteration separately. If a branch is NOT taken (IF condition is FALSE), show the FALSE in the condition column but write nothing in the variable columns for that branch's body.
+    </div>
+  </div>
+</div>
+
+<!-- WS6 -->
+<div class="section" id="ws6">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">WS 6</div><div class="lo-code-row"><span class="lo-code">Files &amp; Trace</span></div></div>
+    <div class="lo-title"><h2>Worksheet 6 — File Handling &amp; Trace Practice</h2></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">📊 Trace Table <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">1. Complete the trace table for this algorithm. The array nums contains [4, 7, 2, 9, 1].</div>
+<pre><span class="kw">DECLARE</span> <span class="arr">nums</span>     : <span class="kw">ARRAY</span>[<span class="num">1</span>:<span class="num">5</span>] <span class="kw">OF</span> <span class="fn">INTEGER</span>
+<span class="kw">DECLARE</span> <span class="var">count</span>    : <span class="fn">INTEGER</span>
+<span class="cm">// nums[1..5] already contains: 4, 7, 2, 9, 1</span>
+<span class="var">count</span> <span class="lbl">←</span> <span class="num">0</span>
+<span class="kw">FOR</span> <span class="var">i</span> <span class="lbl">←</span> <span class="num">1</span> <span class="kw">TO</span> <span class="num">5</span>
+    <span class="kw">IF</span> <span class="arr">nums</span>[<span class="var">i</span>] > <span class="num">5</span>
+      <span class="kw">THEN</span> <span class="var">count</span> <span class="lbl">←</span> <span class="var">count</span> + <span class="num">1</span>
+    <span class="kw">ENDIF</span>
+<span class="kw">NEXT</span> <span class="var">i</span>
+<span class="kw">OUTPUT</span> <span class="var">count</span></pre>
+      <table class="trace-table">
+        <tr><th>i</th><th>nums[i]</th><th>nums[i]&gt;5?</th><th>count</th><th>OUTPUT</th></tr>
+        <tr><td>—</td><td>—</td><td>—</td><td class="chg">0</td><td>—</td></tr>
+        <tr><td class="hl">1</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="hl">2</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="hl">3</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="hl">4</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="hl">5</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>exit</td><td>—</td><td>—</td><td></td><td></td></tr>
+      </table>
+      <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Answer</button>
+      <div class="mark-scheme"><h5>Completed Trace</h5>
+        <table class="trace-table">
+          <tr><th>i</th><th>nums[i]</th><th>nums[i]&gt;5?</th><th>count</th><th>OUTPUT</th></tr>
+          <tr><td>—</td><td>—</td><td>—</td><td class="chg">0</td><td>—</td></tr>
+          <tr><td class="hl">1</td><td class="hl">4</td><td class="bad">FALSE</td><td>0</td><td>—</td></tr>
+          <tr><td class="hl">2</td><td class="hl">7</td><td class="fin">TRUE</td><td class="chg">1</td><td>—</td></tr>
+          <tr><td class="hl">3</td><td class="hl">2</td><td class="bad">FALSE</td><td>1</td><td>—</td></tr>
+          <tr><td class="hl">4</td><td class="hl">9</td><td class="fin">TRUE</td><td class="chg">2</td><td>—</td></tr>
+          <tr><td class="hl">5</td><td class="hl">1</td><td class="bad">FALSE</td><td>2</td><td>—</td></tr>
+          <tr><td>exit</td><td>—</td><td>—</td><td>2</td><td class="fin">2</td></tr>
+        </table>
+        <ul><li>Elements &gt; 5 are: 7 (index 2) and 9 (index 4) → count = 2 [2]</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam Practice</span><span class="exam-marks">[8 marks]</span></div>
+    <p class="exam-q"><span class="exam-qnum">a</span>Write pseudocode for a complete algorithm that: opens "grades.txt" for writing; reads 5 student names and scores from the user; writes each on one line of the file; closes the file. [4]</p>
+    <textarea class="answer-input code-ans" rows="14" placeholder="DECLARE name : STRING&#10;DECLARE score : INTEGER&#10;..."></textarea>
+    <p class="exam-q" style="margin-top:1rem;"><span class="exam-qnum">b</span>Write pseudocode to: open "grades.txt" for reading; read each line and output it; stop when the end of file is reached; close the file. [4]</p>
+    <textarea class="answer-input code-ans" rows="10" placeholder="DECLARE line : STRING&#10;OPENFILE ..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>Mark Scheme</h5><ul>
+      <li>(a) OPENFILE "grades.txt" FOR WRITE [1]</li>
+      <li>DECLARE name:STRING, score:INTEGER; FOR i ← 1 TO 5; INPUT name; INPUT score [1]</li>
+      <li>WRITEFILE "grades.txt", name &amp; "," &amp; score [1]</li>
+      <li>NEXT i; CLOSEFILE "grades.txt" [1]</li>
+      <li>(b) OPENFILE "grades.txt" FOR READ [1]</li>
+      <li>DECLARE line : STRING [1]</li>
+      <li>WHILE NOT EOF("grades.txt") DO; READFILE "grades.txt", line; OUTPUT line; ENDWHILE [1]</li>
+      <li>CLOSEFILE "grades.txt" [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="section" id="lo_quiz">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">Quiz</div><div class="lo-code-row"><span class="lo-code">32 Questions</span></div></div>
+    <div class="lo-title"><h2>True / False — Complete Pseudocode Knowledge Check</h2><p>All six learning objectives · Shuffled · With explanatory hints on wrong answers</p></div>
+  </div>
+  <div class="tf-scoreboard">
+    <div class="tf-score-item"><div class="tf-num-big" id="tfScore">0</div><div class="tf-lbl">Correct</div></div>
+    <div class="tf-score-item"><div class="tf-num-big" id="tfTotal">0</div><div class="tf-lbl">Answered</div></div>
+    <div class="tf-score-item"><div class="tf-num-big" id="tfPct">0%</div><div class="tf-lbl">Accuracy</div></div>
+    <div class="tf-bar-wrap"><div class="tf-bar-bg"><div class="tf-bar" id="tfBar" style="width:0%"></div></div></div>
+    <button class="reset-btn" onclick="buildTF()">🔀 Shuffle &amp; Reset</button>
+  </div>
+  <div id="tfContainer"></div>
+</div>
+
+</div><!-- end .page -->
+
+<script>
+// ── Navigation ──
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const s = document.getElementById(id);
+  if (s) s.classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ── MCQ ──
+function mc(el, res) {
+  const c = el.closest('.mcq-options');
+  if (c.querySelector('.correct') || c.querySelector('.wrong')) return;
+  if (res === 'c') {
+    el.classList.add('correct');
+  } else {
+    el.classList.add('wrong');
+    c.querySelectorAll('.mcq-opt').forEach(o => {
+      if (o.getAttribute('onclick') && o.getAttribute('onclick').includes("'c'"))
+        o.classList.add('correct');
+    });
+  }
+}
+
+// ── Gap Fill ──
+function checkGaps(ids, answers, fbId) {
+  let ok = 0;
+  ids.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const v = el.value.trim().toLowerCase();
+    const a = answers[i].toLowerCase();
+    if (v === a) { el.classList.remove('kc-wrong'); el.classList.add('kc-correct'); ok++; }
+    else { el.classList.remove('kc-correct'); el.classList.add('kc-wrong'); }
+  });
+  const fb = document.getElementById(fbId);
+  if (fb) {
+    fb.style.display = 'block';
+    if (ok === ids.length) {
+      fb.className = 'feedback correct';
+      fb.textContent = '🎉 All ' + ok + '/' + ids.length + ' correct!';
+    } else {
+      fb.className = 'feedback wrong';
+      fb.textContent = ok + '/' + ids.length + ' correct. Review highlighted answers.';
+    }
+  }
+}
+
+// ── Mark Scheme ──
+function lockMS(btn) {
+  const ms = btn.nextElementSibling;
+  if (ms.style.display === 'block') {
+    ms.style.display = 'none';
+    btn.textContent = btn.textContent.replace('🙈','📋').replace('Hide','Show');
+    btn.style.background = '';
+  } else {
+    const sec = btn.closest('.exam-section, .ws-section, .task');
+    if (sec) sec.querySelectorAll('textarea').forEach(t => t.disabled = true);
+    ms.style.display = 'block';
+    btn.textContent = btn.textContent.replace('📋','🙈').replace('Show','Hide');
+    btn.style.background = '#D85A30';
+  }
+}
+
+// ── True / False Data ──
+const tfQ = [
+  // LO1 — Variables & Types
+  {q:"In Cambridge pseudocode, assignment uses the ← (left-arrow) operator, not the equals sign.", ans:true},
+  {q:"DECLARE score : INTEGER sets the variable score to the value zero.", ans:false, hint:"DECLARE only states the variable's name and data type — it does NOT assign a value. To assign a value you must write a separate statement: score ← 0"},
+  {q:"The INTEGER data type can store decimal values such as 3.14.", ans:false, hint:"INTEGER stores whole numbers only: …−2, −1, 0, 1, 2… To store decimal values use REAL. Assigning 3.14 to an INTEGER would lose the decimal part."},
+  {q:"The & operator in pseudocode is used to join (concatenate) strings and values together.", ans:true},
+  {q:"A CONSTANT value can be changed at any point during the algorithm using another ← statement.", ans:false, hint:"CONSTANT means the value is fixed for the entire execution — it CANNOT be changed. That is the whole point of a constant. Use DECLARE for variables that need to change."},
+  {q:"LENGTH(\"Hello\") returns 5 in Cambridge pseudocode.", ans:true},
+  {q:"17 DIV 5 equals 3 in Cambridge pseudocode.", ans:true},
+  {q:"17 MOD 5 equals 2 in Cambridge pseudocode.", ans:true},
+  // LO2 — Selection
+  {q:"Every IF statement in Cambridge pseudocode must end with ENDIF.", ans:true},
+  {q:"ELSEIF is written as two separate words 'ELSE IF' in Cambridge pseudocode.", ans:false, hint:"ELSEIF is written as ONE word with no space. Writing 'ELSE IF' (two words) is incorrect Cambridge notation and would lose marks in an examination."},
+  {q:"CASE OF can test a variable against ranges such as 'score >= 90'.", ans:false, hint:"CASE OF matches exact discrete values only (like 1, 2, 3 or 'A', 'B', 'C'). For ranges (score >= 90) you must use IF…ELSEIF…ENDIF."},
+  {q:"OTHERWISE in a CASE statement handles all values not explicitly listed in the CASE.", ans:true},
+  {q:"NOT TRUE evaluates to FALSE in a Boolean expression.", ans:true},
+  {q:"THEN appears on the same line as the IF condition in Cambridge pseudocode.", ans:false, hint:"In Cambridge style, THEN appears on its OWN LINE immediately after the condition. Correct format: IF score >= 50 [newline] THEN [newline] OUTPUT 'Pass'"},
+  // LO3 — Iteration
+  {q:"A FOR loop checks its condition after each iteration, making it a post-condition loop.", ans:false, hint:"FOR is a count-controlled loop — it evaluates the endpoint before each step. REPEAT…UNTIL is the post-condition loop in Cambridge pseudocode (it checks UNTIL condition after each iteration)."},
+  {q:"A WHILE loop may execute zero times if its condition is FALSE before the loop body is reached.", ans:true},
+  {q:"A REPEAT…UNTIL loop always executes its body at least once.", ans:true},
+  {q:"STEP -1 in a FOR loop causes the loop variable to decrease by 1 on each iteration.", ans:true},
+  {q:"ENDWHILE closes a FOR loop in Cambridge pseudocode.", ans:false, hint:"ENDWHILE closes a WHILE loop. A FOR loop is closed with NEXT followed by the loop variable name: NEXT i. Each loop type has its own closing keyword."},
+  // LO4 — Sub-Programs
+  {q:"A PROCEDURE must always return a value to the calling code.", ans:false, hint:"A PROCEDURE performs an action but returns NOTHING. If you need a sub-program that returns a value, use a FUNCTION instead. A PROCEDURE is called with the CALL keyword."},
+  {q:"FUNCTION definitions must include a RETURNS clause stating the data type of the return value.", ans:true},
+  {q:"A parameter passed BYVAL means changes inside the sub-program will change the original variable.", ans:false, hint:"BYVAL passes a COPY — changes inside affect only the local copy. The original variable in the calling code is UNCHANGED. To change the original, pass BYREF instead."},
+  {q:"Local variables declared inside a procedure are accessible from the main program body.", ans:false, hint:"Local variables only exist within the sub-program where they are declared. They are created when the sub-program is called and destroyed when it ends. They cannot be accessed from outside."},
+  {q:"CALL is used to invoke a PROCEDURE, but a FUNCTION is called as part of an expression.", ans:true},
+  // LO5 — Arrays
+  {q:"DECLARE scores : ARRAY[1:5] OF INTEGER creates an array with indices 0 to 4.", ans:false, hint:"The notation ARRAY[1:5] explicitly declares indices 1 to 5. The lower and upper bounds are stated in the declaration. ARRAY[0:4] would give indices 0 to 4. Always read the declared bounds."},
+  {q:"A 2D array element in pseudocode is accessed using arr[row, column] syntax.", ans:true},
+  {q:"A single FOR loop is sufficient to process all elements of a 2D array.", ans:false, hint:"A 2D array has two dimensions (rows and columns), so you need NESTED FOR loops — one outer loop for rows and one inner loop for columns. A single FOR loop can only step through one dimension."},
+  {q:"The linear search algorithm requires the array to be sorted before searching.", ans:false, hint:"Linear search checks every element one by one from start to finish — it works on ANY array regardless of order. Binary search (not covered here) requires a sorted array."},
+  // LO6 — Files & Trace
+  {q:"OPENFILE \"data.txt\" FOR READ is the correct pseudocode to open a file for reading.", ans:true},
+  {q:"EOF(\"filename\") returns TRUE when there are no more lines left to read from the file.", ans:true},
+  {q:"APPEND mode adds new data to the beginning of an existing file.", ans:false, hint:"APPEND mode adds data to the END of the existing file. This is how you add new records without overwriting existing content. WRITE mode starts from the beginning (overwriting everything)."},
+  {q:"CLOSEFILE must be called after every file that was opened, even if nothing was written.", ans:true},
+];
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let tfAns = 0, tfCor = 0, tfShuf = [];
+
+function buildTF() {
+  tfShuf = shuffle([...tfQ]); tfAns = 0; tfCor = 0; updateTF();
+  const c = document.getElementById('tfContainer');
+  c.innerHTML = '';
+  tfShuf.forEach((q, i) => {
+    c.innerHTML += `<div class="tf-card" id="tfc${i}">
+      <div class="tf-num">${i + 1}</div>
+      <div class="tf-body">
+        <div class="tf-q">${q.q}</div>
+        <div class="tf-btns">
+          <button class="tf-btn tf-true" onclick="answerTF(${i},true)">✓ TRUE</button>
+          <button class="tf-btn tf-false" onclick="answerTF(${i},false)">✗ FALSE</button>
+        </div>
+        <div class="tf-fb" id="tffb${i}" style="display:none;"></div>
+      </div>
+    </div>`;
+  });
+}
+
+function answerTF(i, chosen) {
+  const q = tfShuf[i];
+  const card = document.getElementById('tfc' + i);
+  const fb = document.getElementById('tffb' + i);
+  if (card.classList.contains('tf-done')) return;
+  card.classList.add('tf-done');
+  card.querySelectorAll('.tf-btn').forEach(b => b.disabled = true);
+  const ok = (chosen === q.ans);
+  if (ok) {
+    tfCor++;
+    card.style.borderColor = '#1D9E75'; card.style.background = '#F0FAF5';
+    fb.style.display = 'block'; fb.className = 'tf-fb correct';
+    fb.innerHTML = '✅ Correct!';
+  } else {
+    card.style.borderColor = '#C0392B'; card.style.background = '#FDF0EE';
+    fb.style.display = 'block'; fb.className = 'tf-fb wrong';
+    fb.innerHTML = `❌ Incorrect — the answer is <strong>${q.ans ? 'TRUE' : 'FALSE'}</strong>.${q.hint ? ' <em>' + q.hint + '</em>' : ''}`;
+  }
+  card.querySelectorAll('.tf-btn').forEach(b => {
+    if ((b.classList.contains('tf-true') && chosen === true) ||
+        (b.classList.contains('tf-false') && chosen === false)) {
+      b.style.opacity = '1'; b.style.background = ok ? '#1D9E75' : '#C0392B'; b.style.color = 'white';
+    } else b.style.opacity = '0.4';
+  });
+  tfAns++; updateTF();
+}
+
+function updateTF() {
+  document.getElementById('tfScore').textContent = tfCor;
+  document.getElementById('tfTotal').textContent = tfAns;
+  const pct = tfAns > 0 ? Math.round((tfCor / tfAns) * 100) : 0;
+  document.getElementById('tfPct').textContent = pct + '%';
+  document.getElementById('tfBar').style.width = (tfAns > 0 ? (tfAns / tfShuf.length * 100) : 0) + '%';
+  document.getElementById('tfBar').style.background =
+    pct >= 80 ? 'linear-gradient(90deg,#1D9E75,#185FA5)' :
+    pct >= 60 ? 'linear-gradient(90deg,#EF9F27,#D85A30)' :
+                'linear-gradient(90deg,#C0392B,#8A1A1A)';
+}
+
+document.addEventListener('DOMContentLoaded', buildTF);
+</script>
+</body>
+</html>

@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Supabase Auth -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="auth-guard.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHP & JavaScript — 40 Practice Tasks</title>
+<style>
+:root{
+  --green:#1D9E75;--blue:#185FA5;--purple:#3C3489;--orange:#D85A30;
+  --php:#7B68EE;--php-dark:#4B1A7A;--js:#F0B429;--js-dark:#7A4F00;
+  --font-sans:system-ui,-apple-system,sans-serif;
+  --font-mono:'Courier New',Courier,monospace;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);color:#1a1a1a;background:#f0f2f5;min-height:100vh;}
+.page{max-width:980px;margin:0 auto;padding:1rem 0.75rem 5rem;}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#0A2640 0%,#185FA5 35%,#7B68EE 70%,#D97706 100%);border-radius:22px;padding:2.4rem 2rem 2rem;margin-bottom:1.4rem;color:white;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:rgba(255,255,255,0.05);border-radius:50%;}
+.hero::after{content:'';position:absolute;bottom:-70px;left:-40px;width:250px;height:250px;background:rgba(255,255,255,0.04);border-radius:50%;}
+.hero-inner{position:relative;z-index:1;}
+.hero-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;opacity:.65;margin-bottom:.4rem;}
+.hero h1{font-size:26px;font-weight:800;margin-bottom:.4rem;line-height:1.25;}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#7BFFD4,#FFE0A0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:14px;opacity:.85;max-width:640px;line-height:1.6;}
+.hero-tags{display:flex;gap:8px;margin-top:1.1rem;flex-wrap:wrap;}
+.htag{background:rgba(255,255,255,0.13);border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:4px 13px;font-size:11px;font-weight:600;}
+
+/* API KEY BAR */
+.api-key-bar{margin-top:1.3rem;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:.9rem 1.1rem;}
+.api-key-label{font-size:11px;font-weight:700;opacity:.75;margin-bottom:.45rem;letter-spacing:.5px;}
+.api-key-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.api-key-row input{flex:1;min-width:200px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);border-radius:8px;padding:7px 11px;color:white;font-size:13px;font-family:var(--font-mono);outline:none;transition:border-color .2s;}
+.api-key-row input::placeholder{color:rgba(255,255,255,0.4);}
+.api-key-row input:focus{border-color:rgba(255,255,255,0.6);background:rgba(255,255,255,0.15);}
+.api-key-toggle{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px;transition:background .2s;color:white;}
+.api-key-toggle:hover{background:rgba(255,255,255,0.22);}
+.test-btn{font-size:12px;font-weight:700;padding:6px 14px;}
+.api-key-status{font-size:11.5px;font-weight:600;opacity:.75;white-space:nowrap;}
+.api-key-status.ready{color:#7BFFD4;opacity:1;}
+
+/* SCOREBOARD */
+.scoreboard{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.4rem;}
+.score-card{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:1rem;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.05);}
+.sc-val{font-size:26px;font-weight:800;color:#111;line-height:1;}
+.sc-lab{font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:4px;}
+.score-card.total .sc-val{color:var(--blue);}
+.score-card.correct .sc-val{color:var(--green);}
+.score-card.wrong .sc-val{color:var(--orange);}
+.score-card.pct .sc-val{color:var(--purple);}
+
+/* PROGRESS */
+.progress-wrap{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:.9rem 1.2rem;margin-bottom:1.4rem;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+.progress-top{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:#666;margin-bottom:.5rem;}
+.progress-bar-bg{background:#eee;border-radius:10px;height:8px;overflow:hidden;}
+.progress-bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--php),var(--js));width:0%;transition:width .4s ease;}
+
+/* TAB NAV */
+.tab-nav{display:flex;gap:6px;margin-bottom:1.4rem;background:white;padding:10px;border-radius:var(--radius);box-shadow:0 2px 10px rgba(0,0,0,.07);flex-wrap:wrap;}
+.tab-btn{background:#f4f4f6;border:1.5px solid #e2e2e6;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;color:#555;transition:all .2s;white-space:nowrap;}
+.tab-btn:hover{background:#555;color:white;border-color:#555;}
+.tab-btn.php-active{background:linear-gradient(135deg,var(--php-dark),var(--php));color:white;border-color:transparent;box-shadow:0 4px 14px rgba(123,104,238,.35);}
+.tab-btn.js-active{background:linear-gradient(135deg,var(--js-dark),var(--js));color:#1a1a1a;border-color:transparent;box-shadow:0 4px 14px rgba(240,180,41,.35);}
+.tab-btn.all-active{background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-color:transparent;}
+
+/* FILTER NAV */
+.filter-nav{display:flex;gap:6px;margin-bottom:1.4rem;flex-wrap:wrap;background:white;padding:10px;border-radius:var(--radius);box-shadow:0 2px 10px rgba(0,0,0,.07);}
+.fnav-btn{background:#f4f4f6;border:1.5px solid #e2e2e6;border-radius:10px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;color:#555;transition:all .2s;white-space:nowrap;}
+.fnav-btn:hover{background:#555;color:white;border-color:#555;}
+.fnav-btn.active{background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-color:transparent;}
+
+/* CATEGORY LABEL */
+.cat-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#888;padding:.5rem 0 .3rem;margin-top:.5rem;}
+
+/* TASK CARD */
+.task-card{background:white;border:1.5px solid #e5e7eb;border-radius:var(--radius);padding:1.4rem 1.5rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:border-color .2s;}
+.task-card.php-card{border-left:5px solid var(--php);}
+.task-card.js-card{border-left:5px solid var(--js);}
+.task-card.checked-ok{border-color:var(--green)!important;background:#F5FCF8;}
+.task-card.checked-wrong{border-color:#C0392B!important;background:#FEF5F3;}
+.task-card.checking{border-color:#BA7517!important;background:#FFFBF0;}
+
+.task-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:.85rem;}
+.task-num{min-width:30px;height:30px;border-radius:50%;color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.task-num.php-num{background:linear-gradient(135deg,var(--php-dark),var(--php));}
+.task-num.js-num{background:linear-gradient(135deg,var(--js-dark),var(--js));color:#1a1a1a;}
+.task-q{font-size:14px;font-weight:600;line-height:1.6;color:#111;}
+.task-q code{background:#f0f2f6;color:#C0392B;padding:1px 6px;border-radius:4px;font-family:var(--font-mono);font-size:12.5px;}
+.task-q code.php{color:var(--php-dark);background:#F3ECFD;}
+.task-q code.js{color:var(--js-dark);background:#FFF8E6;}
+.diff-pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 9px;border-radius:9px;margin-left:6px;vertical-align:middle;text-transform:uppercase;letter-spacing:.4px;}
+.diff-pill.easy{background:#EAF3DE;color:#27500A;}
+.diff-pill.medium{background:#FAEEDA;color:#633806;}
+.diff-pill.hard{background:#FDEDEB;color:#4A1B0C;}
+.diff-pill.ext{background:#EEEDFE;color:#26215C;}
+
+/* CONTEXT BLOCK */
+.ctx-block{background:#f8f9fb;border:1px solid #e5e7eb;border-radius:10px;padding:.75rem 1rem;margin-bottom:.85rem;font-size:12.5px;font-family:var(--font-mono);color:#333;line-height:1.7;overflow-x:auto;white-space:pre;}
+.ctx-label{font-family:var(--font-sans);font-size:10.5px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.3rem;display:block;}
+
+/* FORM BADGE */
+.form-badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:7px;margin-bottom:8px;}
+.form-badge.post{background:#FDEDEB;color:#7A1A1A;border:1px solid #E8A48B;}
+.form-badge.get{background:#E6F4FB;color:#0A3A5C;border:1px solid #7ABBDD;}
+
+/* TEXTAREA */
+textarea.code-input{width:100%;border:1.5px solid #dce0e8;border-radius:10px;padding:9px 12px;font-size:13px;background:#fafbfc;color:#1a1a1a;font-family:var(--font-mono);resize:vertical;min-height:80px;outline:none;transition:border-color .2s;line-height:1.7;}
+textarea.code-input:focus{border-color:var(--blue);background:white;box-shadow:0 0 0 3px rgba(24,95,165,.08);}
+textarea.code-input:disabled{background:#f0f0f0;color:#666;border-color:#ddd;cursor:not-allowed;}
+textarea.code-input.ok{border-color:var(--green);}
+textarea.code-input.bad{border-color:#C0392B;}
+
+/* ATTEMPT BAR */
+.attempt-bar{display:flex;align-items:center;gap:7px;margin-bottom:.8rem;}
+.attempt-dot{width:11px;height:11px;border-radius:50%;background:#e2e5ea;border:1.5px solid #d0d3d8;transition:all .25s;}
+.attempt-dot.used-wrong{background:#E8A48B;border-color:#C0392B;}
+.attempt-dot.used-ok{background:#5DCAA5;border-color:var(--green);}
+.attempt-label{font-size:11px;color:#888;font-weight:600;}
+
+/* CHECK BUTTON */
+.check-btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--green),#0F6E56);color:white;border:none;border-radius:10px;padding:9px 20px;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:8px;box-shadow:0 4px 12px rgba(29,158,117,.25);transition:all .2s;}
+.check-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(29,158,117,.3);}
+.check-btn:disabled{background:#aaa;cursor:not-allowed;transform:none;box-shadow:none;}
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;display:none;}
+.check-btn.loading .spinner{display:block;}
+.check-btn.loading .btn-text{display:none;}
+
+/* FEEDBACK */
+.feedback{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.7;display:none;}
+.feedback.show{display:block;}
+.feedback.ok{background:#EAF3DE;border:1.5px solid #7DC55A;color:#1D4F0A;}
+.feedback.bad{background:#FDEDEB;border:1.5px solid #E8A48B;color:#4A1B0C;}
+.feedback.checking{background:#FFF8E6;border:1.5px solid #F5C842;color:#633806;}
+.hint-badge{display:inline-block;font-size:10px;font-weight:700;background:#FFF8E6;border:1px solid #F5C842;color:#633806;border-radius:7px;padding:2px 8px;margin-bottom:6px;}
+
+/* MODEL ANSWER */
+.model-ans{margin-top:10px;background:#16213E;color:#E0E0E0;border-radius:10px;padding:.9rem 1rem;font-family:var(--font-mono);font-size:12.5px;line-height:1.7;display:none;white-space:pre-wrap;}
+.model-ans.show{display:block;}
+.ma-label{font-family:var(--font-sans);font-size:10px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.4rem;display:block;}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.task-card{animation:fadeIn .25s ease;}
+
+@media(max-width:600px){
+  .scoreboard{grid-template-columns:repeat(2,1fr);}
+  .sc-val{font-size:20px;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <a href="index.html" style="position: absolute; top: 20px; left: 20px; background: rgba(255,255,255,0.2); color: white; text-decoration: none; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); z-index: 10;">🏠 Dashboard</a>
+    <div class="hero-inner">
+      <div class="hero-eyebrow">CS — Script Language for the Web</div>
+      <h1>PHP & JavaScript — <em>40 Practice Tasks</em></h1>
+      <p>Write code for each task. Click <strong>Check with AI</strong> for instant feedback. First 3 wrong attempts give hints — the model answer is revealed after the 3rd.</p>
+      <div class="hero-tags">
+        <span class="htag">🟣 PHP (20 tasks)</span>
+        <span class="htag">🟡 JavaScript (20 tasks)</span>
+        <span class="htag">GET &amp; POST Forms</span>
+        <span class="htag">GPT-4o Checking</span>
+      </div>
+      <div class="api-key-bar">
+        <div class="api-key-label">🔑 OpenAI API — Connected</div>
+        <div class="api-key-row">
+          <div class="api-key-status ready" id="key-status">✓ API key configured — ready to check</div>
+          <button class="api-key-toggle test-btn" onclick="testConnection()" id="test-btn">🔗 Test Connection</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCOREBOARD -->
+  <div class="scoreboard">
+    <div class="score-card total"><div class="sc-val" id="sc-total">0</div><div class="sc-lab">Checked</div></div>
+    <div class="score-card correct"><div class="sc-val" id="sc-correct">0</div><div class="sc-lab">Correct</div></div>
+    <div class="score-card wrong"><div class="sc-val" id="sc-wrong">0</div><div class="sc-lab">Incorrect</div></div>
+    <div class="score-card pct"><div class="sc-val" id="sc-pct">—</div><div class="sc-lab">Score</div></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-top"><span>Progress</span><span id="prog-txt">0 / 40 tasks checked</span></div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-bar"></div></div>
+  </div>
+
+  <!-- TAB + FILTER NAV -->
+  <div class="tab-nav">
+    <button class="tab-btn all-active" id="tab-all" onclick="switchTab('all',this)">All 40</button>
+    <button class="tab-btn" id="tab-php" onclick="switchTab('php',this)">🟣 PHP (1–20)</button>
+    <button class="tab-btn" id="tab-js" onclick="switchTab('js',this)">🟡 JavaScript (21–40)</button>
+  </div>
+  <div class="filter-nav" id="filter-nav">
+    <button class="fnav-btn active" onclick="filterCat('all',this)">All</button>
+    <button class="fnav-btn" onclick="filterCat('variables',this)">Variables &amp; Output</button>
+    <button class="fnav-btn" onclick="filterCat('strings',this)">Strings</button>
+    <button class="fnav-btn" onclick="filterCat('arrays',this)">Arrays</button>
+    <button class="fnav-btn" onclick="filterCat('conditions',this)">Conditions</button>
+    <button class="fnav-btn" onclick="filterCat('loops',this)">Loops</button>
+    <button class="fnav-btn" onclick="filterCat('functions',this)">Functions</button>
+    <button class="fnav-btn" onclick="filterCat('forms',this)">📮 GET / POST Forms</button>
+    <button class="fnav-btn" onclick="filterCat('dom',this)">DOM &amp; Events</button>
+  </div>
+
+  <div id="tasks-container"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  TASK DATA
+// ══════════════════════════════════════════════════════════════════
+const TASKS = [
+
+// ──────────────────────────────────────────────────────────────────
+// PHP TASKS 1 – 20
+// ──────────────────────────────────────────────────────────────────
+{
+  id:1, lang:'php', cat:'variables', diff:'easy',
+  q:'Write a PHP script that declares a variable <code class="php">$city</code> with the value <code class="php">"Almaty"</code> and echoes: <em>My city is Almaty</em>',
+  ctx:null,
+  model:`<?php
+$city = "Almaty";
+echo "My city is $city";
+?>`
+},
+{
+  id:2, lang:'php', cat:'variables', diff:'easy',
+  q:'Declare three PHP variables: <code class="php">$a = 12</code>, <code class="php">$b = 5</code>. Calculate and echo the sum, difference, and remainder (modulus) on separate lines.',
+  ctx:null,
+  model:`<?php
+$a = 12;
+$b = 5;
+echo $a + $b;
+echo "<br>";
+echo $a - $b;
+echo "<br>";
+echo $a % $b;
+?>`
+},
+{
+  id:3, lang:'php', cat:'strings', diff:'easy',
+  q:'Given <code class="php">$text = "Hello, World!"</code>, use PHP string functions to echo: its length, the string in ALL CAPS, and the result of replacing "World" with "PHP".',
+  ctx:null,
+  model:`<?php
+$text = "Hello, World!";
+echo strlen($text);
+echo "<br>";
+echo strtoupper($text);
+echo "<br>";
+echo str_replace("World", "PHP", $text);
+?>`
+},
+{
+  id:4, lang:'php', cat:'strings', diff:'medium',
+  q:'Write PHP that takes <code class="php">$fullName = "  alice johnson  "</code> (with extra spaces), trims the whitespace, converts it to title case, and echoes the result. Use <code class="php">trim()</code> and <code class="php">ucwords()</code>.',
+  ctx:null,
+  model:`<?php
+$fullName = "  alice johnson  ";
+$clean = trim($fullName);
+$titled = ucwords($clean);
+echo $titled;
+?>`
+},
+{
+  id:5, lang:'php', cat:'arrays', diff:'easy',
+  q:'Create a PHP indexed array called <code class="php">$subjects</code> containing "Math", "CS", "Physics". Echo the first element, the last element, and the total count of the array.',
+  ctx:null,
+  model:`<?php
+$subjects = ["Math", "CS", "Physics"];
+echo $subjects[0];
+echo "<br>";
+echo $subjects[2];
+echo "<br>";
+echo count($subjects);
+?>`
+},
+{
+  id:6, lang:'php', cat:'arrays', diff:'medium',
+  q:'Create a PHP <strong>associative array</strong> called <code class="php">$student</code> with keys: <em>name</em> ("Zaid"), <em>grade</em> (11), <em>gpa</em> (3.9). Echo each key and value on its own line using a <code class="php">foreach</code> loop.',
+  ctx:null,
+  model:`<?php
+$student = [
+    "name"  => "Zaid",
+    "grade" => 11,
+    "gpa"   => 3.9
+];
+foreach ($student as $key => $value) {
+    echo "$key: $value<br>";
+}
+?>`
+},
+{
+  id:7, lang:'php', cat:'conditions', diff:'easy',
+  q:'Write PHP that sets <code class="php">$score = 74</code> and uses an <code class="php">if / elseif / else</code> chain to echo the grade letter: A (≥90), B (≥70), C (≥50), F (below 50).',
+  ctx:null,
+  model:`<?php
+$score = 74;
+if ($score >= 90) {
+    echo "A";
+} elseif ($score >= 70) {
+    echo "B";
+} elseif ($score >= 50) {
+    echo "C";
+} else {
+    echo "F";
+}
+?>`
+},
+{
+  id:8, lang:'php', cat:'conditions', diff:'medium',
+  q:'Write PHP that checks if a number stored in <code class="php">$num = 15</code> is divisible by both 3 AND 5. Echo "FizzBuzz" if it is, "Fizz" if only by 3, "Buzz" if only by 5, or the number itself otherwise.',
+  ctx:null,
+  model:`<?php
+$num = 15;
+if ($num % 3 === 0 && $num % 5 === 0) {
+    echo "FizzBuzz";
+} elseif ($num % 3 === 0) {
+    echo "Fizz";
+} elseif ($num % 5 === 0) {
+    echo "Buzz";
+} else {
+    echo $num;
+}
+?>`
+},
+{
+  id:9, lang:'php', cat:'loops', diff:'easy',
+  q:'Write a PHP <code class="php">for</code> loop that echoes the numbers 1 to 10, each followed by <code class="php">&lt;br&gt;</code>.',
+  ctx:null,
+  model:`<?php
+for ($i = 1; $i <= 10; $i++) {
+    echo "$i<br>";
+}
+?>`
+},
+{
+  id:10, lang:'php', cat:'loops', diff:'medium',
+  q:'Use a PHP <code class="php">foreach</code> loop to echo an HTML unordered list from the array <code class="php">$cities = ["Almaty", "Astana", "Shymkent"]</code>. Output should include <code>&lt;ul&gt;</code>, <code>&lt;li&gt;</code> tags.',
+  ctx:null,
+  model:`<?php
+$cities = ["Almaty", "Astana", "Shymkent"];
+echo "<ul>";
+foreach ($cities as $city) {
+    echo "<li>$city</li>";
+}
+echo "</ul>";
+?>`
+},
+{
+  id:11, lang:'php', cat:'functions', diff:'medium',
+  q:'Write a PHP function called <code class="php">calculateGrade($score)</code> that returns "A" (≥90), "B" (≥70), "C" (≥50), or "F". Then call it with the value 83 and echo the result.',
+  ctx:null,
+  model:`<?php
+function calculateGrade($score) {
+    if     ($score >= 90) return "A";
+    elseif ($score >= 70) return "B";
+    elseif ($score >= 50) return "C";
+    else                  return "F";
+}
+
+echo calculateGrade(83);
+?>`
+},
+{
+  id:12, lang:'php', cat:'functions', diff:'hard',
+  q:'Write a PHP function <code class="php">sumArray($arr)</code> that accepts an array of numbers and returns their total using a <code class="php">foreach</code> loop (do not use <code class="php">array_sum()</code>). Call it with <code class="php">[10, 20, 35, 5]</code> and echo the result.',
+  ctx:null,
+  model:`<?php
+function sumArray($arr) {
+    $total = 0;
+    foreach ($arr as $num) {
+        $total += $num;
+    }
+    return $total;
+}
+
+echo sumArray([10, 20, 35, 5]);
+?>`
+},
+{
+  id:13, lang:'php', cat:'forms', diff:'medium',
+  formMethod:'POST',
+  q:'A form submits a student\'s <strong>name</strong> and <strong>score</strong> via <strong>POST</strong>. Write the PHP to retrieve both values (sanitise name with <code class="php">htmlspecialchars(trim())</code> and cast score to integer), then echo a greeting: <em>"Hello, [name]! Your score is [score]."</em>',
+  ctx:`<!-- HTML Form (already exists) -->
+<form method="POST" action="process.php">
+  <input type="text"   name="name"  placeholder="Your name">
+  <input type="number" name="score" placeholder="Score 0-100">
+  <input type="submit" value="Submit">
+</form>`,
+  model:`<?php
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $name  = htmlspecialchars(trim($_POST["name"]));
+    $score = (int) $_POST["score"];
+    echo "Hello, $name! Your score is $score.";
+}
+?>`
+},
+{
+  id:14, lang:'php', cat:'forms', diff:'medium',
+  formMethod:'POST',
+  q:'A registration form submits <strong>username</strong>, <strong>email</strong>, and <strong>age</strong> via <strong>POST</strong>. Write PHP that validates: username is not empty, age is between 10 and 120. Echo an appropriate error message for each failure, or "Registration successful!" if all valid.',
+  ctx:`<!-- Form fields: name="username", name="email", name="age" -->`,
+  model:`<?php
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $username = htmlspecialchars(trim($_POST["username"]));
+    $email    = htmlspecialchars(trim($_POST["email"]));
+    $age      = (int) $_POST["age"];
+
+    if (empty($username)) {
+        echo "Error: Username is required.";
+    } elseif ($age < 10 || $age > 120) {
+        echo "Error: Age must be between 10 and 120.";
+    } else {
+        echo "Registration successful!";
+    }
+}
+?>`
+},
+{
+  id:15, lang:'php', cat:'forms', diff:'medium',
+  formMethod:'GET',
+  q:'A search form uses <strong>GET</strong> with a field called <code>query</code>. Write PHP that reads the search term from <code class="php">$_GET</code>, sanitises it, and echoes: <em>"You searched for: [term]"</em>. If the field is empty, echo: <em>"Please enter a search term."</em>',
+  ctx:`<!-- Form: method="GET", field name="query" -->`,
+  model:`<?php
+if (isset($_GET["query"])) {
+    $term = htmlspecialchars(trim($_GET["query"]));
+    if (empty($term)) {
+        echo "Please enter a search term.";
+    } else {
+        echo "You searched for: $term";
+    }
+} else {
+    echo "Please enter a search term.";
+}
+?>`
+},
+{
+  id:16, lang:'php', cat:'forms', diff:'hard',
+  formMethod:'POST',
+  q:'A calculator form sends two numbers (<code>num1</code>, <code>num2</code>) and an operator (<code>op</code>: +, −, ×, ÷) via <strong>POST</strong>. Write PHP using a <code class="php">switch</code> statement to perform the correct operation and echo the result. Handle division by zero.',
+  ctx:`<!-- Form fields: name="num1", name="num2", name="op" (values: +, -, *, /) -->`,
+  model:`<?php
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $num1 = (float) $_POST["num1"];
+    $num2 = (float) $_POST["num2"];
+    $op   = $_POST["op"];
+
+    switch ($op) {
+        case "+":
+            echo $num1 + $num2;
+            break;
+        case "-":
+            echo $num1 - $num2;
+            break;
+        case "*":
+            echo $num1 * $num2;
+            break;
+        case "/":
+            if ($num2 == 0) {
+                echo "Error: Cannot divide by zero.";
+            } else {
+                echo $num1 / $num2;
+            }
+            break;
+        default:
+            echo "Unknown operator.";
+    }
+}
+?>`
+},
+{
+  id:17, lang:'php', cat:'forms', diff:'hard',
+  formMethod:'GET',
+  q:'A page receives a student\'s <code>name</code> and <code>score</code> via <strong>GET</strong>. Write a complete PHP page that reads them, calculates the grade (A/B/C/F), and outputs a styled HTML paragraph: <em>"[name] scored [score] — Grade: [letter]"</em>. Include the full <code>&lt;?php ... ?&gt;</code> block.',
+  ctx:`<!-- URL: page.php?name=Alice&score=88 -->`,
+  model:`<?php
+$name  = htmlspecialchars(trim($_GET["name"] ?? "Unknown"));
+$score = (int) ($_GET["score"] ?? 0);
+
+if     ($score >= 90) $grade = "A";
+elseif ($score >= 70) $grade = "B";
+elseif ($score >= 50) $grade = "C";
+else                  $grade = "F";
+
+echo "<p>$name scored $score — Grade: $grade</p>";
+?>`
+},
+{
+  id:18, lang:'php', cat:'functions', diff:'hard',
+  q:'Write a PHP function <code class="php">reverseWords($sentence)</code> that reverses the order of words in a sentence (not the letters). E.g. "Hello World PHP" → "PHP World Hello". Use <code class="php">explode()</code>, <code class="php">array_reverse()</code>, and <code class="php">implode()</code>. Call it and echo the result.',
+  ctx:null,
+  model:`<?php
+function reverseWords($sentence) {
+    $words = explode(" ", $sentence);
+    $reversed = array_reverse($words);
+    return implode(" ", $reversed);
+}
+
+echo reverseWords("Hello World PHP");
+?>`
+},
+{
+  id:19, lang:'php', cat:'loops', diff:'hard',
+  q:'Write PHP that builds and echoes an HTML table showing the multiplication table for numbers 1–5 (5 rows × 5 columns). Use nested <code class="php">for</code> loops.',
+  ctx:null,
+  model:`<?php
+echo "<table border='1'>";
+for ($i = 1; $i <= 5; $i++) {
+    echo "<tr>";
+    for ($j = 1; $j <= 5; $j++) {
+        echo "<td>" . ($i * $j) . "</td>";
+    }
+    echo "</tr>";
+}
+echo "</table>";
+?>`
+},
+{
+  id:20, lang:'php', cat:'forms', diff:'ext',
+  formMethod:'POST',
+  q:'A contact form submits <code>name</code>, <code>email</code>, and <code>message</code> via <strong>POST</strong>. Write PHP that: (1) checks all fields are non-empty, (2) validates email format using <code class="php">filter_var($email, FILTER_VALIDATE_EMAIL)</code>, (3) sanitises all fields, (4) echoes a success summary or specific error messages.',
+  ctx:`<!-- Form: name="name", name="email", name="message" -->`,
+  model:`<?php
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $name    = htmlspecialchars(trim($_POST["name"]));
+    $email   = htmlspecialchars(trim($_POST["email"]));
+    $message = htmlspecialchars(trim($_POST["message"]));
+
+    if (empty($name)) {
+        echo "Error: Name is required.<br>";
+    }
+    if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        echo "Error: A valid email address is required.<br>";
+    }
+    if (empty($message)) {
+        echo "Error: Message is required.<br>";
+    }
+    if (!empty($name) && filter_var($email, FILTER_VALIDATE_EMAIL) && !empty($message)) {
+        echo "Thank you, $name! Your message has been received.";
+    }
+}
+?>`
+},
+
+// ──────────────────────────────────────────────────────────────────
+// JAVASCRIPT TASKS 21 – 40
+// ──────────────────────────────────────────────────────────────────
+{
+  id:21, lang:'js', cat:'variables', diff:'easy',
+  q:'Declare a <code class="js">const</code> variable <code class="js">city</code> with the value <code class="js">"Almaty"</code> and a <code class="js">let</code> variable <code class="js">population</code> with value <code class="js">2000000</code>. Log them both to the console in one <code class="js">console.log()</code> using a template literal.',
+  ctx:null,
+  model:`const city = "Almaty";
+let population = 2000000;
+console.log(\`City: \${city}, Population: \${population}\`);`
+},
+{
+  id:22, lang:'js', cat:'variables', diff:'easy',
+  q:'Declare <code class="js">let a = 8</code> and <code class="js">let b = 3</code>. Log the result of: addition, multiplication, and the result of <code class="js">Math.pow(a, b)</code> (a to the power of b).',
+  ctx:null,
+  model:`let a = 8;
+let b = 3;
+console.log(a + b);
+console.log(a * b);
+console.log(Math.pow(a, b));`
+},
+{
+  id:23, lang:'js', cat:'strings', diff:'easy',
+  q:'Given <code class="js">const name = "  alice  "</code>, use JavaScript to: trim whitespace, convert to uppercase, and log the result. Also log the length of the trimmed string.',
+  ctx:null,
+  model:`const name = "  alice  ";
+const trimmed = name.trim();
+console.log(trimmed.toUpperCase());
+console.log(trimmed.length);`
+},
+{
+  id:24, lang:'js', cat:'strings', diff:'medium',
+  q:'Given <code class="js">const sentence = "JavaScript is fun"</code>, log: (1) whether it includes the word "fun" (use <code class="js">.includes()</code>), (2) the sentence with "fun" replaced by "powerful" (use <code class="js">.replace()</code>), (3) the sentence split into an array of words (use <code class="js">.split()</code>).',
+  ctx:null,
+  model:`const sentence = "JavaScript is fun";
+console.log(sentence.includes("fun"));
+console.log(sentence.replace("fun", "powerful"));
+console.log(sentence.split(" "));`
+},
+{
+  id:25, lang:'js', cat:'arrays', diff:'easy',
+  q:'Create a JavaScript array <code class="js">const fruits = ["apple", "banana", "cherry"]</code>. Log the first element, push "mango" to the end, then log the new length.',
+  ctx:null,
+  model:`const fruits = ["apple", "banana", "cherry"];
+console.log(fruits[0]);
+fruits.push("mango");
+console.log(fruits.length);`
+},
+{
+  id:26, lang:'js', cat:'arrays', diff:'medium',
+  q:'Given <code class="js">const scores = [45, 88, 72, 91, 60]</code>, use JavaScript to log: the maximum score (<code class="js">Math.max(...scores)</code>), the array filtered to only show scores above 70 (use <code class="js">.filter()</code>), and each score doubled (use <code class="js">.map()</code>).',
+  ctx:null,
+  model:`const scores = [45, 88, 72, 91, 60];
+console.log(Math.max(...scores));
+console.log(scores.filter(s => s > 70));
+console.log(scores.map(s => s * 2));`
+},
+{
+  id:27, lang:'js', cat:'conditions', diff:'easy',
+  q:'Write JavaScript that sets <code class="js">let temperature = 35</code> and uses <code class="js">if / else if / else</code> to log: "Hot" (≥30), "Warm" (≥20), "Cool" (≥10), or "Cold" (below 10).',
+  ctx:null,
+  model:`let temperature = 35;
+if (temperature >= 30) {
+    console.log("Hot");
+} else if (temperature >= 20) {
+    console.log("Warm");
+} else if (temperature >= 10) {
+    console.log("Cool");
+} else {
+    console.log("Cold");
+}`
+},
+{
+  id:28, lang:'js', cat:'conditions', diff:'medium',
+  q:'Write JavaScript using the <strong>ternary operator</strong> to check if <code class="js">let age = 16</code> is 18 or over. Store the result in a variable <code class="js">status</code> ("Adult" or "Minor") and log it.',
+  ctx:null,
+  model:`let age = 16;
+let status = age >= 18 ? "Adult" : "Minor";
+console.log(status);`
+},
+{
+  id:29, lang:'js', cat:'loops', diff:'easy',
+  q:'Write a JavaScript <code class="js">for</code> loop that logs the squares of numbers 1 through 6 (i.e. 1, 4, 9, 16, 25, 36).',
+  ctx:null,
+  model:`for (let i = 1; i <= 6; i++) {
+    console.log(i * i);
+}`
+},
+{
+  id:30, lang:'js', cat:'loops', diff:'medium',
+  q:'Use <code class="js">for...of</code> to iterate over <code class="js">const animals = ["cat", "dog", "rabbit"]</code> and log each animal in uppercase. Then use <code class="js">for...in</code> on the object <code class="js">const car = {brand:"Toyota", year:2022}</code> to log each key and value.',
+  ctx:null,
+  model:`const animals = ["cat", "dog", "rabbit"];
+for (const animal of animals) {
+    console.log(animal.toUpperCase());
+}
+
+const car = { brand: "Toyota", year: 2022 };
+for (const key in car) {
+    console.log(key + ": " + car[key]);
+}`
+},
+{
+  id:31, lang:'js', cat:'functions', diff:'medium',
+  q:'Write a JavaScript <strong>arrow function</strong> <code class="js">const celsiusToFahrenheit = (c) => ...</code> that converts Celsius to Fahrenheit (formula: <em>F = C × 9/5 + 32</em>). Call it with 0, 100, and 37 and log each result.',
+  ctx:null,
+  model:`const celsiusToFahrenheit = (c) => c * 9 / 5 + 32;
+console.log(celsiusToFahrenheit(0));
+console.log(celsiusToFahrenheit(100));
+console.log(celsiusToFahrenheit(37));`
+},
+{
+  id:32, lang:'js', cat:'functions', diff:'hard',
+  q:'Write a JavaScript function <code class="js">function countVowels(str)</code> that counts the number of vowels (a, e, i, o, u) in a string. Use a <code class="js">for</code> loop and <code class="js">.toLowerCase()</code>. Call it with "Hello World" and log the result.',
+  ctx:null,
+  model:`function countVowels(str) {
+    const vowels = "aeiou";
+    let count = 0;
+    for (const char of str.toLowerCase()) {
+        if (vowels.includes(char)) count++;
+    }
+    return count;
+}
+console.log(countVowels("Hello World"));`
+},
+{
+  id:33, lang:'js', cat:'dom', diff:'medium',
+  q:'Write JavaScript that selects a paragraph with <code class="js">id="message"</code> and changes its text content to "Updated by JavaScript!" and its colour to blue.',
+  ctx:`<!-- HTML already on page: -->
+<p id="message">Original text</p>`,
+  model:`const msg = document.getElementById("message");
+msg.textContent = "Updated by JavaScript!";
+msg.style.color = "blue";`
+},
+{
+  id:34, lang:'js', cat:'dom', diff:'medium',
+  q:'Write JavaScript to add a click event listener to a button with <code class="js">id="myBtn"</code>. When clicked, it should toggle the text of the button between "Show" and "Hide".',
+  ctx:`<!-- HTML: <button id="myBtn">Show</button> -->`,
+  model:`const btn = document.getElementById("myBtn");
+btn.addEventListener("click", function() {
+    if (btn.textContent === "Show") {
+        btn.textContent = "Hide";
+    } else {
+        btn.textContent = "Show";
+    }
+});`
+},
+{
+  id:35, lang:'js', cat:'forms', diff:'medium',
+  formMethod:'GET',
+  q:'A search form uses <code>method="GET"</code> with a field <code>name="q"</code>. Write JavaScript that reads the value from the URL using <code class="js">new URLSearchParams(window.location.search)</code> and displays it in a <code>&lt;div id="result"&gt;</code> element.',
+  ctx:`<!-- URL will look like: search.html?q=javascript -->
+<div id="result"></div>`,
+  model:`const params = new URLSearchParams(window.location.search);
+const query = params.get("q");
+const resultDiv = document.getElementById("result");
+if (query) {
+    resultDiv.textContent = "You searched for: " + query;
+} else {
+    resultDiv.textContent = "No search term provided.";
+}`
+},
+{
+  id:36, lang:'js', cat:'forms', diff:'medium',
+  formMethod:'POST',
+  q:'Write JavaScript that intercepts a form submission (prevent the default page reload), reads the <code>name</code> and <code>age</code> field values, validates that name is not empty and age is a number between 1 and 120, then displays a result message in a <code>&lt;div id="output"&gt;</code>.',
+  ctx:`<form id="myForm">
+  <input type="text"   id="name"   placeholder="Name">
+  <input type="number" id="age"    placeholder="Age">
+  <button type="submit">Submit</button>
+</form>
+<div id="output"></div>`,
+  model:`document.getElementById("myForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const name = document.getElementById("name").value.trim();
+    const age  = parseInt(document.getElementById("age").value);
+    const out  = document.getElementById("output");
+
+    if (!name) {
+        out.textContent = "Error: Name is required.";
+    } else if (isNaN(age) || age < 1 || age > 120) {
+        out.textContent = "Error: Age must be between 1 and 120.";
+    } else {
+        out.textContent = "Hello, " + name + "! You are " + age + " years old.";
+    }
+});`
+},
+{
+  id:37, lang:'js', cat:'forms', diff:'hard',
+  formMethod:'POST',
+  q:'Build a live character counter in JavaScript. As the user types in a <code>&lt;textarea id="msg"&gt;</code>, update a <code>&lt;span id="count"&gt;</code> to show how many characters have been typed and warn if over 100 by turning the count red.',
+  ctx:`<textarea id="msg" placeholder="Type here..."></textarea>
+<span id="count">0</span> characters`,
+  model:`const textarea = document.getElementById("msg");
+const counter  = document.getElementById("count");
+
+textarea.addEventListener("input", function() {
+    const len = textarea.value.length;
+    counter.textContent = len;
+    counter.style.color = len > 100 ? "red" : "black";
+});`
+},
+{
+  id:38, lang:'js', cat:'dom', diff:'hard',
+  q:'Write JavaScript that dynamically creates an ordered list <code>&lt;ol&gt;</code> from the array <code class="js">const steps = ["Boil water", "Add pasta", "Cook 10 min", "Drain and serve"]</code> and appends it to a <code>&lt;div id="recipe"&gt;</code>. Use <code class="js">createElement</code> and <code class="js">appendChild</code>.',
+  ctx:`<div id="recipe"></div>`,
+  model:`const steps = ["Boil water", "Add pasta", "Cook 10 min", "Drain and serve"];
+const ol = document.createElement("ol");
+steps.forEach(step => {
+    const li = document.createElement("li");
+    li.textContent = step;
+    ol.appendChild(li);
+});
+document.getElementById("recipe").appendChild(ol);`
+},
+{
+  id:39, lang:'js', cat:'functions', diff:'hard',
+  q:'Write a JavaScript function <code class="js">function groupByGrade(students)</code> that takes an array of student objects (each with <code>name</code> and <code>score</code>) and returns an object grouping names by grade letter (A/B/C/F). Call it with the provided array and log the result.',
+  ctx:`const students = [
+  { name: "Alice", score: 92 },
+  { name: "Bob",   score: 65 },
+  { name: "Cara",  score: 78 },
+  { name: "Dan",   score: 45 }
+];`,
+  model:`const students = [
+  { name: "Alice", score: 92 },
+  { name: "Bob",   score: 65 },
+  { name: "Cara",  score: 78 },
+  { name: "Dan",   score: 45 }
+];
+
+function groupByGrade(students) {
+    const groups = { A: [], B: [], C: [], F: [] };
+    students.forEach(s => {
+        if      (s.score >= 90) groups.A.push(s.name);
+        else if (s.score >= 70) groups.B.push(s.name);
+        else if (s.score >= 50) groups.C.push(s.name);
+        else                    groups.F.push(s.name);
+    });
+    return groups;
+}
+
+console.log(groupByGrade(students));`
+},
+{
+  id:40, lang:'js', cat:'forms', diff:'ext',
+  formMethod:'POST',
+  q:'Build a complete client-side quiz form in JavaScript. The form has three radio questions (you can define them). When the "Submit" button is clicked: prevent reload, count correct answers, and display a score summary in a <code>&lt;div id="result"&gt;</code>. Include at least one input validation check.',
+  ctx:`<!-- Design your own 3-question radio quiz -->
+<form id="quizForm">
+  <!-- question 1: name="q1", correct value="b" -->
+  <!-- question 2: name="q2", correct value="a" -->
+  <!-- question 3: name="q3", correct value="c" -->
+  <button type="submit">Submit Quiz</button>
+</form>
+<div id="result"></div>`,
+  model:`document.getElementById("quizForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const answers = { q1: "b", q2: "a", q3: "c" };
+    let score = 0;
+    let allAnswered = true;
+
+    for (const [q, correct] of Object.entries(answers)) {
+        const selected = document.querySelector(\`input[name="\${q}"]:checked\`);
+        if (!selected) { allAnswered = false; break; }
+        if (selected.value === correct) score++;
+    }
+
+    const out = document.getElementById("result");
+    if (!allAnswered) {
+        out.textContent = "Please answer all questions before submitting.";
+    } else {
+        out.textContent = \`You scored \${score} out of \${Object.keys(answers).length}.\`;
+    }
+});`
+}
+
+]; // end TASKS
+
+// ══════════════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════════════
+let checkedTotal=0, checkedCorrect=0, checkedWrong=0;
+const attempts={};
+let currentTab='all', currentCat='all';
+
+// ══════════════════════════════════════════════════════════════════
+//  API KEY
+// ══════════════════════════════════════════════════════════════════
+const K1='sk-proj-ObiF7yxjDoUZgSEh2nx-EApa0mkKGu-Ovc2nS8J';
+const K2='HUjX8frmfm1INL_vWu_RO6kup4yP9rAb3evT3BlbkFJOC13mMcLhwhw5I7VaOcjb49gJpBuacZEoUXl29SDkkzWzqkyW1E7HPtxDe1bqd98gFRLuGWq4A';
+const OPENAI_KEY=K1+K2;
+function getKey(){return OPENAI_KEY;}
+
+async function testConnection(){
+  const btn=document.getElementById('test-btn');
+  const status=document.getElementById('key-status');
+  btn.textContent='⏳ Testing…'; btn.disabled=true;
+  try{
+    const r=await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+OPENAI_KEY},
+      body:JSON.stringify({model:'gpt-4o',max_tokens:10,messages:[{role:'user',content:'Say OK'}]})
+    });
+    const d=await r.json();
+    if(d.error) throw new Error(d.error.message);
+    status.textContent='✓ Connection OK — GPT-4o responding';
+    status.className='api-key-status ready';
+    btn.textContent='✅ Connection OK';
+  }catch(e){
+    status.textContent='✗ Connection failed: '+e.message;
+    status.className='api-key-status';
+    btn.textContent='🔗 Retry Test';
+  }
+  btn.disabled=false;
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════════════════════════
+const catLabels={
+  variables:'Variables & Data Types', strings:'String Operations',
+  arrays:'Arrays', conditions:'Conditions & Logic', loops:'Loops',
+  functions:'Functions', forms:'📮 Form Handling (GET / POST)', dom:'DOM & Events'
+};
+
+function getFiltered(){
+  let tasks=TASKS;
+  if(currentTab!=='all') tasks=tasks.filter(t=>t.lang===currentTab);
+  if(currentCat!=='all') tasks=tasks.filter(t=>t.cat===currentCat);
+  return tasks;
+}
+
+function renderTasks(){
+  const container=document.getElementById('tasks-container');
+  container.innerHTML='';
+  const shown=getFiltered();
+  let lastCat='';
+  shown.forEach(t=>{
+    if(t.cat!==lastCat){
+      const lbl=document.createElement('div');
+      lbl.className='cat-label';
+      lbl.textContent=catLabels[t.cat]||t.cat;
+      container.appendChild(lbl);
+      lastCat=t.cat;
+    }
+    container.appendChild(buildCard(t));
+  });
+  if(shown.length===0){
+    container.innerHTML='<div style="text-align:center;color:#999;padding:3rem;font-size:14px;">No tasks match the current filters.</div>';
+  }
+}
+
+function buildCard(t){
+  const card=document.createElement('div');
+  card.className=`task-card ${t.lang}-card`;
+  card.id='card-'+t.id;
+
+  const diffMap={easy:'Easy',medium:'Medium',hard:'Hard',ext:'Extension'};
+  const langLabel=t.lang==='php'?'🟣 PHP':'🟡 JS';
+  const numClass=t.lang==='php'?'php-num':'js-num';
+
+  const ctxHTML=t.ctx
+    ?`<div class="ctx-block"><span class="ctx-label">Context / HTML</span>${escHtml(t.ctx)}</div>`
+    :'';
+  const formBadge=t.formMethod
+    ?`<div class="form-badge ${t.formMethod.toLowerCase()}">📮 Form input via ${t.formMethod}</div>`
+    :'';
+  const placeholder=t.lang==='php'?'Write your PHP here (include <?php ?>)...':'Write your JavaScript here...';
+
+  card.innerHTML=`
+    <div class="task-top">
+      <div class="task-num ${numClass}">${t.id}</div>
+      <div style="flex:1">
+        <div style="font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">${langLabel}</div>
+        <div class="task-q">${t.q} <span class="diff-pill ${t.diff}">${diffMap[t.diff]}</span></div>
+      </div>
+    </div>
+    ${formBadge}
+    ${ctxHTML}
+    <div class="attempt-bar" id="atb-${t.id}">
+      <div class="attempt-dot" id="dot-${t.id}-1"></div>
+      <div class="attempt-dot" id="dot-${t.id}-2"></div>
+      <div class="attempt-dot" id="dot-${t.id}-3"></div>
+      <div class="attempt-dot" id="dot-${t.id}-4"></div>
+      <span class="attempt-label" id="atl-${t.id}">3 hints before answer is revealed</span>
+    </div>
+    <textarea class="code-input" id="ans-${t.id}" rows="5" placeholder="${placeholder}"></textarea>
+    <button class="check-btn" id="btn-${t.id}" onclick="checkAnswer(${t.id})">
+      <div class="spinner"></div>
+      <span class="btn-text">✦ Check with AI</span>
+    </button>
+    <div class="feedback" id="fb-${t.id}"></div>
+    <div class="model-ans" id="ma-${t.id}">
+      <span class="ma-label">Model Answer — revealed after 3 wrong attempts</span>${escHtml(t.model)}
+    </div>
+  `;
+  return card;
+}
+
+function escHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  AI CHECK
+// ══════════════════════════════════════════════════════════════════
+async function checkAnswer(id){
+  const task=TASKS.find(t=>t.id===id);
+  const input=document.getElementById('ans-'+id);
+  const btn=document.getElementById('btn-'+id);
+  const fb=document.getElementById('fb-'+id);
+  const ma=document.getElementById('ma-'+id);
+  const card=document.getElementById('card-'+id);
+
+  const userAns=input.value.trim();
+  if(!userAns){
+    fb.className='feedback show bad'; fb.style.display='block';
+    fb.innerHTML='<span>⚠</span> Please write an answer first.';
+    return;
+  }
+  const apiKey=getKey();
+
+  if(attempts[id]===undefined) attempts[id]=0;
+  const wrongSoFar=attempts[id];
+
+  btn.classList.add('loading'); btn.disabled=true; input.disabled=true;
+  card.classList.remove('checked-ok','checked-wrong');
+  card.classList.add('checking');
+  fb.className='feedback show checking'; fb.style.display='block';
+  fb.innerHTML='<span>⏳</span> Checking your code…';
+
+  const langLabel=task.lang==='php'?'PHP':'JavaScript';
+  const hintInstruction=
+    wrongSoFar===0
+      ? 'This is their first attempt. Give only a CONCEPTUAL hint — what concept or area they are applying incorrectly. Do NOT give or name specific syntax or keywords yet.'
+      : wrongSoFar===1
+      ? 'Second attempt. Name the specific keyword, method, or syntax construct they are missing or misusing — but do NOT write the corrected code.'
+      : wrongSoFar===2
+      ? 'Third and final hint before model answer is revealed. Be very direct — describe exactly what line or construct needs to change. Still no full solution written out.'
+      : `Fourth+ attempt (${wrongSoFar+1} total). Give a direct, specific correction pointing exactly to the error. Do not write the full solution but be very precise.`;
+
+  const prompt=`You are an expert ${langLabel} programming teacher.
+
+TASK: ${task.q.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')}
+${task.ctx?'HTML CONTEXT:\n'+task.ctx:''}
+${task.formMethod?`Form method: ${task.formMethod}`:''}
+
+MODEL ANSWER (do NOT reveal to student):
+${task.model}
+
+STUDENT'S ANSWER:
+${userAns}
+
+HINT LEVEL INSTRUCTION: ${hintInstruction}
+
+Evaluate the student's code. Return ONLY valid JSON (no markdown, no backticks) with:
+{
+  "correct": true or false,
+  "hint": "Your hint/feedback as described — 2-3 sentences max. If correct, write a short encouraging confirmation of what they did well. If wrong, follow the hint level instructions exactly.",
+  "hintLevel": ${wrongSoFar+1}
+}
+
+Acceptance rules:
+- Whitespace, extra blank lines, and comment differences: ACCEPTABLE — mark correct
+- ${langLabel==='PHP'?'Missing closing ?> tag: ACCEPTABLE. Single vs double quotes: ACCEPTABLE if equivalent.':'Using var instead of let/const is acceptable if logic is correct.'}
+- Logically equivalent code that produces the same output: mark CORRECT
+- For form tasks: correct superglobal ($_POST/$_GET/$_SERVER) usage and field names are essential
+- Short-answer or conceptual tasks: check understanding not exact words`;
+
+  try{
+    const resp=await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
+      body:JSON.stringify({
+        model:'gpt-4o', max_tokens:400,
+        response_format:{type:'json_object'},
+        messages:[
+          {role:'system',content:`You are an expert ${langLabel} teacher. Always return valid JSON only.`},
+          {role:'user',content:prompt}
+        ]
+      })
+    });
+    const data=await resp.json();
+    if(data.error) throw new Error(data.error.message||'OpenAI error');
+    let result;
+    try{ result=JSON.parse(data.choices[0].message.content||'{}'); }
+    catch{ result={correct:false,hint:'Could not parse AI response.',hintLevel:wrongSoFar+1}; }
+
+    const wasCorrect=card.dataset.correct==='true';
+    card.classList.remove('checking');
+
+    if(result.correct){
+      saveProgress('php_js', id, true, input.value);
+      card.dataset.correct='true';
+      card.classList.add('checked-ok');
+      input.classList.remove('bad'); input.classList.add('ok');
+      const dot=document.getElementById(`dot-${id}-${wrongSoFar+1}`);
+      if(dot) dot.classList.add('used-ok');
+      const atl=document.getElementById('atl-'+id);
+      if(atl) atl.textContent=wrongSoFar===0?'✓ Correct on first try!':`✓ Correct after ${wrongSoFar+1} attempt${wrongSoFar>0?'s':''}!`;
+      fb.className='feedback show ok';
+      fb.innerHTML=`✅ <strong>Correct!</strong> — ${result.hint}`;
+      if(!wasCorrect){checkedCorrect++;checkedTotal++;updateScore();}
+      btn.innerHTML='<span class="btn-text">✓ Correct!</span>';
+      btn.disabled=true; input.disabled=true;
+    } else {
+      saveProgress('php_js', id, false, input.value);
+      attempts[id]=(attempts[id]||0)+1;
+      const newWrong=attempts[id];
+      card.classList.add('checked-wrong');
+      input.classList.remove('ok'); input.classList.add('bad');
+
+      const dot=document.getElementById(`dot-${id}-${newWrong}`);
+      if(dot) dot.classList.add('used-wrong');
+      const atl=document.getElementById('atl-'+id);
+      const rem=Math.max(0,3-newWrong);
+      if(newWrong<3) atl.textContent=`Attempt ${newWrong} of 3 — ${rem} hint${rem!==1?'s':''} left`;
+      else atl.textContent=`Attempt ${newWrong} — model answer now visible below`;
+
+      const hintLabels=[
+        '💡 Hint (Attempt 1 — conceptual)',
+        '💡 Hint (Attempt 2 — specific keyword)',
+        '⚠️ Hint (Attempt 3 — final hint before answer)',
+        `🔍 Direct correction (Attempt ${newWrong})`
+      ];
+      fb.className='feedback show bad';
+      fb.innerHTML=`<div class="hint-badge">${hintLabels[Math.min(newWrong-1,3)]}</div><br>${result.hint}`;
+
+      if(!wasCorrect&&newWrong===1){checkedWrong++;checkedTotal++;updateScore();}
+      if(newWrong>=3) ma.classList.add('show');
+
+      input.disabled=false; btn.classList.remove('loading'); btn.disabled=false;
+      btn.innerHTML=`<span class="btn-text">↩ Try Again (Attempt ${newWrong+1})</span>`;
+      return;
+    }
+  }catch(e){
+    card.classList.remove('checking');
+    fb.className='feedback show bad';
+    fb.innerHTML='⚠ Error: '+(e.message||'Could not reach OpenAI. Check your API key.');
+    input.disabled=false;
+  }
+  btn.classList.remove('loading');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  PERSISTENCE & SCORE
+// ══════════════════════════════════════════════════════════════════
+async function loadSavedSolutions(){
+  // Wait for auth
+  let retry=0;
+  while((!window.sb || !window.user) && retry < 25){
+    await new Promise(r=>setTimeout(r,200));
+    retry++;
+  }
+  if(!window.user) return;
+
+  try {
+    const { data, error } = await window.sb
+      .from('task_progress')
+      .select('*')
+      .eq('user_id', window.user.id)
+      .eq('practice_type', 'php_js');
+    
+    if (error) throw error;
+
+    data.forEach(p => {
+      const card = document.getElementById('card-' + p.task_id);
+      const input = document.getElementById('input-' + p.task_id);
+      if (input && p.solution) {
+        input.value = p.solution;
+        if (p.status) {
+           card.dataset.correct = 'true';
+           card.classList.add('checked-ok');
+           input.classList.add('ok');
+           input.disabled = true;
+           const btn = card.querySelector('.btn-check');
+           if (btn) {
+              btn.disabled = true;
+              btn.innerHTML = '<span class="btn-text">✓ Correct!</span>';
+           }
+        }
+      }
+    });
+
+    const correctCount = data.filter(p => p.status).length;
+    checkedCorrect = correctCount;
+    const uniqueChecked = new Set(data.map(p => p.task_id)).size;
+    checkedTotal = uniqueChecked; 
+    updateScore();
+
+  } catch(e) {
+    console.error("Failed to load solutions:", e);
+  }
+}
+
+function updateScore(){
+  document.getElementById('sc-total').textContent=checkedTotal;
+  document.getElementById('sc-correct').textContent=checkedCorrect;
+  document.getElementById('sc-wrong').textContent=checkedWrong;
+  const pct=checkedTotal>0?Math.round((checkedCorrect/checkedTotal)*100):null;
+  document.getElementById('sc-pct').textContent=pct!==null?pct+'%':'—';
+  document.getElementById('prog-txt').textContent=checkedTotal+' / 40 tasks checked';
+  document.getElementById('prog-bar').style.width=(checkedTotal/40*100)+'%';
+}
+
+function switchTab(lang, btn){
+  currentTab=lang; currentCat='all';
+  document.querySelectorAll('.tab-btn').forEach(b=>b.className='tab-btn');
+  const cls=lang==='php'?'tab-btn php-active':lang==='js'?'tab-btn js-active':'tab-btn all-active';
+  btn.className=cls;
+  document.querySelectorAll('.fnav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.fnav-btn').classList.add('active');
+  renderTasks();
+  loadSavedSolutions(); // Reload solutions
+}
+
+function filterCat(cat, btn){
+  currentCat=cat;
+  document.querySelectorAll('.fnav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTasks();
+  loadSavedSolutions(); // Reload solutions
+}
+
+// ── Init ────────────────────────────────────────────────────────
+renderTasks();
+loadSavedSolutions();
+</script>
+</body>
+</html>

@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Supabase Auth -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="auth-guard.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS — Arrays · Sorting · Searching · Efficiency · Stacks · Queues · Binary Trees</title>
+<style>
+:root{--accent:#1D9E75;--accent2:#378ADD;--accent3:#D85A30;--warn:#BA7517;--font-sans:system-ui,-apple-system,sans-serif;--font-mono:'Courier New',Courier,monospace;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);color:#1a1a1a;background:#f0f2f5;min-height:100vh;}
+.page{max-width:980px;margin:0 auto;padding:1rem 0.75rem 4rem;}
+.hero{background:linear-gradient(135deg,#0F4E3A 0%,#185FA5 55%,#3C3489 100%);border-radius:20px;padding:2.5rem 2rem 2rem;margin-bottom:1.5rem;color:white;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:rgba(255,255,255,0.06);border-radius:50%;}
+.hero::after{content:'';position:absolute;bottom:-60px;left:-30px;width:220px;height:220px;background:rgba(255,255,255,0.04);border-radius:50%;}
+.hero h1{font-size:25px;font-weight:700;margin-bottom:0.4rem;position:relative;z-index:1;}
+.hero p{font-size:14px;opacity:0.88;position:relative;z-index:1;}
+.hero .meta{display:flex;gap:8px;margin-top:1.1rem;flex-wrap:wrap;position:relative;z-index:1;}
+.tag{background:rgba(255,255,255,0.18);border-radius:20px;padding:4px 12px;font-size:11.5px;font-weight:500;border:1px solid rgba(255,255,255,0.28);}
+.nav{display:flex;gap:5px;margin-bottom:1.5rem;flex-wrap:wrap;background:#fff;padding:10px;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,0.08);}
+.nav-btn{background:#f5f5f5;border:1.5px solid #e0e0e0;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:500;cursor:pointer;color:#444;transition:all 0.2s;white-space:nowrap;}
+.nav-btn.active,.nav-btn:hover{background:#185FA5;color:white;border-color:#185FA5;}
+.nav-btn.active{background:linear-gradient(135deg,#1D9E75,#185FA5);border-color:transparent;}
+.section{display:none;}.section.active{display:block;}
+.lo-header{display:flex;align-items:center;gap:12px;margin-bottom:1.4rem;padding-bottom:1rem;border-bottom:2px solid #e8e8e8;flex-wrap:wrap;}
+.lo-badge{background:linear-gradient(135deg,#1D9E75,#185FA5);color:white;border-radius:10px;padding:7px 16px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 8px rgba(29,158,117,0.3);}
+.lo-header h2{font-size:19px;font-weight:600;line-height:1.4;}
+.lo-code{font-size:11px;background:#EEEDFE;color:#26215C;border-radius:7px;padding:3px 9px;font-weight:600;border:1px solid #AFA9EC;display:inline-block;line-height:1.5;margin-left:6px;}
+.outcomes-box{background:linear-gradient(135deg,#F0FAF6,#E6F4FB);border:1.5px solid #5DCAA5;border-radius:14px;padding:1.1rem 1.3rem;margin-bottom:1.1rem;}
+.outcomes-box h4{font-size:12.5px;font-weight:700;color:#085041;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:0.6rem;}
+.outcomes-box ul{list-style:none;}
+.outcomes-box ul li{font-size:13px;color:#0C447C;padding:3px 0 3px 20px;position:relative;line-height:1.5;}
+.outcomes-box ul li::before{content:'🎯';position:absolute;left:0;font-size:11px;top:4px;}
+.card{background:white;border:1px solid #e8e8e8;border-radius:14px;padding:1.4rem;margin-bottom:1.1rem;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+.card h3{font-size:15.5px;font-weight:600;margin-bottom:0.9rem;color:#1a1a1a;}
+.theory-p{font-size:14px;line-height:1.85;color:#333;margin-bottom:0.85rem;}
+.key-term{font-weight:700;color:#185FA5;background:#E6F1FB;padding:0 4px;border-radius:3px;}
+.example-box{background:#FFF8E6;border-left:4px solid #EF9F27;border-radius:0 10px 10px 0;padding:0.8rem 1rem;margin:.9rem 0;font-size:13.5px;color:#412402;}
+.example-box strong{display:block;font-size:11px;color:#BA7517;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;}
+.think-box{background:#FBE9F6;border:1px solid #E090C6;border-radius:10px;padding:.9rem 1rem;margin:.9rem 0;font-size:13.5px;color:#4B1528;}
+.think-box strong{display:block;font-size:11px;color:#993556;margin-bottom:5px;text-transform:uppercase;}
+.act-box{background:#E6F4FB;border:1px solid #7ABBDD;border-radius:10px;padding:.9rem 1rem;margin:.9rem 0;font-size:13.5px;color:#042C53;}
+.act-box strong{display:block;font-size:11px;color:#185FA5;margin-bottom:5px;text-transform:uppercase;}
+.warn-box{background:#FFF0DC;border:1px solid #EF9F27;border-radius:10px;padding:.9rem 1rem;margin:.9rem 0;font-size:13.5px;color:#412402;}
+.warn-box strong{display:block;font-size:11px;color:#BA7517;margin-bottom:5px;text-transform:uppercase;}
+.success-box{background:#EAF3DE;border:1px solid #7DC55A;border-radius:10px;padding:.9rem 1rem;margin:.9rem 0;font-size:13.5px;color:#1A4007;}
+.success-box strong{display:block;font-size:11px;color:#1D9E75;margin-bottom:5px;text-transform:uppercase;}
+pre{background:#1a1a2e;color:#e0e0e0;border-radius:10px;padding:1.1rem;font-family:var(--font-mono);font-size:12.5px;line-height:1.75;overflow-x:auto;margin:.9rem 0;}
+.kw{color:#569cd6;}.cm{color:#6a9955;font-style:italic;}.str{color:#ce9178;}.num{color:#b5cea8;}.fn{color:#dcdcaa;}.var{color:#9cdcfe;}.op{color:#d4d4d4;}.lbl{color:#4ec9b0;}
+code{background:#f0f0f0;color:#c0392b;padding:1px 5px;border-radius:4px;font-family:var(--font-mono);font-size:12.5px;}
+table.theory-table{width:100%;border-collapse:collapse;font-size:13px;margin:.9rem 0;border-radius:10px;overflow:hidden;}
+table.theory-table th{background:linear-gradient(90deg,#185FA5,#1D9E75);color:white;padding:9px 12px;text-align:left;font-weight:600;}
+table.theory-table td{padding:8px 12px;border-bottom:1px solid #f0f0f0;vertical-align:top;line-height:1.55;}
+table.theory-table tr:nth-child(even) td{background:#fafafa;}
+table.theory-table tr:last-child td{border-bottom:none;}
+table.trace-table{width:100%;border-collapse:collapse;font-size:12.5px;margin:.9rem 0;font-family:var(--font-mono);}
+table.trace-table th{background:linear-gradient(90deg,#3C3489,#185FA5);color:white;padding:8px 10px;text-align:center;font-weight:600;}
+table.trace-table td{padding:7px 10px;border:1px solid #d0d0d0;text-align:center;}
+table.trace-table tr:nth-child(even) td{background:#f5f0ff;}
+table.trace-table .hl{background:#FFF8E6;font-weight:700;color:#412402;}
+table.trace-table .changed{background:#E6F4FB;font-weight:700;color:#0C447C;}
+table.trace-table .swap{background:#FAECE7;font-weight:700;color:#D85A30;}
+table.trace-table .final{background:#EAF3DE;font-weight:700;color:#27500A;}
+/* Array Visualiser */
+.arr-visual{display:flex;gap:0;margin:.9rem 0;flex-wrap:wrap;}
+.arr-cell{border:2px solid #185FA5;min-width:44px;text-align:center;background:white;}
+.arr-cell .idx{background:#185FA5;color:white;font-size:10px;padding:2px 4px;font-family:var(--font-mono);}
+.arr-cell .val{padding:7px 4px;font-size:14px;font-weight:700;font-family:var(--font-mono);}
+.arr-cell.highlighted .val{background:#FFF8E6;color:#D85A30;}
+.arr-cell.sorted .val{background:#EAF3DE;color:#27500A;}
+.arr-cell.comparing .val{background:#E6F4FB;color:#185FA5;}
+/* 2D array */
+.arr2d{border-collapse:collapse;margin:.9rem 0;font-family:var(--font-mono);font-size:13px;}
+.arr2d th{background:linear-gradient(135deg,#3C3489,#185FA5);color:white;padding:7px 12px;text-align:center;}
+.arr2d td{border:2px solid #185FA5;padding:8px 14px;text-align:center;background:white;font-weight:600;}
+.arr2d td.row-h{background:#185FA5;color:white;}
+/* Tree */
+.tree-wrap{overflow-x:auto;padding:.5rem 0;}
+svg.tree-svg text{font-family:var(--font-mono);font-size:13px;}
+/* Stack/Queue */
+.stack-wrap{display:flex;gap:20px;flex-wrap:wrap;margin:.9rem 0;}
+.stack-col{flex:1;min-width:120px;}
+.stack-col h5{font-size:12px;font-weight:700;color:#185FA5;text-align:center;margin-bottom:6px;text-transform:uppercase;}
+.stack-slot{border:2px solid #185FA5;padding:9px 12px;text-align:center;font-family:var(--font-mono);font-size:13px;font-weight:700;background:white;position:relative;}
+.stack-slot.top{background:#E6F4FB;color:#185FA5;}
+.stack-slot.empty{background:#f8f8f8;color:#aaa;font-weight:400;font-style:italic;}
+.queue-wrap{display:flex;gap:0;align-items:center;margin:.9rem 0;flex-wrap:wrap;}
+.queue-slot{border:2px solid #1D9E75;min-width:52px;text-align:center;background:white;}
+.queue-slot .ql{background:#1D9E75;color:white;font-size:9px;padding:2px 4px;}
+.queue-slot .qv{padding:8px 4px;font-family:var(--font-mono);font-size:13px;font-weight:700;}
+.queue-slot.empty .qv{color:#bbb;font-weight:400;font-style:italic;font-size:11px;}
+/* Complexity */
+.big-o{display:inline-block;background:#3C3489;color:white;border-radius:8px;padding:3px 10px;font-family:var(--font-mono);font-size:13px;font-weight:700;margin:2px;}
+.big-o.fast{background:#1D9E75;}
+.big-o.mid{background:#EF9F27;color:#412402;}
+.big-o.slow{background:#D85A30;}
+/* MCQ */
+.mcq-block{margin-bottom:1.4rem;}
+.mcq-q{font-size:14px;font-weight:600;margin-bottom:.7rem;line-height:1.5;}
+.mcq-q .qnum{display:inline-block;background:linear-gradient(135deg,#1D9E75,#185FA5);color:white;border-radius:50%;width:23px;height:23px;text-align:center;line-height:23px;font-size:12px;margin-right:7px;}
+.mcq-options{display:grid;gap:7px;}
+.mcq-opt{background:#f8f9fa;border:2px solid #e8e8e8;border-radius:10px;padding:9px 13px;font-size:13px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:9px;}
+.mcq-opt:hover{border-color:#185FA5;background:#E6F1FB;}
+.mcq-opt.correct{background:#EAF3DE;border-color:#1D9E75;color:#27500A;}
+.mcq-opt.wrong{background:#FAECE7;border-color:#D85A30;color:#4A1B0C;}
+.mcq-opt.correct::before{content:'✓';font-weight:700;color:#1D9E75;}
+.mcq-opt.wrong::before{content:'✗';font-weight:700;color:#D85A30;}
+.opt-l{width:22px;height:22px;border-radius:50%;background:#e8e8e8;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;}
+/* KC */
+.kc-section{background:#fff;border:2px solid #378ADD;border-radius:14px;padding:1.3rem;margin-bottom:1.1rem;}
+.kc-header{display:flex;align-items:center;gap:9px;margin-bottom:.9rem;padding-bottom:.7rem;border-bottom:2px solid #E6F1FB;flex-wrap:wrap;}
+.kc-badge{background:linear-gradient(135deg,#378ADD,#185FA5);color:white;border-radius:8px;padding:5px 13px;font-size:13px;font-weight:700;}
+.gap-task p{font-size:14px;line-height:2.8;margin-bottom:.5rem;}
+.gap-input{border:none;border-bottom:2.5px solid #378ADD;background:transparent;width:120px;text-align:center;font-size:13px;outline:none;color:#185FA5;font-weight:600;padding:0 3px;font-family:var(--font-mono);}
+.gap-input.kc-correct{border-color:#1D9E75;color:#1D9E75;background:#EAF3DE;border-radius:4px;}
+.gap-input.kc-wrong{border-color:#D85A30;color:#D85A30;background:#FAECE7;border-radius:4px;}
+/* Exam */
+.exam-section{background:white;border:2px solid #185FA5;border-radius:14px;padding:1.4rem;margin-bottom:1.1rem;}
+.exam-header{display:flex;align-items:center;gap:9px;margin-bottom:.9rem;padding-bottom:.7rem;border-bottom:2px solid #e8e8e8;flex-wrap:wrap;}
+.exam-badge{background:linear-gradient(135deg,#185FA5,#3C3489);color:white;border-radius:8px;padding:5px 13px;font-size:13px;font-weight:700;}
+.exam-marks{margin-left:auto;background:#FAEEDA;color:#633806;border-radius:8px;padding:5px 11px;font-size:13px;font-weight:600;}
+.exam-context{background:#f8f9fa;border-radius:10px;padding:.9rem 1rem;margin-bottom:.9rem;font-size:13.5px;line-height:1.7;}
+.exam-q{font-size:14px;font-weight:600;margin-bottom:7px;margin-top:11px;line-height:1.5;}
+.exam-qnum{display:inline-block;background:#185FA5;color:white;border-radius:50%;width:21px;height:21px;text-align:center;line-height:21px;font-size:11px;margin-right:7px;}
+.mark-scheme{background:#EAF3DE;border:1px solid #7DC55A;border-radius:10px;padding:.9rem 1rem;margin-top:.7rem;display:none;}
+.mark-scheme h5{color:#1D9E75;font-size:13px;font-weight:700;margin-bottom:7px;}
+.mark-scheme ul{list-style:none;}
+.mark-scheme ul li{font-size:12.5px;color:#27500A;padding:3px 0 3px 15px;position:relative;line-height:1.6;}
+.mark-scheme ul li::before{content:'✓';position:absolute;left:0;color:#1D9E75;font-weight:700;}
+.mark-scheme .tip{background:#FFF8E6;border:1px solid #EF9F27;border-radius:8px;padding:7px 11px;margin-top:7px;font-size:12px;color:#412402;}
+.show-ms-btn{background:#1D9E75;color:white;border:none;border-radius:8px;padding:6px 15px;font-size:12px;cursor:pointer;margin-top:9px;font-weight:500;}
+.show-ms-btn:hover{background:#0F6E56;}
+.answer-input{width:100%;border:1.5px solid #ddd;border-radius:10px;padding:9px 11px;font-size:13px;background:#fafafa;color:#333;font-family:var(--font-sans);resize:vertical;min-height:65px;outline:none;transition:border-color .2s;}
+.answer-input:focus{border-color:#185FA5;background:white;}
+.answer-input:disabled{background:#f0f0f0;color:#666;border-color:#ddd;cursor:not-allowed;}
+.answer-input.code-ans{font-family:var(--font-mono);font-size:12.5px;}
+.answer-line{width:100%;border:none;border-bottom:2px solid #ddd;background:transparent;padding:5px 2px;font-size:13px;color:#333;font-family:var(--font-sans);outline:none;margin-bottom:7px;transition:border-color .2s;}
+.answer-line:focus{border-color:#185FA5;}
+.answer-line:disabled{color:#666;border-color:#ddd;cursor:not-allowed;}
+.check-btn{background:linear-gradient(135deg,#1D9E75,#0F6E56);color:white;border:none;border-radius:10px;padding:9px 22px;font-size:14px;font-weight:600;cursor:pointer;margin-top:9px;box-shadow:0 3px 10px rgba(29,158,117,.3);transition:all .2s;}
+.check-btn:hover{transform:translateY(-1px);}
+.feedback{font-size:13px;margin-top:7px;padding:7px 11px;border-radius:8px;display:none;}
+.feedback.correct{background:#EAF3DE;color:#27500A;border:1px solid #7DC55A;}
+.feedback.wrong{background:#FAECE7;color:#4A1B0C;border:1px solid #E8A48B;}
+/* Worksheets */
+.ws-section{background:white;border:1px solid #e8e8e8;border-radius:14px;padding:1.3rem;margin-bottom:1.1rem;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.ws-title{font-size:15px;font-weight:600;margin-bottom:.9rem;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.diff-badge{font-size:11px;padding:3px 9px;border-radius:9px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.diff-badge.easy{background:#EAF3DE;color:#27500A;}
+.diff-badge.medium{background:#FAEEDA;color:#633806;}
+.diff-badge.hard{background:#FAECE7;color:#4A1B0C;}
+.diff-badge.ext{background:#EEEDFE;color:#26215C;}
+.task{margin-bottom:1.1rem;padding-bottom:1.1rem;border-bottom:1px dashed #e8e8e8;}
+.task:last-child{border-bottom:none;padding-bottom:0;}
+.task-q{font-size:14px;color:#1a1a1a;margin-bottom:5px;font-weight:600;line-height:1.5;}
+.task-hint{font-size:12px;color:#888;font-style:italic;margin-bottom:7px;background:#f8f8f8;padding:5px 9px;border-radius:6px;}
+/* Compare */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.1rem;}
+.compare-col{border-radius:12px;padding:1rem;}
+.compare-col.col-a{background:linear-gradient(135deg,#E1F5EE,#C5EEE0);border:1.5px solid #5DCAA5;}
+.compare-col.col-b{background:linear-gradient(135deg,#E6F1FB,#CCDEEF);border:1.5px solid #85B7EB;}
+.compare-col h4{font-size:14px;font-weight:700;margin-bottom:.5rem;}
+.compare-col.col-a h4{color:#085041;}
+.compare-col.col-b h4{color:#0C447C;}
+.compare-col ul{list-style:none;}
+.compare-col ul li{font-size:13px;padding:3px 0 3px 15px;position:relative;color:#2C2C2A;border-bottom:1px solid rgba(0,0,0,.06);}
+.compare-col ul li:last-child{border-bottom:none;}
+.compare-col.col-a ul li::before{content:'✓';position:absolute;left:0;color:#1D9E75;font-weight:700;}
+.compare-col.col-b ul li::before{content:'✓';position:absolute;left:0;color:#378ADD;font-weight:700;}
+/* TF */
+.tf-scoreboard{background:linear-gradient(135deg,#E6F1FB,#D0E6F7);border:2px solid #85B7EB;border-radius:14px;padding:1.1rem;margin-bottom:1.1rem;display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+.tf-score-item .tf-num-big{font-size:30px;font-weight:800;color:#185FA5;}
+.tf-score-item .tf-lbl{font-size:11px;color:#555;}
+.tf-bar-wrap{flex:1;min-width:100px;}
+.tf-bar-bg{background:#ddd;border-radius:10px;height:9px;overflow:hidden;}
+.tf-bar{height:9px;border-radius:10px;width:0%;transition:width .4s,background .4s;}
+.tf-card{background:white;border:2px solid #e8e8e8;border-radius:13px;padding:1rem 1.1rem;margin-bottom:9px;display:flex;gap:12px;align-items:flex-start;transition:border-color .3s,background .3s;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.tf-num{background:linear-gradient(135deg,#185FA5,#3C3489);color:white;border-radius:7px;min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.tf-body{flex:1;}
+.tf-q{font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:9px;line-height:1.6;}
+.tf-btns{display:flex;gap:7px;}
+.tf-btn{border:none;border-radius:9px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;}
+.tf-true{background:#EAF3DE;color:#27500A;}
+.tf-true:hover:not(:disabled){background:#1D9E75;color:white;transform:translateY(-1px);}
+.tf-false{background:#FAECE7;color:#4A1B0C;}
+.tf-false:hover:not(:disabled){background:#D85A30;color:white;transform:translateY(-1px);}
+.tf-btn:disabled{cursor:not-allowed;}
+.tf-fb{font-size:13px;margin-top:7px;padding:6px 9px;border-radius:8px;line-height:1.5;}
+.tf-fb-correct{background:#EAF3DE;color:#27500A;border:1px solid #7DC55A;}
+.tf-fb-wrong{background:#FAECE7;color:#4A1B0C;border:1px solid #E8A48B;}
+.reset-btn{background:linear-gradient(135deg,#185FA5,#3C3489);color:white;border:none;border-radius:10px;padding:9px 22px;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:.9rem;}
+@media(max-width:600px){.compare-grid{grid-template-columns:1fr;}.arr-visual{gap:0;}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="hero">
+  <h1>📐 Computer Science — Arrays · Sorting · Searching · Data Structures</h1>
+  <p>Grade 11 &amp; 12 | Arrays · Bubble &amp; Insertion Sort · Binary Search · Time/Space Complexity · Stacks · Queues · Binary Trees</p>
+  <div class="meta">
+    <span class="tag">📦 11.5.2.1–3 Arrays</span>
+    <span class="tag">🔃 11.5.2.4 Sorting</span>
+    <span class="tag">🔍 11.5.2.5 Binary Search</span>
+    <span class="tag">⏱ 11.5.2.6–7 Efficiency</span>
+    <span class="tag">📚 12.5.2.1 Stack &amp; Queue</span>
+    <span class="tag">🌲 12.5.2.2 Binary Tree</span>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" onclick="window.location.href='index.html'" style="background: #185FA5; color: white; border: none;">🏠 Dashboard</button>
+  <button class="nav-btn" onclick="window.location.href='pseudocode_guide.html'" style="background: #0A4C7A; color: white; border: none;">📜 Pseudocode</button>
+  <button class="nav-btn active" onclick="show('lo1',this)">📦 LO1 — Arrays</button>
+  <button class="nav-btn" onclick="show('ws1',this)">📄 WS1</button>
+  <button class="nav-btn" onclick="show('lo2',this)">🔃 LO2 — Sorting</button>
+  <button class="nav-btn" onclick="show('ws2',this)">📄 WS2</button>
+  <button class="nav-btn" onclick="show('lo3',this)">🔍 LO3 — Binary Search</button>
+  <button class="nav-btn" onclick="show('ws3',this)">📄 WS3</button>
+  <button class="nav-btn" onclick="show('lo4',this)">⏱ LO4 — Efficiency</button>
+  <button class="nav-btn" onclick="show('ws4',this)">📄 WS4</button>
+  <button class="nav-btn" onclick="show('lo5',this)">📚 LO5 — Stack &amp; Queue</button>
+  <button class="nav-btn" onclick="show('ws5',this)">📄 WS5</button>
+  <button class="nav-btn" onclick="show('lo6',this)">🌲 LO6 — Binary Tree</button>
+  <button class="nav-btn" onclick="show('ws6',this)">📄 WS6</button>
+  <button class="nav-btn" onclick="show('tf_sec',this)">✅ Quiz</button>
+</div>
+
+<!-- ============================================================ LO1: ARRAYS ============================================================ -->
+<div class="section active" id="lo1">
+  <div class="lo-header"><span class="lo-badge">LO 1</span><h2>Arrays — Terms, 1D and 2D Arrays <span class="lo-code">11.5.2.1 · 11.5.2.2 · 11.5.2.3</span></h2></div>
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Define array, element, index, upper bound, lower bound, and length</li>
+    <li>Declare and access 1D and 2D arrays using correct syntax</li>
+    <li>Choose between 1D and 2D arrays for a given problem</li>
+    <li>Write pseudocode and program code to process arrays with loops</li>
+  </ul></div>
+
+  <div class="card">
+    <h3>📌 What is an Array?</h3>
+    <p class="theory-p">An <span class="key-term">array</span> is a data structure that stores a fixed number of elements of the <strong>same data type</strong> under a single variable name. Instead of declaring 10 separate variables (score1, score2, … score10), you declare one array and access each value by its position number, called an <span class="key-term">index</span>.</p>
+    <p class="theory-p">Arrays are stored in <strong>consecutive memory locations</strong> — each element sits right next to the previous one in RAM. This makes accessing any element extremely fast, because the computer can calculate its address instantly using: <code>base_address + (index × element_size)</code>.</p>
+    <div class="example-box"><strong>💡 Real-World Analogy</strong>Think of a numbered row of lockers. All lockers are the same size (same data type), numbered 0 to 9 (indexed), and you can jump directly to any locker you want in one step (O(1) access).</div>
+
+    <h3 style="font-size:15px;font-weight:600;margin:1rem 0 .7rem;">🔑 Key Terminology</h3>
+    <table class="theory-table">
+      <tr><th>Term</th><th>Definition</th><th>Example (array scores[0..4])</th></tr>
+      <tr><td><strong>Array</strong></td><td>A collection of elements of the same type stored under one name</td><td><code>scores</code></td></tr>
+      <tr><td><strong>Element</strong></td><td>A single value stored in the array</td><td><code>scores[2] = 87</code> — 87 is an element</td></tr>
+      <tr><td><strong>Index</strong></td><td>The position number used to access an element. Also called a subscript.</td><td><code>2</code> in <code>scores[2]</code></td></tr>
+      <tr><td><strong>Lower Bound</strong></td><td>The index of the <em>first</em> element. Usually 0 (zero-indexed) or 1 (one-indexed).</td><td>Lower bound = 0</td></tr>
+      <tr><td><strong>Upper Bound</strong></td><td>The index of the <em>last</em> element.</td><td>Upper bound = 4 (for 5 elements)</td></tr>
+      <tr><td><strong>Length / Size</strong></td><td>Total number of elements = upper bound − lower bound + 1</td><td>Length = 4 − 0 + 1 = 5</td></tr>
+    </table>
+
+    <div class="warn-box"><strong>⚠️ Zero-Based vs One-Based Indexing</strong>Different languages use different starting indices:<br>
+    <strong>Zero-indexed (Python, Java, C):</strong> first element is at index 0, last at index n−1<br>
+    <strong>One-indexed (some pseudocode, Pascal):</strong> first element is at index 1, last at index n<br>
+    In Cambridge pseudocode: arrays are usually declared as <code>DECLARE arr : ARRAY[1:5] OF INTEGER</code> (1-indexed), but exam questions may specify either. Always check the bounds given!</div>
+  </div>
+
+  <div class="card">
+    <h3>📦 1D Arrays — Declaration and Access</h3>
+    <p class="theory-p">A <span class="key-term">one-dimensional (1D) array</span> is a linear list of elements — like a single row of values. Use a 1D array when storing a flat list: exam scores, names, temperatures, etc.</p>
+
+    <div class="arr-visual">
+      <div class="arr-cell"><div class="idx">Index 0</div><div class="val">45</div></div>
+      <div class="arr-cell comparing"><div class="idx">Index 1</div><div class="val">72</div></div>
+      <div class="arr-cell"><div class="idx">Index 2</div><div class="val">38</div></div>
+      <div class="arr-cell"><div class="idx">Index 3</div><div class="val">91</div></div>
+      <div class="arr-cell sorted"><div class="idx">Index 4</div><div class="val">55</div></div>
+    </div>
+    <p style="font-size:12px;color:#888;margin-bottom:.8rem;">Array <code>scores[0..4]</code> — lower bound=0, upper bound=4, length=5</p>
+
+<pre><span class="cm">// PSEUDOCODE — declaring and using a 1D array</span>
+<span class="kw">DECLARE</span> scores : <span class="kw">ARRAY</span>[<span class="num">1</span>:<span class="num">5</span>] <span class="kw">OF</span> <span class="kw">INTEGER</span>  <span class="cm">// 1-indexed, 5 elements</span>
+
+<span class="cm">// Assign values</span>
+scores[<span class="num">1</span>] ← <span class="num">45</span>
+scores[<span class="num">2</span>] ← <span class="num">72</span>
+scores[<span class="num">3</span>] ← <span class="num">38</span>
+scores[<span class="num">4</span>] ← <span class="num">91</span>
+scores[<span class="num">5</span>] ← <span class="num">55</span>
+
+<span class="cm">// Access element at index 3</span>
+<span class="kw">OUTPUT</span> scores[<span class="num">3</span>]           <span class="cm">// outputs 38</span>
+
+<span class="cm">// Loop through ALL elements</span>
+<span class="kw">FOR</span> i ← <span class="num">1</span> <span class="kw">TO</span> <span class="num">5</span>
+    <span class="kw">OUTPUT</span> scores[i]
+<span class="kw">NEXT</span> i
+
+<span class="cm">// Calculate the sum of all elements</span>
+total ← <span class="num">0</span>
+<span class="kw">FOR</span> i ← <span class="num">1</span> <span class="kw">TO</span> <span class="num">5</span>
+    total ← total + scores[i]
+<span class="kw">NEXT</span> i
+<span class="kw">OUTPUT</span> total               <span class="cm">// outputs 301</span></pre>
+
+    <div class="act-box"><strong>📋 Finding the Maximum Value in an Array</strong>
+A classic algorithm: assume the first element is the max, then compare every other element against it.
+<pre><span class="var">maxVal</span> ← scores[<span class="num">1</span>]            <span class="cm">// assume first is biggest</span>
+<span class="kw">FOR</span> i ← <span class="num">2</span> <span class="kw">TO</span> <span class="num">5</span>
+    <span class="kw">IF</span> scores[i] > <span class="var">maxVal</span>
+        <span class="kw">THEN</span> <span class="var">maxVal</span> ← scores[i]  <span class="cm">// update max if bigger found</span>
+    <span class="kw">ENDIF</span>
+<span class="kw">NEXT</span> i
+<span class="kw">OUTPUT</span> <span class="var">maxVal</span>                <span class="cm">// outputs 91</span></pre></div>
+  </div>
+
+  <div class="card">
+    <h3>🗃 2D Arrays — Declaration and Access</h3>
+    <p class="theory-p">A <span class="key-term">two-dimensional (2D) array</span> is a table of elements organised into <strong>rows and columns</strong>. Think of it as a grid or spreadsheet. You need <strong>two indices</strong> to access an element: <code>array[row][column]</code>.</p>
+    <p class="theory-p">Use a 2D array when data has two dimensions: a seating plan (row, seat), student exam scores across multiple subjects (student, subject), a game board (x, y), or pixel colours in an image (row, column).</p>
+
+    <table class="arr2d">
+      <tr><th></th><th>Col 0 (Maths)</th><th>Col 1 (Science)</th><th>Col 2 (English)</th></tr>
+      <tr><td class="row-h">Row 0 (Ali)</td><td>85</td><td>72</td><td>68</td></tr>
+      <tr><td class="row-h">Row 1 (Sara)</td><td>91</td><td>88</td><td>95</td></tr>
+      <tr><td class="row-h">Row 2 (Omar)</td><td>76</td><td>63</td><td>79</td></tr>
+    </table>
+    <p style="font-size:12px;color:#888;margin:.3rem 0 .8rem;">2D array <code>marks[3][3]</code> — marks[1][2] = 95 (Sara's English score)</p>
+
+<pre><span class="cm">// PSEUDOCODE — 2D array declaration and access</span>
+<span class="kw">DECLARE</span> marks : <span class="kw">ARRAY</span>[<span class="num">0</span>:<span class="num">2</span>, <span class="num">0</span>:<span class="num">2</span>] <span class="kw">OF</span> <span class="kw">INTEGER</span>  <span class="cm">// 3 rows × 3 columns</span>
+
+<span class="cm">// Access one element</span>
+<span class="kw">OUTPUT</span> marks[<span class="num">1</span>][<span class="num">2</span>]         <span class="cm">// Sara's English = 95</span>
+
+<span class="cm">// Loop through all elements (nested loops)</span>
+<span class="kw">FOR</span> row ← <span class="num">0</span> <span class="kw">TO</span> <span class="num">2</span>
+    <span class="kw">FOR</span> col ← <span class="num">0</span> <span class="kw">TO</span> <span class="num">2</span>
+        <span class="kw">OUTPUT</span> marks[row][col]
+    <span class="kw">NEXT</span> col
+<span class="kw">NEXT</span> row
+
+<span class="cm">// Calculate row total (e.g. Ali's total across all subjects)</span>
+rowTotal ← <span class="num">0</span>
+<span class="kw">FOR</span> col ← <span class="num">0</span> <span class="kw">TO</span> <span class="num">2</span>
+    rowTotal ← rowTotal + marks[<span class="num">0</span>][col]   <span class="cm">// row 0 = Ali</span>
+<span class="kw">NEXT</span> col
+<span class="kw">OUTPUT</span> rowTotal               <span class="cm">// 85+72+68 = 225</span></pre>
+
+    <div class="compare-grid">
+      <div class="compare-col col-a"><h4>📦 Use 1D Array When…</h4><ul>
+        <li>Data is a simple list (one dimension)</li>
+        <li>E.g. list of names, prices, scores</li>
+        <li>Processing one item at a time</li>
+        <li>Sorting or searching a flat list</li>
+      </ul></div>
+      <div class="compare-col col-b"><h4>🗃 Use 2D Array When…</h4><ul>
+        <li>Data has rows AND columns (two dimensions)</li>
+        <li>E.g. student × subject marks, game board</li>
+        <li>Representing a table or grid structure</li>
+        <li>Need two indices to locate each item</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Arrays</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>An array is declared as <code>nums[0..6]</code>. What is its upper bound and length?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','a1')"><span class="opt-l">A</span>Upper bound=7, length=7</div>
+        <div class="mcq-opt" onclick="mc(this,'c','a1')"><span class="opt-l">B</span>Upper bound=6, length=7</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a1')"><span class="opt-l">C</span>Upper bound=6, length=6</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a1')"><span class="opt-l">D</span>Upper bound=7, length=6</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Which data structure is most appropriate to store a timetable for 5 days × 8 periods?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','a2')"><span class="opt-l">A</span>1D array of 40 elements</div>
+        <div class="mcq-opt" onclick="mc(this,'c','a2')"><span class="opt-l">B</span>2D array [0:4][0:7]</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a2')"><span class="opt-l">C</span>40 separate string variables</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a2')"><span class="opt-l">D</span>A single integer variable</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>What does <code>data[2][3]</code> access in a 2D array?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','a3')"><span class="opt-l">A</span>Row 3, column 2</div>
+        <div class="mcq-opt" onclick="mc(this,'c','a3')"><span class="opt-l">B</span>Row 2, column 3</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a3')"><span class="opt-l">C</span>The 23rd element</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a3')"><span class="opt-l">D</span>Row 3, column 3</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">4</span>All elements in an array must be of the same data type — TRUE or FALSE?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'c','a4')"><span class="opt-l">A</span>TRUE — arrays are homogeneous; all elements have the same type</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a4')"><span class="opt-l">B</span>FALSE — you can mix integers and strings in one array</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a4')"><span class="opt-l">C</span>TRUE — but only in 1D arrays</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a4')"><span class="opt-l">D</span>FALSE — arrays automatically convert types</div>
+      </div>
+    </div>
+    <div class="gap-task">
+      <p>Fill in: The first position in an array is called the <input class="gap-input" id="g_a1">. The last valid position is the <input class="gap-input" id="g_a2">. The number of elements is called the <input class="gap-input" id="g_a3">. A grid-like array needing two indices is a <input class="gap-input" id="g_a4"> array. Arrays store elements of the <input class="gap-input" id="g_a5"> data type.</p>
+      <div style="font-size:12px;color:#888;margin-bottom:7px;">Word bank: <em>lower bound / upper bound / length / 2D / same</em></div>
+      <button class="check-btn" onclick="checkGaps(['g_a1','g_a2','g_a3','g_a4','g_a5'],['lower bound','upper bound','length','2d','same'],'fb_a1')">✓ Check</button>
+      <div class="feedback" id="fb_a1"></div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 1 — Array Concepts</span><span class="exam-marks">8 marks</span></div>
+    <div class="exam-context">A program stores the daily temperatures (°C) for one week in an array: <code>temps[1:7]</code> = [22, 25, 19, 28, 31, 27, 24]</div>
+    <div class="exam-q"><span class="exam-qnum">a</span>State the upper bound, lower bound, and length of this array. [3]</div>
+    <textarea class="answer-input" style="min-height:55px;" placeholder="Lower bound=... Upper bound=... Length=..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>State the value of <code>temps[5]</code>. [1]</div>
+    <textarea class="answer-input" style="min-height:45px;" placeholder="temps[5] = ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Write pseudocode to calculate and output the average temperature. [3]</div>
+    <textarea class="answer-input code-ans" style="min-height:100px;" placeholder="total ← 0&#10;FOR i ← 1 TO 7&#10;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>Explain why an array is more suitable than 7 separate variables for this task. [1]</div>
+    <textarea class="answer-input" style="min-height:50px;" placeholder="An array is better because..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Lower bound=1 [1]; Upper bound=7 [1]; Length=7 [1]</li>
+      <li>(b) temps[5]=31 [1]</li>
+      <li>(c) total←0 [½]; FOR i←1 TO 7 [½]; total←total+temps[i] [1]; NEXT i; OUTPUT total/7 [1]</li>
+      <li>(d) An array allows all values to be accessed with a single variable name and a loop; using 7 variables would require 7 separate statements and could not be processed with a loop [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 2 — 2D Array</span><span class="exam-marks">7 marks</span></div>
+    <div class="exam-context">A school stores exam results for 4 students across 3 subjects in a 2D array: <code>results[1:4][1:3]</code></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>State how many elements this 2D array contains. [1]</div>
+    <textarea class="answer-input" style="min-height:45px;" placeholder="Elements = ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Write pseudocode to output every element in the array using nested FOR loops. [3]</div>
+    <textarea class="answer-input code-ans" style="min-height:100px;" placeholder="FOR row ← ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Write pseudocode to calculate the total marks for student 2 (row 2) across all 3 subjects and output the result. [3]</div>
+    <textarea class="answer-input code-ans" style="min-height:100px;" placeholder="total ← 0&#10;FOR col ← ..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) 4×3 = 12 elements [1]</li>
+      <li>(b) FOR row←1 TO 4 [1]; FOR col←1 TO 3; OUTPUT results[row][col] [1]; NEXT col; NEXT row [1]</li>
+      <li>(c) total←0 [½]; FOR col←1 TO 3 [½]; total←total+results[2][col] [1]; NEXT col; OUTPUT total [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================================================ WS1: ARRAYS ============================================================ -->
+<div class="section" id="ws1">
+  <div class="lo-header"><span class="lo-badge">WS 1</span><h2>Worksheet — Arrays Practice <span class="lo-code">11.5.2.1–3</span></h2></div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Array Terms <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1a. For each array declaration, state the lower bound, upper bound, and length.</div>
+      <div class="task-hint">Length = upper bound − lower bound + 1</div>
+      <p style="font-size:13.5px;margin:5px 0;">i) <code>names[0:9]</code> → Lower=<input type="text" class="answer-line" style="width:55px;display:inline;"> Upper=<input type="text" class="answer-line" style="width:55px;display:inline;"> Length=<input type="text" class="answer-line" style="width:55px;display:inline;"></p>
+      <p style="font-size:13.5px;margin:5px 0;">ii) <code>prices[1:20]</code> → Lower=<input type="text" class="answer-line" style="width:55px;display:inline;"> Upper=<input type="text" class="answer-line" style="width:55px;display:inline;"> Length=<input type="text" class="answer-line" style="width:55px;display:inline;"></p>
+      <p style="font-size:13.5px;margin:5px 0;">iii) <code>grid[0:4][0:3]</code> → Rows=<input type="text" class="answer-line" style="width:55px;display:inline;"> Cols=<input type="text" class="answer-line" style="width:55px;display:inline;"> Total elements=<input type="text" class="answer-line" style="width:70px;display:inline;"></p>
+    </div>
+    <div class="task">
+      <div class="task-q">1b. An array <code>data[1:6]</code> = [3, 7, 1, 9, 4, 6]. State the value of:</div>
+      <p style="font-size:13.5px;margin:5px 0;">i) <code>data[3]</code> = <input type="text" class="answer-line" style="width:60px;display:inline;"></p>
+      <p style="font-size:13.5px;margin:5px 0;">ii) <code>data[1]</code> = <input type="text" class="answer-line" style="width:60px;display:inline;"></p>
+      <p style="font-size:13.5px;margin:5px 0;">iii) <code>data[6]</code> = <input type="text" class="answer-line" style="width:60px;display:inline;"></p>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>1a i) Lower=0, Upper=9, Length=10 [1]</li>
+      <li>1a ii) Lower=1, Upper=20, Length=20 [1]</li>
+      <li>1a iii) Rows=5 (0–4), Cols=4 (0–3), Total=5×4=20 [2]</li>
+      <li>1b i) data[3]=1 (3rd element in 1-indexed array: 3,7,1 → 1) [1]</li>
+      <li>1b ii) data[1]=3 [1]; 1b iii) data[6]=6 [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Writing Array Algorithms <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2a. Array <code>scores[1:5]</code> = [72, 45, 88, 61, 93]. Write pseudocode to count how many scores are above 70.</div>
+      <textarea class="answer-input code-ans" style="min-height:110px;" placeholder="count ← 0&#10;FOR i ← 1 TO 5&#10;    IF ..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">2b. Write pseudocode to find and output the minimum value in the array above.</div>
+      <textarea class="answer-input code-ans" style="min-height:110px;" placeholder="minVal ← scores[1]&#10;FOR i ← ..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">2c. Write pseudocode to copy all values from array A[1:4] into array B[1:4] in reverse order (A[1]→B[4], A[2]→B[3], etc.).</div>
+      <textarea class="answer-input code-ans" style="min-height:100px;" placeholder="FOR i ← 1 TO 4&#10;    B[...] ← A[i]&#10;..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>2a: count←0; FOR i←1 TO 5; IF scores[i]>70 THEN count←count+1; ENDIF; NEXT i; OUTPUT count → answer: 3 [3]</li>
+      <li>2b: minVal←scores[1]; FOR i←2 TO 5; IF scores[i]&lt;minVal THEN minVal←scores[i]; ENDIF; NEXT i; OUTPUT minVal → answer: 45 [3]</li>
+      <li>2c: FOR i←1 TO 4; B[5-i]←A[i]; NEXT i — or equivalent logic using j←4 and decrementing [2]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — 2D Array Programming <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">3. A 3×3 grid stores temperatures: <code>temp[1:3][1:3]</code> = [[12,15,11],[20,18,22],[9,14,10]]. Write pseudocode to: (a) find the highest temperature in the entire grid, and (b) calculate the average temperature in row 2.</div>
+      <textarea class="answer-input code-ans" style="min-height:190px;" placeholder="// (a) Find highest&#10;highest ← temp[1][1]&#10;FOR row ← 1 TO 3&#10;    FOR col ← 1 TO 3&#10;        IF ...&#10;&#10;// (b) Row 2 average&#10;total ← 0&#10;FOR col ← ..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">4. A school has 30 students (rows) and 5 subjects (columns) in a 2D marks array. Write pseudocode to output the name of any subject (column index) where ALL 30 students scored below 50. Assume a 1D array <code>subjectName[1:5]</code> holds subject names.</div>
+      <div class="task-hint">Hint: For each column, use a flag (allFailed ← TRUE) and set it FALSE if any mark ≥ 50.</div>
+      <textarea class="answer-input code-ans" style="min-height:160px;" placeholder="FOR col ← 1 TO 5&#10;    allFailed ← TRUE&#10;    FOR row ← 1 TO 30&#10;        IF marks[row][col] >= 50&#10;            THEN allFailed ← FALSE&#10;    ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>3a: highest←temp[1][1]; nested FOR loops [row 1–3, col 1–3]; IF temp[row][col]>highest THEN highest←temp[row][col]; ENDIF; NEXT col; NEXT row; OUTPUT highest → answer: 22 [4]</li>
+      <li>3b: total←0; FOR col←1 TO 3; total←total+temp[2][col]; NEXT col; OUTPUT total/3 → (20+18+22)/3=20 [2]</li>
+      <li>4: FOR col←1 TO 5; allFailed←TRUE; FOR row←1 TO 30; IF marks[row][col]≥50 THEN allFailed←FALSE; ENDIF; NEXT row; IF allFailed=TRUE THEN OUTPUT subjectName[col]; ENDIF; NEXT col [4]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================================================ LO2: SORTING ============================================================ -->
+<div class="section" id="lo2">
+  <div class="lo-header"><span class="lo-badge">LO 2</span><h2>Sorting Algorithms — Bubble Sort &amp; Insertion Sort <span class="lo-code">11.5.2.4</span></h2></div>
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Understand and trace the bubble sort algorithm step by step</li>
+    <li>Understand and trace the insertion sort algorithm step by step</li>
+    <li>Write pseudocode for both sorting algorithms</li>
+    <li>Compare their performance characteristics</li>
+  </ul></div>
+
+  <div class="card">
+    <h3>🫧 Bubble Sort</h3>
+    <p class="theory-p"><span class="key-term">Bubble sort</span> works by repeatedly comparing <strong>adjacent pairs</strong> of elements and swapping them if they are in the wrong order. After each full pass through the array, the <strong>largest unsorted element "bubbles up"</strong> to its correct position at the end. The algorithm repeats until no swaps occur in a full pass (meaning the array is sorted).</p>
+
+    <div class="act-box"><strong>📋 How a Swap Works</strong>
+To swap two elements without losing data, use a temporary variable:<br>
+<code>temp ← A[i]</code> &nbsp; <code>A[i] ← A[i+1]</code> &nbsp; <code>A[i+1] ← temp</code><br>
+You <strong>cannot</strong> do <code>A[i] ← A[i+1]</code> then <code>A[i+1] ← A[i]</code> — the first line overwrites A[i] before you can copy it!</div>
+
+<pre><span class="cm">// PSEUDOCODE — Bubble Sort (ascending order)</span>
+<span class="var">n</span> ← length of array            <span class="cm">// e.g. 5</span>
+<span class="kw">FOR</span> pass ← <span class="num">1</span> <span class="kw">TO</span> n-<span class="num">1</span>           <span class="cm">// n-1 passes needed</span>
+    <span class="var">swapped</span> ← <span class="kw">FALSE</span>
+    <span class="kw">FOR</span> i ← <span class="num">1</span> <span class="kw">TO</span> n-pass         <span class="cm">// last 'pass' elements already sorted</span>
+        <span class="kw">IF</span> arr[i] > arr[i+<span class="num">1</span>]
+            <span class="kw">THEN</span>                   <span class="cm">// swap</span>
+                temp ← arr[i]
+                arr[i] ← arr[i+<span class="num">1</span>]
+                arr[i+<span class="num">1</span>] ← temp
+                <span class="var">swapped</span> ← <span class="kw">TRUE</span>
+        <span class="kw">ENDIF</span>
+    <span class="kw">NEXT</span> i
+    <span class="kw">IF</span> swapped = <span class="kw">FALSE</span>           <span class="cm">// no swaps → already sorted → early exit</span>
+        <span class="kw">THEN BREAK</span>
+    <span class="kw">ENDIF</span>
+<span class="kw">NEXT</span> pass</pre>
+
+    <p class="theory-p"><strong>Worked Trace:</strong> Sort [5, 3, 8, 1, 6] in ascending order.</p>
+    <table class="trace-table">
+      <tr><th>Pass</th><th>Array State</th><th>Comparisons Made</th><th>Swaps?</th></tr>
+      <tr><td>Start</td><td>[5, 3, 8, 1, 6]</td><td>—</td><td>—</td></tr>
+      <tr><td>Pass 1</td><td>[3, 5, 1, 6, <span style="color:#1D9E75;font-weight:700">8</span>]</td><td>(5,3)✓ (5,8) (8,1)✓ (8,6)✓</td><td class="swap">3 swaps</td></tr>
+      <tr><td>Pass 2</td><td>[3, 1, 5, 6, <span style="color:#1D9E75;font-weight:700">8</span>]</td><td>(3,5) (5,1)✓ (5,6) </td><td class="swap">1 swap</td></tr>
+      <tr><td>Pass 3</td><td>[1, 3, 5, 6, <span style="color:#1D9E75;font-weight:700">8</span>]</td><td>(3,1)✓ (3,5) </td><td class="swap">1 swap</td></tr>
+      <tr><td>Pass 4</td><td class="final">[1, 3, 5, 6, 8] ✅</td><td>(1,3)</td><td class="final">0 swaps → DONE</td></tr>
+    </table>
+    <div class="think-box"><strong>🧠 Why n−1 passes?</strong>After pass 1, the largest element is guaranteed at position n. After pass 2, the 2nd largest is at position n−1. So after n−1 passes, all n−1 elements have been placed — the remaining one must be in the right place too. The <code>swapped</code> flag gives an early exit: if no swaps occurred in a full pass, the array is already sorted and we stop immediately.</div>
+  </div>
+
+  <div class="card">
+    <h3>📥 Insertion Sort</h3>
+    <p class="theory-p"><span class="key-term">Insertion sort</span> works like sorting playing cards in your hand. You take elements one at a time from the unsorted part and <strong>insert each into its correct position</strong> in the already-sorted left portion. The sorted section grows from left to right, one element per pass.</p>
+
+<pre><span class="cm">// PSEUDOCODE — Insertion Sort (ascending order)</span>
+<span class="var">n</span> ← length of array
+<span class="kw">FOR</span> i ← <span class="num">2</span> <span class="kw">TO</span> n               <span class="cm">// start from 2nd element (index 2)</span>
+    <span class="var">key</span> ← arr[i]              <span class="cm">// element to be inserted</span>
+    <span class="var">j</span> ← i - <span class="num">1</span>                <span class="cm">// pointer into sorted section</span>
+    <span class="kw">WHILE</span> j ≥ <span class="num">1</span> <span class="kw">AND</span> arr[j] > <span class="var">key</span>
+        arr[j+<span class="num">1</span>] ← arr[j]    <span class="cm">// shift element right to make room</span>
+        j ← j - <span class="num">1</span>
+    <span class="kw">ENDWHILE</span>
+    arr[j+<span class="num">1</span>] ← <span class="var">key</span>            <span class="cm">// insert key at correct position</span>
+<span class="kw">NEXT</span> i</pre>
+
+    <p class="theory-p"><strong>Worked Trace:</strong> Sort [4, 2, 7, 1, 5]</p>
+    <table class="trace-table">
+      <tr><th>i</th><th>key</th><th>Array Before</th><th>Action</th><th>Array After</th></tr>
+      <tr><td>2</td><td>2</td><td>[4, 2, 7, 1, 5]</td><td>2&lt;4 → shift 4 right; insert 2 at pos 1</td><td class="changed">[2, 4, 7, 1, 5]</td></tr>
+      <tr><td>3</td><td>7</td><td>[2, 4, 7, 1, 5]</td><td>7≥4 → no shift needed; stays at pos 3</td><td>[2, 4, 7, 1, 5]</td></tr>
+      <tr><td>4</td><td>1</td><td>[2, 4, 7, 1, 5]</td><td>1&lt;7→shift; 1&lt;4→shift; 1&lt;2→shift; insert at pos 1</td><td class="changed">[1, 2, 4, 7, 5]</td></tr>
+      <tr><td>5</td><td>5</td><td>[1, 2, 4, 7, 5]</td><td>5&lt;7→shift; 5≥4 → insert at pos 4</td><td class="final">[1, 2, 4, 5, 7] ✅</td></tr>
+    </table>
+
+    <div class="compare-grid">
+      <div class="compare-col col-a"><h4>🫧 Bubble Sort</h4><ul>
+        <li>Compares adjacent pairs repeatedly</li>
+        <li>Best case O(n) — already sorted + flag</li>
+        <li>Worst/average case O(n²)</li>
+        <li>Simple to understand and implement</li>
+        <li>Inefficient for large datasets</li>
+      </ul></div>
+      <div class="compare-col col-b"><h4>📥 Insertion Sort</h4><ul>
+        <li>Builds sorted section one element at a time</li>
+        <li>Best case O(n) — nearly sorted data</li>
+        <li>Worst/average case O(n²)</li>
+        <li>More efficient than bubble for nearly-sorted data</li>
+        <li>Stable sort — equal elements keep original order</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Sorting</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>In bubble sort, after pass 1 on array [9,3,6,1,7], which element is guaranteed to be in its final position?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','s1')"><span class="opt-l">A</span>1 (smallest)</div>
+        <div class="mcq-opt" onclick="mc(this,'c','s1')"><span class="opt-l">B</span>9 (largest) — it "bubbled" to the end</div>
+        <div class="mcq-opt" onclick="mc(this,'w','s1')"><span class="opt-l">C</span>3 (first element examined)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','s1')"><span class="opt-l">D</span>7 (last element)</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Why is a temporary variable needed when swapping two array elements?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','s2')"><span class="opt-l">A</span>To make the program run faster</div>
+        <div class="mcq-opt" onclick="mc(this,'c','s2')"><span class="opt-l">B</span>Without it, the first element's value is overwritten before it can be saved — you'd lose it</div>
+        <div class="mcq-opt" onclick="mc(this,'w','s2')"><span class="opt-l">C</span>Arrays cannot directly assign between positions</div>
+        <div class="mcq-opt" onclick="mc(this,'w','s2')"><span class="opt-l">D</span>It is a language requirement, not logically necessary</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>What does the <code>swapped</code> flag do in an optimised bubble sort?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','s3')"><span class="opt-l">A</span>Counts the total number of swaps</div>
+        <div class="mcq-opt" onclick="mc(this,'c','s3')"><span class="opt-l">B</span>Allows early termination if no swaps occurred (array already sorted)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','s3')"><span class="opt-l">C</span>Prevents swapping equal elements</div>
+        <div class="mcq-opt" onclick="mc(this,'w','s3')"><span class="opt-l">D</span>Keeps track of which pass we are on</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">4</span>In insertion sort, the "key" is:</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','s4')"><span class="opt-l">A</span>The smallest element in the array</div>
+        <div class="mcq-opt" onclick="mc(this,'c','s4')"><span class="opt-l">B</span>The element being taken from the unsorted section to be inserted into the sorted section</div>
+        <div class="mcq-opt" onclick="mc(this,'w','s4')"><span class="opt-l">C</span>A special password to unlock the array</div>
+        <div class="mcq-opt" onclick="mc(this,'w','s4')"><span class="opt-l">D</span>The index of the element being sorted</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Sorting Trace &amp; Code</span><span class="exam-marks">12 marks</span></div>
+    <div class="exam-context">Array: <code>arr[1:5]</code> = [6, 2, 9, 3, 7]</div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Show the state of the array after EACH pass of bubble sort until fully sorted. Indicate which elements are swapped. [5]</div>
+    <textarea class="answer-input code-ans" style="min-height:160px;" placeholder="Pass 1: [...] swaps: ...&#10;Pass 2: ...&#10;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Show the state of the array after each step of insertion sort on the SAME original array. [4]</div>
+    <textarea class="answer-input code-ans" style="min-height:140px;" placeholder="i=2, key=2: [...]&#10;i=3, key=9: ...&#10;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>State the maximum number of comparisons bubble sort makes on a 5-element array (without the optimisation flag). [1]</div>
+    <textarea class="answer-input" style="min-height:45px;" placeholder="Max comparisons = ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>State ONE advantage of insertion sort over bubble sort for nearly-sorted data. [1]</div>
+    <textarea class="answer-input" style="min-height:50px;" placeholder="..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">e</span>Both algorithms have worst-case O(n²). Explain what this means in plain terms. [1]</div>
+    <textarea class="answer-input" style="min-height:50px;" placeholder="O(n²) means..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Pass 1: [2,6,3,7,9] (swaps: 6↔2, 9↔3, 9↔7) [1]; Pass 2: [2,3,6,7,9] (swap: 6↔3) [1]; Pass 3: no swaps → [2,3,6,7,9] done [1]; award up to 2 for correct intermediate states</li>
+      <li>(b) i=2,key=2: [2,6,9,3,7]; i=3,key=9: [2,6,9,3,7]; i=4,key=3: [2,3,6,9,7]; i=5,key=7: [2,3,6,7,9] [4]</li>
+      <li>(c) Pass 1: 4 comps; Pass 2: 3; Pass 3: 2; Pass 4: 1 → total = 4+3+2+1 = 10 comparisons [1]</li>
+      <li>(d) Insertion sort requires fewer shifts on nearly-sorted data; it stops inner loop as soon as key is in place; for a nearly-sorted array it can approach O(n) [1]</li>
+      <li>(e) The number of operations grows proportional to n² — if you double the input size, the time taken quadruples [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================================================ WS2 ============================================================ -->
+<div class="section" id="ws2">
+  <div class="lo-header"><span class="lo-badge">WS 2</span><h2>Worksheet — Sorting Practice <span class="lo-code">11.5.2.4</span></h2></div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Bubble Sort Trace <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. Trace bubble sort on [8, 3, 5, 1, 4]. Show the array after EVERY individual swap (not just after each pass). State how many passes are needed.</div>
+      <textarea class="answer-input code-ans" style="min-height:200px;" placeholder="Start: [8, 3, 5, 1, 4]&#10;Compare 8,3 → swap: [3, 8, 5, 1, 4]&#10;Compare 8,5 → swap: [...]&#10;..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Pass 1: (8,3)swap→[3,8,5,1,4]; (8,5)swap→[3,5,8,1,4]; (8,1)swap→[3,5,1,8,4]; (8,4)swap→[3,5,1,4,8] [2]</li>
+      <li>Pass 2: (3,5); (5,1)swap→[3,1,5,4,8]; (5,4)swap→[3,1,4,5,8] [1]</li>
+      <li>Pass 3: (3,1)swap→[1,3,4,5,8]; (3,4) [1]</li>
+      <li>Pass 4: (1,3) — no swap → done [1]; Total 3 passes with swaps + 1 clean pass = 4 passes total [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Insertion Sort Trace <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">2. Trace insertion sort on [5, 2, 8, 1, 9, 3]. Show the key, the shifting action, and the array state after each insertion.</div>
+      <textarea class="answer-input code-ans" style="min-height:200px;" placeholder="i=2, key=2: shift 5 right → [2, 5, 8, 1, 9, 3]&#10;i=3, key=8: 8≥5 → no shift → [2, 5, 8, 1, 9, 3]&#10;..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>i=2, key=2: 2&lt;5→shift 5; insert 2 → [2,5,8,1,9,3] [1]</li>
+      <li>i=3, key=8: 8≥5 → [2,5,8,1,9,3] [½]</li>
+      <li>i=4, key=1: 1&lt;8→shift; 1&lt;5→shift; 1&lt;2→shift; insert → [1,2,5,8,9,3] [1]</li>
+      <li>i=5, key=9: 9≥8 → [1,2,5,8,9,3] [½]</li>
+      <li>i=6, key=3: 3&lt;9→shift; 3&lt;8→shift; 3&lt;5→shift; 3≥2→insert → [1,2,3,5,8,9] ✅ [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — Writing Sort Code <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">3a. Write the complete pseudocode for bubble sort on array <code>data[1:n]</code> in descending order (largest first). Show your swap logic clearly.</div>
+      <textarea class="answer-input code-ans" style="min-height:160px;" placeholder="FOR pass ← 1 TO n-1&#10;    FOR i ← 1 TO n-pass&#10;        IF data[i] < data[i+1]   // descending: swap if left is SMALLER&#10;        ..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">3b. Write a pseudocode function <code>insertionSort(arr, n)</code> and trace it for input [3, 1, 2].</div>
+      <textarea class="answer-input code-ans" style="min-height:160px;" placeholder="PROCEDURE insertionSort(arr, n)&#10;    FOR i ← 2 TO n&#10;    ...&#10;&#10;Trace for [3,1,2]:&#10;i=2: ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>3a: Same structure as ascending but condition changes to <code>data[i] &lt; data[i+1]</code> — swap when left is smaller than right [3]</li>
+      <li>3b: PROCEDURE with FOR i←2 TO n; key←arr[i]; j←i-1; WHILE j≥1 AND arr[j]&gt;key; arr[j+1]←arr[j]; j←j-1; ENDWHILE; arr[j+1]←key; NEXT i [3]; Trace: i=2,key=1:[1,3,2]; i=3,key=2:[1,2,3] [2]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 4 — Analysis <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">4. Array A = [1, 2, 3, 4, 5] (already sorted). Array B = [5, 4, 3, 2, 1] (reverse sorted). For each array, state how many passes bubble sort (with swapped flag) needs. Explain why the difference matters.</div>
+      <textarea class="answer-input" style="min-height:130px;" placeholder="Array A (already sorted): ... passes because ...&#10;Array B (reverse sorted): ... passes because ...&#10;Difference matters because ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Array A: 1 pass (no swaps in first pass → swapped flag triggers exit immediately) [1]</li>
+      <li>Array B: 4 passes (worst case for 5 elements: n−1 = 4 passes, all with swaps) [1]</li>
+      <li>This matters because bubble sort with optimisation is O(n) best case (nearly sorted) but O(n²) worst case (reverse sorted). The choice of input dramatically affects performance for large arrays [2]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================================================ LO3: BINARY SEARCH ============================================================ -->
+<div class="section" id="lo3">
+  <div class="lo-header"><span class="lo-badge">LO 3</span><h2>Binary Search <span class="lo-code">11.5.2.5</span></h2></div>
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Explain how binary search works and why it requires a sorted array</li>
+    <li>Trace the binary search algorithm on a given sorted array</li>
+    <li>Write pseudocode for binary search</li>
+    <li>Compare binary search to linear search in terms of efficiency</li>
+  </ul></div>
+
+  <div class="card">
+    <h3>🔍 How Binary Search Works</h3>
+    <p class="theory-p"><span class="key-term">Binary search</span> is an efficient search algorithm that only works on a <strong>sorted array</strong>. Instead of checking every element one by one, it works by <strong>repeatedly halving the search space</strong>:</p>
+    <p class="theory-p">1. Look at the <strong>middle element</strong> of the current search range.<br>
+    2. If the middle equals the target → <strong>found!</strong><br>
+    3. If the target is <strong>less than</strong> the middle → search the <strong>left half</strong>.<br>
+    4. If the target is <strong>greater than</strong> the middle → search the <strong>right half</strong>.<br>
+    5. Repeat until found or the search range is empty (not found).</p>
+
+    <div class="example-box"><strong>💡 Real-World Analogy — Dictionary Search</strong>Looking up "elephant" in a dictionary, you open in the middle (say "M"). Since E comes before M, you flip to the first quarter. Middle is "F", which is after E, so you go to between first quarter and middle. You keep halving until you find "E". You never read every page — you narrow it down with each check.</div>
+
+<pre><span class="cm">// PSEUDOCODE — Binary Search</span>
+<span class="cm">// Precondition: array arr[1:n] is sorted in ascending order</span>
+low  ← <span class="num">1</span>
+high ← n
+found ← <span class="kw">FALSE</span>
+
+<span class="kw">WHILE</span> low ≤ high <span class="kw">AND</span> found = <span class="kw">FALSE</span>
+    mid ← (low + high) <span class="kw">DIV</span> <span class="num">2</span>      <span class="cm">// integer division to find middle index</span>
+    <span class="kw">IF</span> arr[mid] = target
+        <span class="kw">THEN</span>
+            found ← <span class="kw">TRUE</span>
+            <span class="kw">OUTPUT</span> <span class="str">"Found at index "</span> + mid
+    <span class="kw">ELSE IF</span> target < arr[mid]
+        <span class="kw">THEN</span> high ← mid - <span class="num">1</span>          <span class="cm">// search left half</span>
+    <span class="kw">ELSE</span>
+        low ← mid + <span class="num">1</span>               <span class="cm">// search right half</span>
+    <span class="kw">ENDIF</span>
+<span class="kw">ENDWHILE</span>
+
+<span class="kw">IF</span> found = <span class="kw">FALSE</span>
+    <span class="kw">THEN OUTPUT</span> <span class="str">"Not found"</span>
+<span class="kw">ENDIF</span></pre>
+
+    <p class="theory-p"><strong>Worked Trace:</strong> Sorted array [2, 5, 8, 12, 16, 23, 38, 45]. Target = 23.</p>
+    <table class="trace-table">
+      <tr><th>Step</th><th>low</th><th>high</th><th>mid</th><th>arr[mid]</th><th>Action</th></tr>
+      <tr><td>1</td><td class="changed">1</td><td class="changed">8</td><td class="changed">4</td><td>12</td><td>23 &gt; 12 → search right → low=5</td></tr>
+      <tr><td>2</td><td class="changed">5</td><td>8</td><td class="changed">6</td><td>23</td><td class="final">23 = 23 → FOUND at index 6! ✅</td></tr>
+    </table>
+
+    <p class="theory-p"><strong>Not Found Trace:</strong> Same array, target = 10.</p>
+    <table class="trace-table">
+      <tr><th>Step</th><th>low</th><th>high</th><th>mid</th><th>arr[mid]</th><th>Action</th></tr>
+      <tr><td>1</td><td>1</td><td>8</td><td>4</td><td>12</td><td>10 &lt; 12 → search left → high=3</td></tr>
+      <tr><td>2</td><td>1</td><td class="changed">3</td><td class="changed">2</td><td>5</td><td>10 &gt; 5 → search right → low=3</td></tr>
+      <tr><td>3</td><td class="changed">3</td><td>3</td><td class="changed">3</td><td>8</td><td>10 &gt; 8 → search right → low=4</td></tr>
+      <tr><td>4</td><td class="changed">4</td><td>3</td><td>—</td><td>—</td><td class="swap">low &gt; high → NOT FOUND</td></tr>
+    </table>
+
+    <div class="warn-box"><strong>⚠️ Binary Search REQUIRES a Sorted Array</strong>Binary search works by deciding which half to discard. If the array is unsorted, this decision is meaningless — you could discard the half that actually contains your target. ALWAYS sort before binary searching, or use a sorted structure from the start.</div>
+
+    <div class="compare-grid">
+      <div class="compare-col col-a"><h4>🔍 Binary Search</h4><ul>
+        <li>Array MUST be sorted first</li>
+        <li>O(log n) — very efficient</li>
+        <li>1000 elements: max ~10 comparisons</li>
+        <li>1,000,000 elements: max ~20 comparisons</li>
+        <li>Best for large, static sorted datasets</li>
+      </ul></div>
+      <div class="compare-col col-b"><h4>🔎 Linear Search</h4><ul>
+        <li>Works on unsorted arrays</li>
+        <li>O(n) — checks each element</li>
+        <li>1000 elements: up to 1000 comparisons</li>
+        <li>Simple to implement, no sorting needed</li>
+        <li>Best for small or frequently changing data</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Binary Search</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>Binary search requires the array to be sorted because:</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','b1')"><span class="opt-l">A</span>Sorting makes the array smaller</div>
+        <div class="mcq-opt" onclick="mc(this,'c','b1')"><span class="opt-l">B</span>It needs to decide which half to discard — this only works if elements are ordered</div>
+        <div class="mcq-opt" onclick="mc(this,'w','b1')"><span class="opt-l">C</span>Binary means two and you need two sorted halves to start</div>
+        <div class="mcq-opt" onclick="mc(this,'w','b1')"><span class="opt-l">D</span>Computers can only read sorted arrays</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>For a sorted array of 16 elements, what is the maximum number of comparisons binary search needs?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','b2')"><span class="opt-l">A</span>16</div>
+        <div class="mcq-opt" onclick="mc(this,'w','b2')"><span class="opt-l">B</span>8</div>
+        <div class="mcq-opt" onclick="mc(this,'c','b2')"><span class="opt-l">C</span>4 — (log₂16 = 4)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','b2')"><span class="opt-l">D</span>2</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>Binary search stops and reports "not found" when:</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','b3')"><span class="opt-l">A</span>mid equals the target</div>
+        <div class="mcq-opt" onclick="mc(this,'c','b3')"><span class="opt-l">B</span>low becomes greater than high (search range is empty)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','b3')"><span class="opt-l">C</span>It has checked the first element</div>
+        <div class="mcq-opt" onclick="mc(this,'w','b3')"><span class="opt-l">D</span>low and high are equal</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Binary Search</span><span class="exam-marks">10 marks</span></div>
+    <div class="exam-context">Sorted array: <code>[3, 7, 11, 15, 22, 30, 41, 55, 63, 78]</code> (indices 1–10)</div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Trace binary search for target=41. Show low, high, mid, and arr[mid] at each step. [4]</div>
+    <textarea class="answer-input code-ans" style="min-height:130px;" placeholder="Step 1: low=1, high=10, mid=..., arr[mid]=...&#10;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Trace binary search for target=20 (not in array). Show all steps and the termination condition. [4]</div>
+    <textarea class="answer-input code-ans" style="min-height:130px;" placeholder="Step 1: low=1, high=10, mid=...&#10;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Explain why binary search is more efficient than linear search for large arrays. [2]</div>
+    <textarea class="answer-input placeholder="Binary search is more efficient because..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Step 1: low=1,high=10,mid=5,arr[5]=22; 41>22→low=6; Step 2: low=6,high=10,mid=8,arr[8]=55; 41&lt;55→high=7; Step 3: low=6,high=7,mid=6,arr[6]=30; 41>30→low=7; Step 4: low=7,high=7,mid=7,arr[7]=41; FOUND at index 7 [4]</li>
+      <li>(b) Step 1: mid=5,arr=22; 20&lt;22→high=4; Step 2: low=1,high=4,mid=2,arr=7; 20>7→low=3; Step 3: low=3,high=4,mid=3,arr=11; 20>11→low=4; Step 4: low=4,high=4,mid=4,arr=15; 20>15→low=5; low=5>high=4 → NOT FOUND [4]</li>
+      <li>(c) Binary search halves the search space each step — O(log n) [1]; for 1000 elements max ~10 comparisons vs up to 1000 for linear search [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================================================ WS3 ============================================================ -->
+<div class="section" id="ws3">
+  <div class="lo-header"><span class="lo-badge">WS 3</span><h2>Worksheet — Binary Search Practice <span class="lo-code">11.5.2.5</span></h2></div>
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Trace <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. Sorted array: [4, 8, 13, 19, 25, 34, 47, 56, 62, 71] (indices 1–10). Trace binary search for: (a) target=34, (b) target=50. Show all steps in a table.</div>
+      <textarea class="answer-input code-ans" style="min-height:220px;" placeholder="(a) target=34:&#10;low | high | mid | arr[mid] | action&#10;1   |  10  |  5  |   25     | 34>25 → low=6&#10;...&#10;&#10;(b) target=50:&#10;..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Step1: mid=5,arr[5]=25; 34>25→low=6; Step2: low=6,high=10,mid=8,arr[8]=56; 34&lt;56→high=7; Step3: low=6,high=7,mid=6,arr[6]=34; FOUND at index 6 [3]</li>
+      <li>(b) Step1: mid=5,arr=25; 50>25→low=6; Step2: mid=8,arr=56; 50&lt;56→high=7; Step3: low=6,high=7,mid=6,arr=34; 50>34→low=7; Step4: low=7,high=7,mid=7,arr=47; 50>47→low=8; low=8>high=7 → NOT FOUND [4]</li>
+    </ul></div>
+  </div>
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Writing &amp; Modifying Code <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2a. Write complete pseudocode for binary search that returns the index of the target, or -1 if not found.</div>
+      <textarea class="answer-input code-ans" style="min-height:160px;" placeholder="FUNCTION binarySearch(arr, n, target)&#10;    low ← 1&#10;    ...&#10;    RETURN -1&#10;END FUNCTION"></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">2b. Modify your binary search so it searches a DESCENDING sorted array (e.g. [90, 70, 50, 30, 10]). Which one line in your pseudocode changes?</div>
+      <textarea class="answer-input" style="min-height:80px;" placeholder="Change: 'ELSE IF target < arr[mid]' to ...&#10;Because in descending order, if target is LESS than arr[mid] we need to search..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>2a: FUNCTION binarySearch(arr,n,target); low←1; high←n; WHILE low≤high; mid←(low+high)DIV 2; IF arr[mid]=target THEN RETURN mid; ELSE IF target&lt;arr[mid] THEN high←mid-1; ELSE low←mid+1; ENDIF; ENDWHILE; RETURN -1; END FUNCTION [4]</li>
+      <li>2b: Change condition to: ELSE IF target > arr[mid] THEN high←mid-1 (and the ELSE becomes low←mid+1) — in descending order, if target&lt;arr[mid] we search right half (higher indices have smaller values) [2]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================================================ LO4: EFFICIENCY ============================================================ -->
+<div class="section" id="lo4">
+  <div class="lo-header"><span class="lo-badge">LO 4</span><h2>Time &amp; Space Efficiency of Algorithms <span class="lo-code">11.5.2.6 · 11.5.2.7</span></h2></div>
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Explain time efficiency and Big-O notation (O(1), O(log n), O(n), O(n²))</li>
+    <li>Classify common algorithms by their time complexity</li>
+    <li>Explain space efficiency and why it matters</li>
+    <li>Compare in-place vs out-of-place algorithms for space use</li>
+  </ul></div>
+
+  <div class="card">
+    <h3>⏱ Time Efficiency — Big-O Notation</h3>
+    <p class="theory-p"><span class="key-term">Time efficiency</span> describes how the execution time of an algorithm <strong>grows as the input size (n) increases</strong>. We use <span class="key-term">Big-O notation</span> to express this growth rate in the worst case, ignoring constants and lower-order terms.</p>
+    <p class="theory-p">Big-O tells you: "If I double the input size, how much longer will this take?" It is crucial for choosing algorithms for large datasets.</p>
+
+    <table class="theory-table">
+      <tr><th>Big-O</th><th>Name</th><th>Description</th><th>Example Algorithm</th><th>n=1000 ops (approx)</th></tr>
+      <tr><td><span class="big-o fast">O(1)</span></td><td>Constant</td><td>Always the same time regardless of n. Accessing array element by index.</td><td>Array index access: arr[5]</td><td>1</td></tr>
+      <tr><td><span class="big-o fast">O(log n)</span></td><td>Logarithmic</td><td>Halves the problem each step. Extremely efficient for large n.</td><td>Binary search</td><td>~10</td></tr>
+      <tr><td><span class="big-o mid">O(n)</span></td><td>Linear</td><td>Time grows proportionally to n. Double the data → double the time.</td><td>Linear search, array sum</td><td>1,000</td></tr>
+      <tr><td><span class="big-o mid">O(n log n)</span></td><td>Linearithmic</td><td>Slightly worse than linear. Most efficient for comparison-based sorting.</td><td>Merge sort, quicksort</td><td>~10,000</td></tr>
+      <tr><td><span class="big-o slow">O(n²)</span></td><td>Quadratic</td><td>Double the data → 4× the time. Gets very slow for large n.</td><td>Bubble sort, insertion sort</td><td>1,000,000</td></tr>
+    </table>
+
+    <div class="example-box"><strong>💡 Why Big-O Matters — A Concrete Example</strong>
+    Searching 1,000,000 records:<br>
+    <strong>Linear search O(n):</strong> up to 1,000,000 comparisons — could take seconds<br>
+    <strong>Binary search O(log n):</strong> at most log₂(1,000,000) ≈ 20 comparisons — nearly instant<br><br>
+    This is why choosing the right algorithm for large data is critical in real systems.</div>
+
+    <div class="think-box"><strong>🧠 How to Identify Time Complexity</strong>
+    Count the number of times the most-executed operation runs:<br>
+    • <strong>No loop:</strong> probably O(1)<br>
+    • <strong>One loop through n elements:</strong> O(n)<br>
+    • <strong>Two nested loops through n:</strong> O(n²)<br>
+    • <strong>Halving the input each step:</strong> O(log n)<br>
+    • <strong>Loop + binary search inside:</strong> O(n log n)</div>
+  </div>
+
+  <div class="card">
+    <h3>💾 Space Efficiency</h3>
+    <p class="theory-p"><span class="key-term">Space efficiency</span> describes how much <strong>extra memory</strong> an algorithm requires beyond the input data itself. This is important when working with large datasets or on devices with limited memory (embedded systems, mobile devices).</p>
+
+    <table class="theory-table">
+      <tr><th>Space Complexity</th><th>Meaning</th><th>Example</th></tr>
+      <tr><td><span class="big-o fast">O(1) — In-place</span></td><td>Uses only a fixed small amount of extra memory (a few variables like temp, i, j). Memory use does NOT grow with n.</td><td>Bubble sort, insertion sort — only need a few extra variables for swapping</td></tr>
+      <tr><td><span class="big-o mid">O(n) — Out-of-place</span></td><td>Creates a new data structure of size proportional to n. Memory use grows linearly with input.</td><td>Merge sort — creates a new merged array; binary search on a copy</td></tr>
+      <tr><td><span class="big-o slow">O(n²)</span></td><td>Memory grows quadratically — rare but possible with 2D structures.</td><td>Adjacency matrix for n nodes in a graph</td></tr>
+    </table>
+
+    <div class="compare-grid">
+      <div class="compare-col col-a"><h4>✅ In-Place Algorithm</h4><ul>
+        <li>Modifies the original array directly</li>
+        <li>Uses O(1) extra space (just temp variables)</li>
+        <li>More space-efficient</li>
+        <li>Examples: bubble sort, insertion sort</li>
+        <li>Good for memory-constrained systems</li>
+      </ul></div>
+      <div class="compare-col col-b"><h4>🔵 Out-of-Place Algorithm</h4><ul>
+        <li>Creates a new array for results</li>
+        <li>Uses O(n) or more extra space</li>
+        <li>Often easier to write and reason about</li>
+        <li>Examples: merge sort, creating sorted copy</li>
+        <li>Original data preserved unchanged</li>
+      </ul></div>
+    </div>
+
+    <div class="example-box"><strong>💡 Space vs Time Trade-off</strong>
+    Algorithms often trade space for time or vice versa. For example:<br>
+    • A <strong>lookup table</strong> pre-computes answers and stores them (uses more space) to give O(1) answers later (saves time)<br>
+    • A <strong>recursive algorithm</strong> is often elegant but uses O(n) stack space for each recursive call<br>
+    • An <strong>in-place sort</strong> saves space but may be harder to implement than an out-of-place one</div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Efficiency</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>What is the time complexity of accessing element arr[5] in an array?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'c','e1')"><span class="opt-l">A</span>O(1) — index access is constant time regardless of array size</div>
+        <div class="mcq-opt" onclick="mc(this,'w','e1')"><span class="opt-l">B</span>O(n) — must scan from beginning</div>
+        <div class="mcq-opt" onclick="mc(this,'w','e1')"><span class="opt-l">C</span>O(log n) — uses binary halving</div>
+        <div class="mcq-opt" onclick="mc(this,'w','e1')"><span class="opt-l">D</span>O(5) — depends on the index</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>An algorithm has two nested FOR loops, each running n times. Its time complexity is:</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','e2')"><span class="opt-l">A</span>O(n)</div>
+        <div class="mcq-opt" onclick="mc(this,'c','e2')"><span class="opt-l">B</span>O(n²)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','e2')"><span class="opt-l">C</span>O(2n)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','e2')"><span class="opt-l">D</span>O(log n)</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>Bubble sort uses O(1) space. This means:</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','e3')"><span class="opt-l">A</span>It uses no memory at all</div>
+        <div class="mcq-opt" onclick="mc(this,'c','e3')"><span class="opt-l">B</span>It uses a fixed small amount of extra memory (just a few variables) regardless of n</div>
+        <div class="mcq-opt" onclick="mc(this,'w','e3')"><span class="opt-l">C</span>It uses one extra array of size n</div>
+        <div class="mcq-opt" onclick="mc(this,'w','e3')"><span class="opt-l">D</span>It can only sort 1 element at a time</div>
+      </div>
+    </div>
+    <div class="gap-task">
+      <p>Fill in: When no loops are used, the typical time complexity is <input class="gap-input" id="g_e1">. Binary search has time complexity <input class="gap-input" id="g_e2">. Algorithms that only use a few extra variables are called <input class="gap-input" id="g_e3"> algorithms. An algorithm that creates a copy of the input uses <input class="gap-input" id="g_e4"> extra space. The time complexity of bubble sort in the worst case is <input class="gap-input" id="g_e5">.</p>
+      <div style="font-size:12px;color:#888;margin-bottom:7px;">Word bank: <em>O(1) / O(log n) / in-place / O(n) / O(n²)</em></div>
+      <button class="check-btn" onclick="checkGaps(['g_e1','g_e2','g_e3','g_e4','g_e5'],['o(1)','o(log n)','in-place','o(n)','o(n²)'],'fb_e1')">✓ Check</button>
+      <div class="feedback" id="fb_e1"></div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Efficiency</span><span class="exam-marks">10 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>State the time complexity (Big-O) of each operation. [4]<br>i) Finding an element using linear search &nbsp; ii) Sorting with bubble sort (worst case) &nbsp; iii) Accessing arr[100] &nbsp; iv) Binary search</div>
+    <textarea class="answer-input" style="min-height:70px;" placeholder="i) O(...) ii) O(...) iii) O(...) iv) O(...)"></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>An algorithm sorts 100 items in 0.01 seconds. Estimate how long it would take to sort 1000 items if the algorithm is O(n²). Show your reasoning. [3]</div>
+    <textarea class="answer-input" placeholder="If n increases from 100 to 1000 (×10), O(n²) means time increases by ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Explain the difference between time efficiency and space efficiency of an algorithm. [2]</div>
+    <textarea class="answer-input" placeholder="Time efficiency: ... Space efficiency: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>Give ONE reason why a programmer might choose a less time-efficient algorithm that uses less space. [1]</div>
+    <textarea class="answer-input" style="min-height:50px;" placeholder="..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) i) O(n) [1]; ii) O(n²) [1]; iii) O(1) [1]; iv) O(log n) [1]</li>
+      <li>(b) n increases ×10 → O(n²) means time increases by 10²=100 → 0.01 × 100 = 1 second [3]</li>
+      <li>(c) Time efficiency: how execution time grows with input size n [1]; Space efficiency: how much extra memory the algorithm requires as n grows [1]</li>
+      <li>(d) On memory-limited devices (embedded systems, microcontrollers) where RAM is scarce, an in-place O(1) space algorithm is preferred even if it's slower [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================================================ WS4 ============================================================ -->
+<div class="section" id="ws4">
+  <div class="lo-header"><span class="lo-badge">WS 4</span><h2>Worksheet — Efficiency Practice <span class="lo-code">11.5.2.6–7</span></h2></div>
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Classifying Complexity <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. State the Big-O time complexity of each algorithm/operation. Justify your answer in one sentence.</div>
+      <p style="font-size:13.5px;margin:5px 0;">a) A loop that reads every element of an array once: <input type="text" class="answer-line" style="width:80px;display:inline;"> because <input type="text" class="answer-line"></p>
+      <p style="font-size:13.5px;margin:5px 0;">b) Bubble sort on a worst-case array: <input type="text" class="answer-line" style="width:80px;display:inline;"> because <input type="text" class="answer-line"></p>
+      <p style="font-size:13.5px;margin:5px 0;">c) Binary search: <input type="text" class="answer-line" style="width:80px;display:inline;"> because <input type="text" class="answer-line"></p>
+      <p style="font-size:13.5px;margin:5px 0;">d) Checking if an array is empty (length=0): <input type="text" class="answer-line" style="width:80px;display:inline;"> because <input type="text" class="answer-line"></p>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) O(n) — each of n elements visited once [1]</li>
+      <li>(b) O(n²) — nested loops, each running approximately n times [1]</li>
+      <li>(c) O(log n) — search space halved at each step [1]</li>
+      <li>(d) O(1) — always one check regardless of array size [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Estimation <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. An O(n²) algorithm processes 50 elements in 25ms. Estimate the time for 200 elements. Show working.</div>
+      <textarea class="answer-input" style="min-height:90px;" placeholder="n increases from 50 to 200 = factor of ...&#10;O(n²): time factor = ...&#10;Estimated time = 25ms × ... = ...ms"></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">3. Compare: a bank with 10 million customer records needs to look up an account. Which search algorithm is better and why? Calculate the approximate maximum comparisons for each.</div>
+      <textarea class="answer-input" style="min-height:110px;" placeholder="Linear search: up to ... comparisons&#10;Binary search: up to log₂(10,000,000) ≈ ... comparisons&#10;Better algorithm: ... because ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>2: factor = 200/50 = 4; O(n²) → time factor = 4² = 16; 25 × 16 = 400ms [3]</li>
+      <li>3: Linear: up to 10,000,000 comparisons [1]; Binary: log₂(10,000,000) ≈ 23 comparisons [1]; Binary search is vastly better — 23 vs 10 million maximum comparisons [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================================================ LO5: STACK & QUEUE ============================================================ -->
+<div class="section" id="lo5">
+  <div class="lo-header"><span class="lo-badge">LO 5</span><h2>Stack and Queue Data Structures <span class="lo-code">12.5.2.1</span></h2></div>
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Define stack and queue and explain their real-world applications</li>
+    <li>Describe LIFO (stack) and FIFO (queue) principles precisely</li>
+    <li>Trace PUSH, POP (stack) and ENQUEUE, DEQUEUE (queue) operations</li>
+    <li>Identify overflow and underflow conditions</li>
+    <li>Describe how stacks and queues are implemented using arrays</li>
+  </ul></div>
+
+  <div class="card">
+    <h3>📚 Stack — Last In, First Out (LIFO)</h3>
+    <p class="theory-p">A <span class="key-term">stack</span> is a linear data structure where elements can only be added or removed from <strong>one end</strong>, called the <span class="key-term">top</span>. The most recently added item is always the first to be removed — this is the <span class="key-term">LIFO (Last In, First Out)</span> principle.</p>
+    <p class="theory-p">Think of a stack of plates in a cafeteria: you always take the plate from the top (the one most recently placed there), and you always add new plates to the top.</p>
+
+    <table class="theory-table">
+      <tr><th>Operation</th><th>Name</th><th>Description</th><th>Condition Check</th></tr>
+      <tr><td><code>PUSH(item)</code></td><td>Push / Add</td><td>Add item to the TOP of the stack. Increment the top pointer.</td><td>Check for <strong>overflow</strong> first (stack full)</td></tr>
+      <tr><td><code>POP()</code></td><td>Pop / Remove</td><td>Remove and return the item at the TOP. Decrement the top pointer.</td><td>Check for <strong>underflow</strong> first (stack empty)</td></tr>
+      <tr><td><code>PEEK()</code></td><td>Peek / Top</td><td>Return the item at top WITHOUT removing it.</td><td>Check stack not empty</td></tr>
+      <tr><td><code>isEmpty()</code></td><td>Empty check</td><td>Returns TRUE if stack has no elements (top pointer = -1 or 0)</td><td>—</td></tr>
+      <tr><td><strong>Overflow</strong></td><td>Error</td><td>Trying to PUSH onto a full stack — no space left</td><td>—</td></tr>
+      <tr><td><strong>Underflow</strong></td><td>Error</td><td>Trying to POP from an empty stack — nothing to remove</td><td>—</td></tr>
+    </table>
+
+    <p class="theory-p"><strong>Trace: Push 10, Push 20, Push 30, Pop, Push 5, Pop, Pop</strong></p>
+    <div class="stack-wrap">
+      <div class="stack-col"><h5>After Push 10</h5><div class="stack-slot top">10 ← TOP</div><div class="stack-slot empty">(empty)</div><div class="stack-slot empty">(empty)</div></div>
+      <div class="stack-col"><h5>After Push 20, 30</h5><div class="stack-slot top">30 ← TOP</div><div class="stack-slot">20</div><div class="stack-slot">10</div></div>
+      <div class="stack-col"><h5>After Pop → returns 30</h5><div class="stack-slot top">20 ← TOP</div><div class="stack-slot">10</div><div class="stack-slot empty">(empty)</div></div>
+      <div class="stack-col"><h5>After Push 5</h5><div class="stack-slot top">5 ← TOP</div><div class="stack-slot">20</div><div class="stack-slot">10</div></div>
+      <div class="stack-col"><h5>After Pop, Pop → 5, 20</h5><div class="stack-slot top">10 ← TOP</div><div class="stack-slot empty">(empty)</div><div class="stack-slot empty">(empty)</div></div>
+    </div>
+
+<pre><span class="cm">// Stack implemented using array (1-indexed, max size 5)</span>
+<span class="kw">DECLARE</span> stack : <span class="kw">ARRAY</span>[<span class="num">1</span>:<span class="num">5</span>] <span class="kw">OF</span> INTEGER
+topPtr ← <span class="num">0</span>           <span class="cm">// 0 = empty stack</span>
+
+<span class="fn">PROCEDURE</span> push(item)
+    <span class="kw">IF</span> topPtr = <span class="num">5</span>
+        <span class="kw">THEN OUTPUT</span> <span class="str">"Stack overflow!"</span>
+    <span class="kw">ELSE</span>
+        topPtr ← topPtr + <span class="num">1</span>
+        stack[topPtr] ← item
+    <span class="kw">ENDIF</span>
+<span class="kw">END PROCEDURE</span>
+
+<span class="fn">FUNCTION</span> pop()
+    <span class="kw">IF</span> topPtr = <span class="num">0</span>
+        <span class="kw">THEN OUTPUT</span> <span class="str">"Stack underflow!"</span>
+             <span class="kw">RETURN</span> -<span class="num">1</span>
+    <span class="kw">ELSE</span>
+        item ← stack[topPtr]
+        topPtr ← topPtr - <span class="num">1</span>
+        <span class="kw">RETURN</span> item
+    <span class="kw">ENDIF</span>
+<span class="kw">END FUNCTION</span></pre>
+
+    <div class="example-box"><strong>🌍 Real-World Uses of Stacks</strong>
+    <strong>Undo/Redo</strong> in text editors — each action is pushed; Ctrl+Z pops the last action<br>
+    <strong>Browser back button</strong> — visited pages pushed; back button pops<br>
+    <strong>Function call stack</strong> — when a function calls another, return addresses are pushed; on return they're popped<br>
+    <strong>Expression evaluation</strong> — compilers use stacks to evaluate arithmetic expressions</div>
+  </div>
+
+  <div class="card">
+    <h3>🚶 Queue — First In, First Out (FIFO)</h3>
+    <p class="theory-p">A <span class="key-term">queue</span> is a linear data structure where items are added at one end (<span class="key-term">rear/back</span>) and removed from the other end (<span class="key-term">front</span>). This is the <span class="key-term">FIFO (First In, First Out)</span> principle — just like a real queue at a shop or bus stop.</p>
+
+    <table class="theory-table">
+      <tr><th>Operation</th><th>Name</th><th>Description</th><th>Pointer changed</th></tr>
+      <tr><td><code>ENQUEUE(item)</code></td><td>Enqueue / Add</td><td>Add item to the REAR of the queue</td><td>Rear pointer increases</td></tr>
+      <tr><td><code>DEQUEUE()</code></td><td>Dequeue / Remove</td><td>Remove and return item from the FRONT</td><td>Front pointer increases</td></tr>
+      <tr><td><code>isEmpty()</code></td><td>Empty check</td><td>Returns TRUE if front > rear (or special flag)</td><td>—</td></tr>
+      <tr><td><strong>Overflow</strong></td><td>Error</td><td>Enqueue on a full queue</td><td>—</td></tr>
+      <tr><td><strong>Underflow</strong></td><td>Error</td><td>Dequeue from an empty queue</td><td>—</td></tr>
+    </table>
+
+    <p class="theory-p"><strong>Queue trace: Enqueue A, Enqueue B, Enqueue C, Dequeue, Enqueue D, Dequeue</strong></p>
+    <table class="trace-table">
+      <tr><th>Operation</th><th>Queue State (front→rear)</th><th>Front ptr</th><th>Rear ptr</th><th>Returned</th></tr>
+      <tr><td>Enqueue A</td><td class="changed">[A]</td><td>1</td><td>1</td><td>—</td></tr>
+      <tr><td>Enqueue B</td><td class="changed">[A, B]</td><td>1</td><td>2</td><td>—</td></tr>
+      <tr><td>Enqueue C</td><td class="changed">[A, B, C]</td><td>1</td><td>3</td><td>—</td></tr>
+      <tr><td>Dequeue</td><td class="changed">[B, C]</td><td class="swap">2</td><td>3</td><td class="hl">A</td></tr>
+      <tr><td>Enqueue D</td><td class="changed">[B, C, D]</td><td>2</td><td class="swap">4</td><td>—</td></tr>
+      <tr><td>Dequeue</td><td class="changed">[C, D]</td><td class="swap">3</td><td>4</td><td class="hl">B</td></tr>
+    </table>
+
+<pre><span class="cm">// Queue using array with front and rear pointers</span>
+<span class="kw">DECLARE</span> queue : <span class="kw">ARRAY</span>[<span class="num">1</span>:<span class="num">5</span>] <span class="kw">OF</span> STRING
+frontPtr ← <span class="num">1</span>
+rearPtr  ← <span class="num">0</span>     <span class="cm">// 0 = empty (rear < front)</span>
+
+<span class="fn">PROCEDURE</span> enqueue(item)
+    <span class="kw">IF</span> rearPtr = <span class="num">5</span>
+        <span class="kw">THEN OUTPUT</span> <span class="str">"Queue overflow!"</span>
+    <span class="kw">ELSE</span>
+        rearPtr ← rearPtr + <span class="num">1</span>
+        queue[rearPtr] ← item
+    <span class="kw">ENDIF</span>
+<span class="kw">END PROCEDURE</span>
+
+<span class="fn">FUNCTION</span> dequeue()
+    <span class="kw">IF</span> frontPtr > rearPtr
+        <span class="kw">THEN OUTPUT</span> <span class="str">"Queue underflow!"</span>
+             <span class="kw">RETURN</span> <span class="str">""</span>
+    <span class="kw">ELSE</span>
+        item ← queue[frontPtr]
+        frontPtr ← frontPtr + <span class="num">1</span>
+        <span class="kw">RETURN</span> item
+    <span class="kw">ENDIF</span>
+<span class="kw">END FUNCTION</span></pre>
+
+    <div class="example-box"><strong>🌍 Real-World Uses of Queues</strong>
+    <strong>Print queue</strong> — documents printed in the order they were sent<br>
+    <strong>CPU task scheduling</strong> — processes queued and executed in order<br>
+    <strong>Keyboard buffer</strong> — keystrokes stored in a queue before the program processes them<br>
+    <strong>Network packets</strong> — data packets queued in a router awaiting transmission<br>
+    <strong>Call centre systems</strong> — customer calls queued in order</div>
+
+    <div class="compare-grid">
+      <div class="compare-col col-a"><h4>📚 Stack (LIFO)</h4><ul>
+        <li>Add and remove from SAME end (top)</li>
+        <li>Last item added is first removed</li>
+        <li>One pointer: topPtr</li>
+        <li>Uses: undo, call stack, brackets checking</li>
+      </ul></div>
+      <div class="compare-col col-b"><h4>🚶 Queue (FIFO)</h4><ul>
+        <li>Add at REAR, remove from FRONT</li>
+        <li>First item added is first removed</li>
+        <li>Two pointers: frontPtr, rearPtr</li>
+        <li>Uses: print queue, scheduling, buffers</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Stack &amp; Queue</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>Items are pushed in order: 5, 10, 15. What does POP return?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','sq1')"><span class="opt-l">A</span>5</div>
+        <div class="mcq-opt" onclick="mc(this,'c','sq1')"><span class="opt-l">B</span>15 — it was pushed last, so it's at the top</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sq1')"><span class="opt-l">C</span>10</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sq1')"><span class="opt-l">D</span>Depends on implementation</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Items are enqueued in order: X, Y, Z. What does DEQUEUE return?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'c','sq2')"><span class="opt-l">A</span>X — it was enqueued first, so it's at the front</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sq2')"><span class="opt-l">B</span>Z</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sq2')"><span class="opt-l">C</span>Y</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sq2')"><span class="opt-l">D</span>The middle element</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>What error occurs when you try to POP from an empty stack?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','sq3')"><span class="opt-l">A</span>Overflow</div>
+        <div class="mcq-opt" onclick="mc(this,'c','sq3')"><span class="opt-l">B</span>Underflow</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sq3')"><span class="opt-l">C</span>Index out of bounds</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sq3')"><span class="opt-l">D</span>Stack collision</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">4</span>Which data structure would best model a call centre where the first customer to call is served first?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','sq4')"><span class="opt-l">A</span>Stack</div>
+        <div class="mcq-opt" onclick="mc(this,'c','sq4')"><span class="opt-l">B</span>Queue — first in, first served (FIFO)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sq4')"><span class="opt-l">C</span>2D array</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sq4')"><span class="opt-l">D</span>Binary tree</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Stack &amp; Queue</span><span class="exam-marks">12 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Explain the difference between a stack and a queue. Include the terms LIFO, FIFO, and the operations used. [4]</div>
+    <textarea class="answer-input" style="min-height:100px;" placeholder="Stack: ... Queue: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Trace the following operations on an initially empty stack (max size 4). Show the stack contents after each operation and note any errors. Operations: PUSH(3), PUSH(7), PUSH(1), POP, PUSH(9), PUSH(5), PUSH(2), PUSH(4). [4]</div>
+    <textarea class="answer-input code-ans" style="min-height:160px;" placeholder="After PUSH(3): stack=[3], top=1&#10;After PUSH(7): ...&#10;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>A queue stores print jobs. Jobs arrive in this order: Doc1, Doc2, Doc3. Doc2 is cancelled before printing. Trace the queue showing ENQUEUE and DEQUEUE operations to print Doc1 and Doc3. [2]</div>
+    <textarea class="answer-input placeholder="ENQUEUE Doc1: ...&#10;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>State one real-world application of a stack and one of a queue. [2]</div>
+    <textarea class="answer-input" style="min-height:55px;" placeholder="Stack: ... Queue: ..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Stack: LIFO — last item added is first removed; operations: PUSH (add to top), POP (remove from top) [2]; Queue: FIFO — first item added is first removed; operations: ENQUEUE (add to rear), DEQUEUE (remove from front) [2]</li>
+      <li>(b) PUSH(3):[3] top=1; PUSH(7):[3,7] top=2; PUSH(1):[3,7,1] top=3; POP→1: [3,7] top=2; PUSH(9):[3,7,9] top=3; PUSH(5):[3,7,9,5] top=4; PUSH(2): OVERFLOW — stack full! [4]</li>
+      <li>(c) ENQUEUE Doc1, Doc2, Doc3 → [Doc1,Doc2,Doc3]; DEQUEUE→Doc1 printed; DEQUEUE→Doc2 (cancelled — discarded, not printed); DEQUEUE→Doc3 printed [2]</li>
+      <li>(d) Stack: browser back button / undo / function call stack [1]; Queue: print queue / CPU scheduling / keyboard buffer [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================================================ WS5 ============================================================ -->
+<div class="section" id="ws5">
+  <div class="lo-header"><span class="lo-badge">WS 5</span><h2>Worksheet — Stack &amp; Queue Practice <span class="lo-code">12.5.2.1</span></h2></div>
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Tracing Operations <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1a. Trace these operations on an empty stack (size 3): PUSH(A), PUSH(B), PUSH(C), POP, POP, PUSH(D), PUSH(E), PUSH(F). Show stack state and identify any overflow/underflow.</div>
+      <textarea class="answer-input code-ans" style="min-height:180px;" placeholder="PUSH(A): stack=[A], top=1&#10;..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">1b. Trace these operations on an empty queue (size 4): ENQUEUE(10), ENQUEUE(20), ENQUEUE(30), DEQUEUE, ENQUEUE(40), ENQUEUE(50), DEQUEUE, DEQUEUE. Show queue state, front and rear pointers.</div>
+      <textarea class="answer-input code-ans" style="min-height:180px;" placeholder="ENQUEUE(10): queue=[10], front=1, rear=1&#10;..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>1a: PUSH(A)=[A]; PUSH(B)=[A,B]; PUSH(C)=[A,B,C] top=3; POP→C=[A,B]; POP→B=[A]; PUSH(D)=[A,D]; PUSH(E)=[A,D,E] top=3; PUSH(F): OVERFLOW — stack full [3]</li>
+      <li>1b: ENQ(10): q=[10],f=1,r=1; ENQ(20): q=[10,20],r=2; ENQ(30): q=[10,20,30],r=3; DEQ→10: q=[20,30],f=2; ENQ(40): q=[20,30,40],r=4; ENQ(50): OVERFLOW — rear=5>size=4; DEQ→20: q=[30,40],f=3; DEQ→30: q=[40],f=4 [4]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Choosing the Right Structure <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. For each scenario, state whether a STACK or QUEUE is most appropriate and explain why.</div>
+      <p style="font-size:14px;margin:8px 0 4px;">a) A web browser's back-button navigation history.</p>
+      <textarea class="answer-input" style="min-height:55px;" placeholder="Structure: ... because..."></textarea>
+      <p style="font-size:14px;margin:8px 0 4px;">b) Passengers boarding a bus — the first person in line boards first.</p>
+      <textarea class="answer-input" style="min-height:55px;" placeholder="Structure: ... because..."></textarea>
+      <p style="font-size:14px;margin:8px 0 4px;">c) Checking that brackets in code are balanced: e.g. ({[]}) — every opening bracket must have a matching closing bracket.</p>
+      <textarea class="answer-input" style="min-height:55px;" placeholder="Structure: ... because..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Stack — you always go back to the LAST page visited (LIFO) [1]</li>
+      <li>(b) Queue — first person in line is first served (FIFO) [1]</li>
+      <li>(c) Stack — push each opening bracket; when a closing bracket appears, pop the stack and check it matches; LIFO ensures the most recent unmatched opening bracket is checked first [2]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — Writing Stack/Queue Code <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">3. Write pseudocode for a PUSH procedure and a POP function for a stack of maximum size 6, implemented as array <code>stack[1:6]</code> with pointer <code>topPtr</code>. Include overflow/underflow handling.</div>
+      <textarea class="answer-input code-ans" style="min-height:180px;" placeholder="PROCEDURE push(item)&#10;    IF topPtr = 6&#10;        THEN OUTPUT 'Overflow'&#10;    ELSE&#10;    ...&#10;&#10;FUNCTION pop()&#10;    IF topPtr = 0&#10;    ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>PUSH: IF topPtr=6 THEN OUTPUT "Overflow" ELSE topPtr←topPtr+1; stack[topPtr]←item; ENDIF [3]</li>
+      <li>POP: IF topPtr=0 THEN OUTPUT "Underflow"; RETURN -1 ELSE item←stack[topPtr]; topPtr←topPtr-1; RETURN item; ENDIF [3]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================================================ LO6: BINARY TREE ============================================================ -->
+<div class="section" id="lo6">
+  <div class="lo-header"><span class="lo-badge">LO 6</span><h2>Binary Trees <span class="lo-code">12.5.2.2</span></h2></div>
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Define a binary tree and explain its structural properties</li>
+    <li>Understand and use key terms: root, node, leaf, parent, child, left subtree, right subtree</li>
+    <li>Build a Binary Search Tree (BST) by inserting values in order</li>
+    <li>Perform in-order, pre-order, and post-order traversals</li>
+    <li>Search a BST for a given value</li>
+  </ul></div>
+
+  <div class="card">
+    <h3>🌲 What is a Binary Tree?</h3>
+    <p class="theory-p">A <span class="key-term">binary tree</span> is a hierarchical data structure where each <span class="key-term">node</span> has at most <strong>two children</strong>: a <span class="key-term">left child</span> and a <span class="key-term">right child</span>. Unlike arrays and stacks, trees are <strong>non-linear</strong> — they branch out like an upside-down tree.</p>
+
+    <table class="theory-table">
+      <tr><th>Term</th><th>Definition</th></tr>
+      <tr><td><strong>Root</strong></td><td>The topmost node of the tree. It has no parent. Every tree has exactly one root.</td></tr>
+      <tr><td><strong>Node</strong></td><td>Any element in the tree that stores data and links to children.</td></tr>
+      <tr><td><strong>Leaf</strong></td><td>A node with no children — at the bottom/end of a branch.</td></tr>
+      <tr><td><strong>Parent</strong></td><td>A node that has one or more children.</td></tr>
+      <tr><td><strong>Child</strong></td><td>A node directly connected below a parent.</td></tr>
+      <tr><td><strong>Left / Right subtree</strong></td><td>All nodes accessible through the left (or right) child of a given node.</td></tr>
+      <tr><td><strong>Height / Depth</strong></td><td>The number of levels from the root to the deepest leaf.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>🌲 Binary Search Tree (BST) — Building Rules</h3>
+    <p class="theory-p">A <span class="key-term">Binary Search Tree (BST)</span> is a binary tree with one critical ordering property: for every node, <strong>all values in the left subtree are smaller</strong>, and <strong>all values in the right subtree are larger</strong>. This property makes searching very efficient.</p>
+    <p class="theory-p"><strong>Insertion Algorithm:</strong></p>
+    <div class="act-box"><strong>📋 BST Insertion Rule</strong>
+    1. If tree is empty → new node becomes the root<br>
+    2. Compare new value with current node:<br>
+    &nbsp;&nbsp;&nbsp;• If <strong>smaller</strong> → go to LEFT child (if empty, insert here)<br>
+    &nbsp;&nbsp;&nbsp;• If <strong>larger</strong> → go to RIGHT child (if empty, insert here)<br>
+    3. Repeat until an empty position is found</div>
+
+    <p class="theory-p"><strong>Worked Example:</strong> Insert values [15, 8, 22, 5, 12, 18, 27] one by one into a BST.</p>
+
+    <div class="tree-wrap">
+      <svg class="tree-svg" viewBox="0 0 580 280" xmlns="http://www.w3.org/2000/svg">
+        <!-- Edges -->
+        <line x1="290" y1="45" x2="155" y2="115" stroke="#185FA5" stroke-width="2"/>
+        <line x1="290" y1="45" x2="425" y2="115" stroke="#185FA5" stroke-width="2"/>
+        <line x1="155" y1="115" x2="80" y2="195" stroke="#185FA5" stroke-width="2"/>
+        <line x1="155" y1="115" x2="230" y2="195" stroke="#185FA5" stroke-width="2"/>
+        <line x1="425" y1="115" x2="350" y2="195" stroke="#185FA5" stroke-width="2"/>
+        <line x1="425" y1="115" x2="500" y2="195" stroke="#185FA5" stroke-width="2"/>
+        <!-- Nodes -->
+        <circle cx="290" cy="40" r="26" fill="#185FA5"/>
+        <text x="290" y="46" text-anchor="middle" fill="white" font-weight="bold" font-size="15">15</text>
+        <text x="290" y="18" text-anchor="middle" fill="#185FA5" font-size="11">ROOT</text>
+        <circle cx="155" cy="110" r="26" fill="#1D9E75"/>
+        <text x="155" y="116" text-anchor="middle" fill="white" font-weight="bold" font-size="15">8</text>
+        <circle cx="425" cy="110" r="26" fill="#1D9E75"/>
+        <text x="425" y="116" text-anchor="middle" fill="white" font-weight="bold" font-size="15">22</text>
+        <circle cx="80" cy="190" r="26" fill="#D85A30"/>
+        <text x="80" y="196" text-anchor="middle" fill="white" font-weight="bold" font-size="15">5</text>
+        <text x="80" y="225" text-anchor="middle" fill="#D85A30" font-size="10">leaf</text>
+        <circle cx="230" cy="190" r="26" fill="#D85A30"/>
+        <text x="230" y="196" text-anchor="middle" fill="white" font-weight="bold" font-size="15">12</text>
+        <text x="230" y="225" text-anchor="middle" fill="#D85A30" font-size="10">leaf</text>
+        <circle cx="350" cy="190" r="26" fill="#D85A30"/>
+        <text x="350" y="196" text-anchor="middle" fill="white" font-weight="bold" font-size="15">18</text>
+        <text x="350" y="225" text-anchor="middle" fill="#D85A30" font-size="10">leaf</text>
+        <circle cx="500" cy="190" r="26" fill="#D85A30"/>
+        <text x="500" y="196" text-anchor="middle" fill="white" font-weight="bold" font-size="15">27</text>
+        <text x="500" y="225" text-anchor="middle" fill="#D85A30" font-size="10">leaf</text>
+        <!-- Labels -->
+        <text x="113" y="75" text-anchor="middle" fill="#888" font-size="11">L</text>
+        <text x="370" y="75" text-anchor="middle" fill="#888" font-size="11">R</text>
+        <text x="110" y="160" text-anchor="middle" fill="#888" font-size="11">L</text>
+        <text x="200" y="160" text-anchor="middle" fill="#888" font-size="11">R</text>
+        <text x="380" y="160" text-anchor="middle" fill="#888" font-size="11">L</text>
+        <text x="470" y="160" text-anchor="middle" fill="#888" font-size="11">R</text>
+      </svg>
+    </div>
+
+    <div class="act-box"><strong>📋 Building Trace — How Each Node Was Placed</strong>
+    <strong>Insert 15:</strong> Tree empty → 15 becomes root<br>
+    <strong>Insert 8:</strong> 8 &lt; 15 → go left → empty → insert as left child of 15<br>
+    <strong>Insert 22:</strong> 22 &gt; 15 → go right → empty → insert as right child of 15<br>
+    <strong>Insert 5:</strong> 5 &lt; 15 → left → 5 &lt; 8 → go left → empty → left child of 8<br>
+    <strong>Insert 12:</strong> 12 &lt; 15 → left → 12 &gt; 8 → go right → empty → right child of 8<br>
+    <strong>Insert 18:</strong> 18 &gt; 15 → right → 18 &lt; 22 → go left → empty → left child of 22<br>
+    <strong>Insert 27:</strong> 27 &gt; 15 → right → 27 &gt; 22 → go right → empty → right child of 22</div>
+  </div>
+
+  <div class="card">
+    <h3>🗺 Tree Traversals — Three Ways to Visit Every Node</h3>
+    <p class="theory-p">A <span class="key-term">traversal</span> visits every node in a tree exactly once in a specific order. There are three standard traversals, each useful for different purposes:</p>
+
+    <table class="theory-table">
+      <tr><th>Traversal</th><th>Order</th><th>Memory Aid</th><th>Result on example tree</th><th>Use</th></tr>
+      <tr><td><strong>In-Order</strong></td><td>Left → Root → Right</td><td><em>LRR</em></td><td>[5, 8, 12, 15, 18, 22, 27]</td><td>Outputs BST values in <strong>sorted (ascending) order</strong></td></tr>
+      <tr><td><strong>Pre-Order</strong></td><td>Root → Left → Right</td><td><em>RLL</em></td><td>[15, 8, 5, 12, 22, 18, 27]</td><td>Used to <strong>copy/reconstruct</strong> the tree</td></tr>
+      <tr><td><strong>Post-Order</strong></td><td>Left → Right → Root</td><td><em>LLR</em></td><td>[5, 12, 8, 18, 27, 22, 15]</td><td>Used to <strong>delete</strong> a tree (leaves deleted before roots)</td></tr>
+    </table>
+
+    <div class="success-box"><strong>✅ Key Insight — In-Order = Sorted Output</strong>The in-order traversal of any BST always produces the values in ascending sorted order. This is why BSTs are useful — inserting n values and doing an in-order traversal is effectively a tree sort!</div>
+
+<pre><span class="cm">// PSEUDOCODE — In-order traversal (recursive)</span>
+<span class="fn">PROCEDURE</span> inOrder(node)
+    <span class="kw">IF</span> node ≠ <span class="kw">NULL</span>
+        <span class="kw">THEN</span>
+            inOrder(node.left)     <span class="cm">// 1. visit left subtree first</span>
+            <span class="kw">OUTPUT</span> node.data      <span class="cm">// 2. visit/print this node</span>
+            inOrder(node.right)    <span class="cm">// 3. visit right subtree</span>
+    <span class="kw">ENDIF</span>
+<span class="kw">END PROCEDURE</span>
+
+<span class="cm">// Pre-order: output BEFORE recursive calls</span>
+<span class="fn">PROCEDURE</span> preOrder(node)
+    <span class="kw">IF</span> node ≠ <span class="kw">NULL THEN</span>
+        <span class="kw">OUTPUT</span> node.data           <span class="cm">// root first</span>
+        preOrder(node.left)
+        preOrder(node.right)
+    <span class="kw">ENDIF</span>
+<span class="kw">END PROCEDURE</span></pre>
+
+    <div class="think-box"><strong>🧠 BST Search Efficiency</strong>
+    Searching a BST for value v: start at root. If v=root → found. If v&lt;root → search left subtree. If v&gt;root → search right subtree. Each step eliminates half the remaining nodes (in a balanced tree), giving O(log n) search — same as binary search, but on a linked structure instead of a sorted array.</div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Binary Trees</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>In a BST, when inserting a new value, you go left when:</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'c','bt1')"><span class="opt-l">A</span>The new value is LESS than the current node's value</div>
+        <div class="mcq-opt" onclick="mc(this,'w','bt1')"><span class="opt-l">B</span>The new value is GREATER than the current node's value</div>
+        <div class="mcq-opt" onclick="mc(this,'w','bt1')"><span class="opt-l">C</span>The left subtree is smaller than the right</div>
+        <div class="mcq-opt" onclick="mc(this,'w','bt1')"><span class="opt-l">D</span>The node is a leaf</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>What does in-order traversal of a BST produce?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','bt2')"><span class="opt-l">A</span>Values in the order they were inserted</div>
+        <div class="mcq-opt" onclick="mc(this,'c','bt2')"><span class="opt-l">B</span>Values in ascending sorted order</div>
+        <div class="mcq-opt" onclick="mc(this,'w','bt2')"><span class="opt-l">C</span>Only the leaf nodes</div>
+        <div class="mcq-opt" onclick="mc(this,'w','bt2')"><span class="opt-l">D</span>Values in descending order</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>A node with no children is called a:</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','bt3')"><span class="opt-l">A</span>Root</div>
+        <div class="mcq-opt" onclick="mc(this,'c','bt3')"><span class="opt-l">B</span>Leaf</div>
+        <div class="mcq-opt" onclick="mc(this,'w','bt3')"><span class="opt-l">C</span>Branch</div>
+        <div class="mcq-opt" onclick="mc(this,'w','bt3')"><span class="opt-l">D</span>Parent</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">4</span>Pre-order traversal visits nodes in which order?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','bt4')"><span class="opt-l">A</span>Left → Root → Right</div>
+        <div class="mcq-opt" onclick="mc(this,'c','bt4')"><span class="opt-l">B</span>Root → Left → Right</div>
+        <div class="mcq-opt" onclick="mc(this,'w','bt4')"><span class="opt-l">C</span>Left → Right → Root</div>
+        <div class="mcq-opt" onclick="mc(this,'w','bt4')"><span class="opt-l">D</span>Right → Root → Left</div>
+      </div>
+    </div>
+    <div class="gap-task">
+      <p>Fill in: The topmost node of a tree is the <input class="gap-input" id="g_bt1">. A node with no children is a <input class="gap-input" id="g_bt2">. In a BST, values smaller than the current node go to the <input class="gap-input" id="g_bt3"> subtree. <input class="gap-input" id="g_bt4"> traversal produces sorted output from a BST. The <input class="gap-input" id="g_bt5"> traversal visits each node before its children.</p>
+      <div style="font-size:12px;color:#888;margin-bottom:7px;">Word bank: <em>root / leaf / left / in-order / pre-order</em></div>
+      <button class="check-btn" onclick="checkGaps(['g_bt1','g_bt2','g_bt3','g_bt4','g_bt5'],['root','leaf','left','in-order','pre-order'],'fb_bt1')">✓ Check</button>
+      <div class="feedback" id="fb_bt1"></div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 1 — Building a BST</span><span class="exam-marks">10 marks</span></div>
+    <div class="exam-context">Insert the following values into a BST in this order: 20, 10, 35, 5, 15, 28, 40</div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Draw the BST after inserting all 7 values. For each insertion, state the path taken (e.g. "28: root=20→right=35→left→insert"). [5]</div>
+    <textarea class="answer-input code-ans" style="min-height:200px;" placeholder="20: root (tree empty)&#10;10: 10<20 → go left → insert as left child of 20&#10;35: 35>20 → go right → insert as right child of 20&#10;...&#10;&#10;Draw tree structure (ASCII or describe):&#10;              20&#10;           /      \&#10;          10       35&#10;         / \      / \&#10;        ...  ...  ...  ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Write the in-order traversal of your tree. [1]</div>
+    <textarea class="answer-input" style="min-height:45px;" placeholder="In-order: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Write the pre-order traversal of your tree. [1]</div>
+    <textarea class="answer-input" style="min-height:45px;" placeholder="Pre-order: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>Describe the steps taken to search for the value 28 in your BST. [2]</div>
+    <textarea class="answer-input" placeholder="Start at root (20): 28>20 → go right..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">e</span>State the leaves of your BST. [1]</div>
+    <textarea class="answer-input" style="min-height:45px;" placeholder="Leaves: ..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) 20→root; 10&lt;20→left child of 20; 35&gt;20→right child of 20; 5&lt;20→left→5&lt;10→left child of 10; 15&lt;20→left→15&gt;10→right child of 10; 28&gt;20→right→28&lt;35→left child of 35; 40&gt;20→right→40&gt;35→right child of 35 — award 1 per 2 correct insertions [5]</li>
+      <li>(b) In-order: [5, 10, 15, 20, 28, 35, 40] [1]</li>
+      <li>(c) Pre-order: [20, 10, 5, 15, 35, 28, 40] [1]</li>
+      <li>(d) Start at 20; 28&gt;20→go right to 35; 28&lt;35→go left to 28; 28=28→found [2]</li>
+      <li>(e) Leaves: 5, 15, 28, 40 (nodes with no children) [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 2 — Traversal &amp; Searching</span><span class="exam-marks">7 marks</span></div>
+    <div class="exam-context">A BST contains: root=50, left subtree: 30 (left:20, right:40), right subtree: 70 (left:60, right:80)</div>
+    <div class="exam-q"><span class="exam-qnum">a</span>State the in-order, pre-order, and post-order traversals of this tree. [3]</div>
+    <textarea class="answer-input" placeholder="In-order: ...&#10;Pre-order: ...&#10;Post-order: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Explain the steps to search for value 60 in this BST. [2]</div>
+    <textarea class="answer-input" placeholder="Start at root..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Explain what happens when you search for 45 (not in the tree). [2]</div>
+    <textarea class="answer-input" placeholder="Start at 50..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) In-order: [20,30,40,50,60,70,80] [1]; Pre-order: [50,30,20,40,70,60,80] [1]; Post-order: [20,40,30,60,80,70,50] [1]</li>
+      <li>(b) 60&gt;50→go right to 70; 60&lt;70→go left to 60; 60=60→found in 2 comparisons [2]</li>
+      <li>(c) 45&lt;50→go left to 30; 45&gt;30→go right to 40; 45&gt;40→go right → NULL/empty → NOT FOUND [2]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================================================ WS6 ============================================================ -->
+<div class="section" id="ws6">
+  <div class="lo-header"><span class="lo-badge">WS 6</span><h2>Worksheet — Binary Tree Practice <span class="lo-code">12.5.2.2</span></h2></div>
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Build &amp; Traverse <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. Insert these values into a BST in order: [9, 4, 15, 2, 6, 11, 20]. Draw the resulting tree and write all three traversals.</div>
+      <div class="task-hint">Start: 9 is root. For each new value, compare with current node — go left if smaller, right if larger.</div>
+      <textarea class="answer-input code-ans" style="min-height:220px;" placeholder="Insertions:&#10;9 → root&#10;4 → 4<9 → left of 9&#10;...&#10;&#10;Tree (ASCII):&#10;         9&#10;        / \&#10;       4  15&#10;      ...  ...&#10;&#10;In-order: ...&#10;Pre-order: ...&#10;Post-order: ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>9=root; 4&lt;9→left of 9; 15&gt;9→right of 9; 2&lt;9→left→2&lt;4→left of 4; 6&lt;9→left→6&gt;4→right of 4; 11&gt;9→right→11&lt;15→left of 15; 20&gt;9→right→20&gt;15→right of 15 [3]</li>
+      <li>In-order: [2,4,6,9,11,15,20] [1]; Pre-order: [9,4,2,6,15,11,20] [1]; Post-order: [2,6,4,11,20,15,9] [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Searching a BST <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. Using the BST from Task 1 (root=9), trace the search for: (a) value 11, (b) value 7 (not in tree). State each comparison made and the result.</div>
+      <textarea class="answer-input code-ans" style="min-height:160px;" placeholder="(a) Search 11:&#10;Compare 11 with 9: 11>9 → go right to 15&#10;Compare 11 with 15: ...&#10;...&#10;&#10;(b) Search 7:&#10;..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) 11&gt;9→right to 15; 11&lt;15→left to 11; 11=11 → FOUND [2]</li>
+      <li>(b) 7&lt;9→left to 4; 7&gt;4→right to 6; 7&gt;6→right → NULL → NOT FOUND [2]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — Reading a Given Tree <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">3. A BST has this structure: Root=50. Left child of 50 = 25. Right child of 50 = 75. Left child of 25 = 10. Right child of 25 = 38. Left child of 75 = 60. No other nodes.<br>
+      a) Identify the root, all leaves, and the height (levels).<br>
+      b) Write in-order and post-order traversals.<br>
+      c) What value would you search for if you wanted to find 60? Trace the path.</div>
+      <textarea class="answer-input" style="min-height:200px;" placeholder="a) Root: ... Leaves: ... Height: ...&#10;b) In-order: ... Post-order: ...&#10;c) Path to 60: start at root=50 ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Root=50 [½]; Leaves: 10, 38, 60 (no children) [1]; Height=3 levels (50→25/75→10/38/60) [½]</li>
+      <li>(b) In-order: [10,25,38,50,60,75] [1]; Post-order: [10,38,25,60,75,50] [1]</li>
+      <li>(c) 60&gt;50→right to 75; 60&lt;75→left to 60; found in 2 comparisons [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 4 — Order of Insertion Matters <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">4. Build TWO separate BSTs from the same values [5, 10, 15, 20, 25] but in different insertion orders:<br>
+      Order A: [15, 10, 20, 5, 25]<br>
+      Order B: [5, 10, 15, 20, 25] (ascending order)<br>
+      Draw both trees. Compare their shapes and explain how insertion order affects search efficiency.</div>
+      <textarea class="answer-input code-ans" style="min-height:240px;" placeholder="Order A tree:&#10;         15&#10;        /  \&#10;       10   20&#10;      /       \&#10;     5         25&#10;(Balanced — good!)&#10;&#10;Order B tree:&#10;5&#10; \&#10;  10&#10;    \&#10;     15&#10;      \&#10;       20&#10;        \&#10;         25&#10;(Degenerates to a linked list!)&#10;&#10;Comparison: ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Order A: balanced tree, height=3 [2]; Order B: completely unbalanced/degenerate — each node has only a right child, height=5 [2]</li>
+      <li>Comparison: Order A search is O(log n) — max 3 comparisons for 5 elements [1]; Order B degenerates to a linked list, search becomes O(n) — same as linear search, max 5 comparisons [1]; The order in which values are inserted dramatically affects tree balance and therefore search efficiency [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================================================ TRUE/FALSE ============================================================ -->
+<div class="section" id="tf_sec">
+  <div class="lo-header"><span class="lo-badge">✅ Quiz</span><h2>True / False Quiz — All Topics</h2></div>
+  <div class="tf-scoreboard">
+    <div class="tf-score-item"><div class="tf-num-big" id="tfScore">0</div><div class="tf-lbl">Correct</div></div>
+    <div class="tf-score-item"><div class="tf-num-big" id="tfTotal">0</div><div class="tf-lbl">Answered</div></div>
+    <div class="tf-score-item"><div class="tf-num-big" id="tfPct">0%</div><div class="tf-lbl">Accuracy</div></div>
+    <div class="tf-bar-wrap"><div class="tf-bar-bg"><div class="tf-bar" id="tfBar"></div></div></div>
+    <button class="reset-btn" onclick="buildTF()">🔀 Shuffle &amp; Reset</button>
+  </div>
+  <div id="tfContainer"></div>
+</div>
+
+</div><!-- end .page -->
+<script>
+function show(id,btn){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));const s=document.getElementById(id);if(s)s.classList.add('active');if(btn)btn.classList.add('active');}
+function mc(el,res,grp){const c=el.closest('.mcq-options');if(c.querySelector('.correct')||c.querySelector('.wrong'))return;if(res==='c'){el.classList.add('correct');}else{el.classList.add('wrong');c.querySelectorAll('.mcq-opt').forEach(o=>{if(o.getAttribute('onclick')&&o.getAttribute('onclick').includes("'c'"))o.classList.add('correct');});}}
+function checkGaps(ids,answers,fbId){let ok=0;ids.forEach((id,i)=>{const el=document.getElementById(id);if(!el)return;const v=el.value.trim().toLowerCase().replace(/\s+/g,' ');const a=answers[i].toLowerCase();if(v===a){el.classList.remove('kc-wrong');el.classList.add('kc-correct');ok++;}else{el.classList.remove('kc-correct');el.classList.add('kc-wrong');}});const fb=document.getElementById(fbId);if(fb){fb.style.display='block';if(ok===ids.length){fb.className='feedback correct';fb.textContent='🎉 All '+ok+' correct!';}else{fb.className='feedback wrong';fb.textContent=ok+'/'+ids.length+' correct. Review highlighted gaps.';}}}
+function lockMS(btn){const sec=btn.closest('.exam-section,.ws-section');const ms=btn.nextElementSibling;if(ms.style.display==='block'){ms.style.display='none';btn.textContent=btn.textContent.replace('🙈','📋').replace('Hide','Show');}else{if(sec)sec.querySelectorAll('textarea.answer-input,input.answer-line').forEach(el=>{el.disabled=true;el.style.background='#f0f0f0';el.style.color='#555';el.style.cursor='not-allowed';el.style.borderColor='#ccc';});ms.style.display='block';btn.textContent=btn.textContent.replace('📋','🙈').replace('Show','Hide');btn.style.background='#D85A30';}}
+
+const tfQ=[
+  // Arrays
+  {q:"An array declared as nums[0:9] has a length of 10 elements.",ans:true},
+  {q:"All elements in an array must be of the same data type.",ans:true},
+  {q:"A 2D array grid[3][4] contains 7 elements (3+4).",ans:false,hint:"A 2D array of 3 rows and 4 columns contains 3×4=12 elements, not 3+4=7."},
+  {q:"The upper bound of an array is the index of the LAST element.",ans:true},
+  {q:"A 1D array is the best choice for storing a class seating plan (rows and seats).",ans:false,hint:"A seating plan has two dimensions (row and seat number), making a 2D array far more appropriate."},
+  {q:"Arrays are stored in consecutive memory locations, allowing O(1) index access.",ans:true},
+  // Sorting
+  {q:"After pass 1 of bubble sort, the largest element is guaranteed to be in its final position at the end.",ans:true},
+  {q:"In bubble sort, you need exactly n passes to sort an array of n elements.",ans:false,hint:"You need at most n-1 passes. With the swapped flag optimisation, it may terminate even earlier."},
+  {q:"A temporary variable is required when swapping two array elements.",ans:true},
+  {q:"Insertion sort has worst-case time complexity O(n log n).",ans:false,hint:"Insertion sort has O(n²) worst case (reverse-sorted input). O(n log n) is achieved by more efficient algorithms like merge sort."},
+  {q:"Insertion sort is more efficient than bubble sort on nearly-sorted data.",ans:true},
+  {q:"Bubble sort with the swapped flag has a best-case of O(n) on an already-sorted array.",ans:true},
+  // Binary Search
+  {q:"Binary search can work on an unsorted array.",ans:false,hint:"Binary search REQUIRES a sorted array. It discards half the search space based on order — this only works if elements are sorted."},
+  {q:"Binary search has time complexity O(log n).",ans:true},
+  {q:"For an array of 1024 elements, binary search needs at most 10 comparisons.",ans:true},
+  {q:"Binary search always finds the target faster than linear search.",ans:false,hint:"Binary search is faster on average for sorted data, but it requires sorting first. For small arrays or unsorted data, linear search may be more practical."},
+  // Efficiency
+  {q:"O(1) time complexity means the algorithm always runs in 1 second.",ans:false,hint:"O(1) means constant time — the time does not grow with input size n. It could take 1ms or 1 second, but that time stays fixed regardless of n."},
+  {q:"An algorithm with O(n²) complexity would take 4 times longer if the input doubles in size.",ans:true},
+  {q:"Bubble sort uses O(1) extra space — it is an in-place sorting algorithm.",ans:true},
+  {q:"An O(n) algorithm is always faster than an O(n²) algorithm.",ans:false,hint:"For very small n, an O(n²) algorithm might be faster due to lower constant factors. Big-O describes growth rate as n gets large, not absolute speed."},
+  // Stack & Queue
+  {q:"A stack uses LIFO — the last item added is the first to be removed.",ans:true},
+  {q:"A queue uses LIFO — items are removed from the same end they were added.",ans:false,hint:"A queue uses FIFO (First In, First Out). Items are added to the rear and removed from the front. LIFO is the stack."},
+  {q:"Trying to POP from an empty stack causes an OVERFLOW error.",ans:false,hint:"Popping from an empty stack causes UNDERFLOW. Overflow occurs when you try to PUSH onto a full stack."},
+  {q:"A print queue is a real-world example of a FIFO data structure.",ans:true},
+  {q:"Both front and rear pointers are needed to implement a queue using an array.",ans:true},
+  {q:"The browser 'back' button uses a stack (LIFO) because you always go back to the most recent page.",ans:true},
+  // Binary Tree
+  {q:"In a Binary Search Tree, all values in the left subtree of a node are smaller than that node's value.",ans:true},
+  {q:"A leaf node in a binary tree has exactly one child.",ans:false,hint:"A leaf node has NO children — it is at the bottom/end of the tree with no left or right child."},
+  {q:"In-order traversal of a BST produces values in ascending sorted order.",ans:true},
+  {q:"Pre-order traversal visits the root first, then the left subtree, then the right subtree.",ans:true},
+  {q:"The order in which values are inserted into a BST does not affect the tree's structure.",ans:false,hint:"Insertion order critically affects tree structure. Inserting [1,2,3,4,5] creates a degenerate (linear) tree, while [3,1,5,2,4] creates a balanced tree — drastically different search efficiency."},
+];
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+let tfAns=0,tfCor=0,tfShuf=[];
+function buildTF(){tfShuf=shuffle([...tfQ]);tfAns=0;tfCor=0;updateTF();const c=document.getElementById('tfContainer');c.innerHTML='';tfShuf.forEach((q,i)=>{c.innerHTML+=`<div class="tf-card" id="tfc${i}"><div class="tf-num">${i+1}</div><div class="tf-body"><div class="tf-q">${q.q}</div><div class="tf-btns"><button class="tf-btn tf-true" onclick="answerTF(${i},true)">✓ TRUE</button><button class="tf-btn tf-false" onclick="answerTF(${i},false)">✗ FALSE</button></div><div class="tf-fb" id="tffb${i}" style="display:none;"></div></div></div>`;});}
+function answerTF(i,chosen){const q=tfShuf[i];const card=document.getElementById('tfc'+i);const fb=document.getElementById('tffb'+i);if(card.classList.contains('tf-done'))return;card.classList.add('tf-done');card.querySelectorAll('.tf-btn').forEach(b=>b.disabled=true);const ok=(chosen===q.ans);if(ok){tfCor++;card.style.borderColor='#1D9E75';card.style.background='#F0FAF5';fb.style.display='block';fb.className='tf-fb tf-fb-correct';fb.innerHTML='✅ Correct!';}else{card.style.borderColor='#D85A30';card.style.background='#FDF2EF';fb.style.display='block';fb.className='tf-fb tf-fb-wrong';fb.innerHTML=`❌ Incorrect — <strong>${q.ans?'TRUE':'FALSE'}</strong>.${q.hint?' <em>'+q.hint+'</em>':''}`;}card.querySelectorAll('.tf-btn').forEach(b=>{if((b.classList.contains('tf-true')&&chosen===true)||(b.classList.contains('tf-false')&&chosen===false)){b.style.opacity='1';b.style.background=ok?'#1D9E75':'#D85A30';b.style.color='white';}else b.style.opacity='0.4';});tfAns++;updateTF();}
+function updateTF(){document.getElementById('tfScore').textContent=tfCor;document.getElementById('tfTotal').textContent=tfAns;const pct=tfAns>0?Math.round((tfCor/tfAns)*100):0;document.getElementById('tfPct').textContent=pct+'%';document.getElementById('tfBar').style.width=(tfAns>0?(tfAns/tfShuf.length*100):0)+'%';document.getElementById('tfBar').style.background=pct>=80?'linear-gradient(90deg,#1D9E75,#185FA5)':pct>=60?'linear-gradient(90deg,#EF9F27,#D85A30)':'linear-gradient(90deg,#D85A30,#993C1D)';}
+document.addEventListener('DOMContentLoaded',buildTF);
+</script>
+</body>
+</html>

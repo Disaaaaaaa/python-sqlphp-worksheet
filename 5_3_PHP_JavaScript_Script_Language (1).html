@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Supabase Auth -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="auth-guard.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS — PHP &amp; JavaScript · Script Language for the Web</title>
+<style>
+:root{
+  --green:#1D9E75;--blue:#185FA5;--purple:#3C3489;--orange:#D85A30;--amber:#BA7517;
+  --php:#7B68EE;--js:#F0B429;--db:#0A7C5A;
+  --font-sans:system-ui,-apple-system,sans-serif;
+  --font-mono:'Courier New',Courier,monospace;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);color:#1a1a1a;background:#f0f2f5;min-height:100vh;}
+.page{max-width:980px;margin:0 auto;padding:1rem 0.75rem 5rem;}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,#0A2640 0%,#185FA5 40%,#7B68EE 75%,#F0B429 100%);border-radius:22px;padding:2.8rem 2.2rem 2.2rem;margin-bottom:1.6rem;color:white;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-50px;right:-50px;width:220px;height:220px;background:rgba(255,255,255,0.05);border-radius:50%;}
+.hero::after{content:'';position:absolute;bottom:-70px;left:-40px;width:260px;height:260px;background:rgba(255,255,255,0.04);border-radius:50%;}
+.hero-inner{position:relative;z-index:1;}
+.hero-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;opacity:.7;margin-bottom:.5rem;}
+.hero h1{font-size:28px;font-weight:800;margin-bottom:.5rem;line-height:1.25;}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#7BFFD4,#FFE0A0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:14.5px;opacity:.88;max-width:620px;line-height:1.6;}
+.hero-tags{display:flex;gap:8px;margin-top:1.2rem;flex-wrap:wrap;}
+.htag{background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);border-radius:20px;padding:5px 14px;font-size:11.5px;font-weight:600;backdrop-filter:blur(4px);}
+
+/* ── NAV ── */
+.nav{display:flex;gap:5px;margin-bottom:1.5rem;flex-wrap:wrap;background:white;padding:10px;border-radius:var(--radius);box-shadow:0 2px 12px rgba(0,0,0,0.08);}
+.nav-btn{background:#f4f4f6;border:1.5px solid #e2e2e6;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:600;cursor:pointer;color:#555;transition:all .2s;white-space:nowrap;}
+.nav-btn:hover{background:#185FA5;color:white;border-color:#185FA5;transform:translateY(-1px);box-shadow:0 4px 12px rgba(24,95,165,.3);}
+.nav-btn.active{background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-color:transparent;box-shadow:0 4px 14px rgba(29,158,117,.35);}
+.nav-btn.php-tab.active{background:linear-gradient(135deg,#6B2D8B,#7B68EE);}
+.nav-btn.js-tab.active{background:linear-gradient(135deg,#D97706,#F0B429);color:#1a1a1a;}
+.section{display:none;}.section.active{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── LO HEADER ── */
+.lo-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:1.6rem;padding-bottom:1.1rem;border-bottom:2.5px solid #e8e8e8;flex-wrap:wrap;}
+.lo-pill{display:flex;flex-direction:column;gap:4px;flex-shrink:0;}
+.lo-badge{background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-radius:10px;padding:7px 18px;font-size:13px;font-weight:700;box-shadow:0 3px 10px rgba(29,158,117,.3);text-align:center;}
+.lo-badge.php-badge{background:linear-gradient(135deg,#6B2D8B,#7B68EE);}
+.lo-badge.js-badge{background:linear-gradient(135deg,#D97706,#F0B429);color:#1a1a1a;}
+.lo-badge.db-badge{background:linear-gradient(135deg,#0A7C5A,#185FA5);}
+.lo-code-row{display:flex;gap:5px;flex-wrap:wrap;}
+.lo-code{font-size:10.5px;background:#EEEDFE;color:#26215C;border-radius:7px;padding:3px 9px;font-weight:700;border:1px solid #AFA9EC;display:inline-block;}
+.lo-title{flex:1;}
+.lo-title h2{font-size:20px;font-weight:700;line-height:1.35;margin-bottom:.25rem;}
+.lo-title p{font-size:13px;color:#666;line-height:1.5;}
+
+/* ── LANGUAGE SPLIT ── */
+.lang-split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:.9rem 0;}
+.lang-panel{border-radius:14px;padding:1.2rem;}
+.lang-panel.php-panel{background:linear-gradient(135deg,#F3ECFD,#EAE0FB);border:2px solid #C89FE8;}
+.lang-panel.js-panel{background:linear-gradient(135deg,#FFFBEB,#FFF3C4);border:2px solid #F5C842;}
+.lang-panel h4{font-size:13px;font-weight:800;margin-bottom:.8rem;display:flex;align-items:center;gap:7px;}
+.lang-panel.php-panel h4{color:#4B1A7A;}
+.lang-panel.js-panel h4{color:#7A4F00;}
+.lang-badge{font-size:10px;font-weight:800;padding:2px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:.5px;}
+.php-badge-small{background:#6B2D8B;color:white;}
+.js-badge-small{background:#F0B429;color:#1a1a1a;}
+.lang-panel pre{border-radius:10px;font-size:11.5px;padding:.9rem;margin:0;}
+
+/* ── OUTCOMES ── */
+.outcomes-box{background:linear-gradient(135deg,#F0FAF6,#E6F4FB);border:1.5px solid #5DCAA5;border-radius:var(--radius);padding:1.2rem 1.4rem;margin-bottom:1.3rem;}
+.outcomes-box h4{font-size:11.5px;font-weight:800;color:#085041;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.7rem;}
+.outcomes-box ul{list-style:none;}
+.outcomes-box ul li{font-size:13px;color:#0C447C;padding:4px 0 4px 22px;position:relative;line-height:1.55;}
+.outcomes-box ul li::before{content:'🎯';position:absolute;left:0;font-size:11px;top:5px;}
+
+/* ── CARDS ── */
+.card{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:1.5rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.card h3{font-size:16px;font-weight:700;margin-bottom:1rem;color:#111;display:flex;align-items:center;gap:8px;}
+.card h3 .icon{font-size:20px;}
+.card.php-card{border-left:5px solid #7B68EE;}
+.card.js-card{border-left:5px solid #F0B429;}
+.card.both-card{border-left:5px solid #1D9E75;}
+
+/* ── CALLOUTS ── */
+.theory-p{font-size:14px;line-height:1.85;color:#333;margin-bottom:.9rem;}
+.key-term{font-weight:700;color:#185FA5;background:#E6F1FB;padding:1px 5px;border-radius:4px;}
+.key-term.green{color:#0A7C5A;background:#E6F9F1;}
+.key-term.red{color:#C0392B;background:#FDEDEB;}
+.key-term.purple{color:#6B2D8B;background:#F3ECFD;}
+.key-term.amber{color:#8A6000;background:#FFF8E6;}
+.callout{border-radius:12px;padding:1rem 1.1rem;margin:.9rem 0;font-size:13.5px;line-height:1.7;}
+.callout .callout-label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;margin-bottom:.45rem;}
+.callout.tip{background:#FFF8E6;border:1.5px solid #F5C842;}.callout.tip .callout-label{color:#8A6000;}
+.callout.info{background:#E6F4FB;border:1.5px solid #7ABBDD;}.callout.info .callout-label{color:#185FA5;}
+.callout.warn{background:#FFF0DC;border:1.5px solid #EF9F27;}.callout.warn .callout-label{color:#BA7517;}
+.callout.danger{background:#FDEDEB;border:1.5px solid #E8A48B;}.callout.danger .callout-label{color:#C0392B;}
+.callout.success{background:#EAF3DE;border:1.5px solid #7DC55A;}.callout.success .callout-label{color:#27500A;}
+.callout.purple{background:#F3ECFD;border:1.5px solid #C89FE8;}.callout.purple .callout-label{color:#6B2D8B;}
+
+/* ── CODE BLOCKS ── */
+pre{background:#16213E;color:#E0E0E0;border-radius:12px;padding:1.2rem 1rem;font-family:var(--font-mono);font-size:12.5px;line-height:1.85;overflow-x:auto;margin:.9rem 0;}
+pre.bad{background:#2A0F0F;border:1.5px solid #7A2020;}
+pre.good{background:#0A1F0A;border:1.5px solid #1D7A2A;}
+code{background:#f0f2f6;color:#C0392B;padding:1px 6px;border-radius:4px;font-family:var(--font-mono);font-size:12.5px;}
+code.php{color:#7B68EE;background:#F3ECFD;}
+code.js{color:#8A6000;background:#FFF8E6;}
+/* syntax colours */
+.kw{color:#569CD6;}.fn{color:#DCDCAA;}.str{color:#CE9178;}.cm{color:#6A9955;font-style:italic;}.num{color:#B5CEA8;}.var{color:#9CDCFE;}.op{color:#D4D4D4;}.bool{color:#4EC9B0;}.obj{color:#DCDCAA;}.php-open{color:#FF79C6;font-weight:700;}
+
+/* ── COMPARE ── */
+.compare-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:.9rem 0;}
+.cbox{border-radius:12px;padding:1.1rem;}
+.cbox h4{font-size:13.5px;font-weight:700;margin-bottom:.6rem;}
+.cbox ul{list-style:none;}
+.cbox ul li{font-size:13px;padding:4px 0 4px 17px;position:relative;border-bottom:1px solid rgba(0,0,0,.06);line-height:1.5;}
+.cbox ul li:last-child{border-bottom:none;}
+.cbox ul li::before{position:absolute;left:0;font-weight:700;}
+.cbox.php-box{background:linear-gradient(135deg,#F3ECFD,#E8D5FA);border:1.5px solid #C89FE8;}
+.cbox.php-box h4{color:#4B1A7A;}.cbox.php-box li::before{content:'⟩';color:#7B68EE;}
+.cbox.js-box{background:linear-gradient(135deg,#FFFBEB,#FFF3C4);border:1.5px solid #F5C842;}
+.cbox.js-box h4{color:#7A4F00;}.cbox.js-box li::before{content:'⟩';color:#D97706;}
+.cbox.good-box{background:linear-gradient(135deg,#E1F5EE,#C5EEE0);border:1.5px solid #5DCAA5;}
+.cbox.good-box h4{color:#085041;}.cbox.good-box li::before{content:'✓';color:#1D9E75;}
+.cbox.bad-box{background:linear-gradient(135deg,#FDEDEB,#FAD5D0);border:1.5px solid #E8A48B;}
+.cbox.bad-box h4{color:#7A1A1A;}.cbox.bad-box li::before{content:'✗';color:#C0392B;}
+
+/* ── TABLE ── */
+table.ref-table{width:100%;border-collapse:collapse;font-size:13px;margin:.9rem 0;border-radius:12px;overflow:hidden;}
+table.ref-table th{padding:10px 13px;text-align:left;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px;background:#16213E;color:white;}
+table.ref-table th.php-th{background:#4B1A7A;}
+table.ref-table th.js-th{background:#7A4F00;}
+table.ref-table td{padding:9px 13px;border-bottom:1px solid #f0f0f0;vertical-align:top;line-height:1.55;}
+table.ref-table tr:nth-child(even) td{background:#fafafa;}
+table.ref-table tr:last-child td{border-bottom:none;}
+table.ref-table td:first-child{font-family:var(--font-mono);font-size:12px;font-weight:700;}
+
+/* ── MCQ ── */
+.mcq-block{margin-bottom:1.4rem;}
+.mcq-q{font-size:14px;font-weight:600;margin-bottom:.75rem;line-height:1.5;}
+.qnum{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-radius:50%;width:24px;height:24px;font-size:11.5px;font-weight:700;margin-right:7px;flex-shrink:0;}
+.mcq-options{display:grid;gap:7px;}
+.mcq-opt{background:#f7f8fa;border:2px solid #e5e7eb;border-radius:10px;padding:10px 13px;font-size:13px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:9px;line-height:1.5;}
+.mcq-opt:hover{border-color:var(--blue);background:#E6F1FB;}
+.mcq-opt.correct{background:#EAF3DE;border-color:var(--green);color:#27500A;}
+.mcq-opt.wrong{background:#FDEDEB;border-color:#E8A48B;color:#4A1B0C;}
+.mcq-opt.correct::before{content:'✓';font-weight:800;color:var(--green);}
+.mcq-opt.wrong::before{content:'✗';font-weight:800;color:#C0392B;}
+.opt-l{width:23px;height:23px;border-radius:50%;background:#e2e5ea;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+
+/* ── GAP FILL ── */
+.gap-task .gap-p{font-size:14px;line-height:3;margin-bottom:.5rem;}
+.gap-input{border:none;border-bottom:2.5px solid var(--blue);background:transparent;width:140px;text-align:center;font-size:13px;outline:none;color:var(--blue);font-weight:600;padding:0 4px;font-family:var(--font-mono);transition:all .2s;}
+.gap-input.kc-correct{border-color:var(--green);color:var(--green);background:#EAF3DE;border-radius:4px;}
+.gap-input.kc-wrong{border-color:#C0392B;color:#C0392B;background:#FDEDEB;border-radius:4px;}
+.wordbank{font-size:12px;color:#777;font-style:italic;background:#f4f4f6;padding:5px 10px;border-radius:7px;margin-bottom:8px;line-height:1.6;}
+
+/* ── KC + EXAM ── */
+.kc-section{background:white;border:2px solid #378ADD;border-radius:var(--radius);padding:1.4rem;margin-bottom:1.2rem;}
+.kc-header{display:flex;align-items:center;gap:9px;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:2px solid #E6F1FB;flex-wrap:wrap;}
+.kc-badge{background:linear-gradient(135deg,#378ADD,var(--blue));color:white;border-radius:9px;padding:6px 14px;font-size:13px;font-weight:700;}
+.exam-section{background:white;border:2px solid var(--blue);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.2rem;}
+.exam-header{display:flex;align-items:center;gap:9px;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:2px solid #e8e8e8;flex-wrap:wrap;}
+.exam-badge{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;border-radius:9px;padding:6px 14px;font-size:13px;font-weight:700;}
+.exam-marks{margin-left:auto;background:#FAEEDA;color:#633806;border-radius:9px;padding:5px 12px;font-size:13px;font-weight:700;}
+.exam-q{font-size:14px;font-weight:600;margin:11px 0 7px;line-height:1.5;}
+.exam-qnum{display:inline-flex;align-items:center;justify-content:center;background:var(--blue);color:white;border-radius:50%;width:22px;height:22px;font-size:11px;font-weight:700;margin-right:7px;}
+.answer-input{width:100%;border:1.5px solid #dce0e8;border-radius:10px;padding:9px 12px;font-size:13px;background:#fafbfc;color:#333;font-family:var(--font-sans);resize:vertical;min-height:65px;outline:none;transition:border-color .2s;}
+.answer-input:focus{border-color:var(--blue);background:white;box-shadow:0 0 0 3px rgba(24,95,165,.08);}
+.answer-input:disabled{background:#f0f0f0;color:#666;border-color:#ddd;cursor:not-allowed;}
+.answer-input.code-ans{font-family:var(--font-mono);font-size:12.5px;}
+.mark-scheme{background:#EAF3DE;border:1.5px solid #7DC55A;border-radius:11px;padding:1rem;margin-top:.8rem;display:none;}
+.mark-scheme h5{color:#1D9E75;font-size:13px;font-weight:700;margin-bottom:8px;}
+.mark-scheme ul{list-style:none;}
+.mark-scheme ul li{font-size:12.5px;color:#27500A;padding:3px 0 3px 16px;position:relative;line-height:1.65;}
+.mark-scheme ul li::before{content:'✓';position:absolute;left:0;color:var(--green);font-weight:700;}
+.show-ms-btn{background:var(--green);color:white;border:none;border-radius:9px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;margin-top:9px;transition:all .2s;}
+.show-ms-btn:hover{background:#0F6E56;transform:translateY(-1px);}
+.check-btn{background:linear-gradient(135deg,var(--green),#0F6E56);color:white;border:none;border-radius:10px;padding:10px 24px;font-size:14px;font-weight:700;cursor:pointer;margin-top:9px;box-shadow:0 4px 12px rgba(29,158,117,.3);transition:all .2s;}
+.check-btn:hover{transform:translateY(-1px);}
+.feedback{font-size:13px;margin-top:8px;padding:8px 12px;border-radius:9px;display:none;}
+.feedback.correct{background:#EAF3DE;color:#27500A;border:1px solid #7DC55A;}
+.feedback.wrong{background:#FDEDEB;color:#4A1B0C;border:1px solid #E8A48B;}
+
+/* ── WORKSHEET ── */
+.ws-section{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:1.4rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.ws-title{font-size:15.5px;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.diff-badge{font-size:10.5px;padding:3px 10px;border-radius:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.diff-badge.easy{background:#EAF3DE;color:#27500A;}
+.diff-badge.medium{background:#FAEEDA;color:#633806;}
+.diff-badge.hard{background:#FDEDEB;color:#4A1B0C;}
+.diff-badge.ext{background:#EEEDFE;color:#26215C;}
+.task{margin-bottom:1.1rem;padding-bottom:1.1rem;border-bottom:1px dashed #e5e7eb;}
+.task:last-child{border-bottom:none;padding-bottom:0;}
+.task-q{font-size:14px;font-weight:600;margin-bottom:5px;line-height:1.5;}
+.task-hint{font-size:12px;color:#777;font-style:italic;background:#f7f8fa;padding:5px 10px;border-radius:7px;margin-bottom:7px;}
+
+/* ── TF QUIZ ── */
+.tf-scoreboard{background:linear-gradient(135deg,#E6F1FB,#D0E6F7);border:2px solid #85B7EB;border-radius:var(--radius);padding:1.2rem;margin-bottom:1.2rem;display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+.tf-score-item .tf-num-big{font-size:32px;font-weight:800;color:var(--blue);}
+.tf-score-item .tf-lbl{font-size:11px;color:#555;font-weight:600;}
+.tf-bar-wrap{flex:1;min-width:100px;}
+.tf-bar-bg{background:#d5dbe6;border-radius:10px;height:10px;overflow:hidden;}
+.tf-bar{height:10px;border-radius:10px;width:0%;transition:width .5s,background .4s;}
+.tf-card{background:white;border:2px solid #e5e7eb;border-radius:var(--radius);padding:1.1rem 1.2rem;margin-bottom:9px;display:flex;gap:12px;align-items:flex-start;transition:all .3s;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.tf-num{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;border-radius:8px;min-width:31px;height:31px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;flex-shrink:0;}
+.tf-body{flex:1;}
+.tf-q{font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:9px;line-height:1.6;}
+.tf-btns{display:flex;gap:7px;}
+.tf-btn{border:none;border-radius:9px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;}
+.tf-true{background:#EAF3DE;color:#27500A;}
+.tf-true:hover:not(:disabled){background:var(--green);color:white;transform:translateY(-1px);}
+.tf-false{background:#FDEDEB;color:#4A1B0C;}
+.tf-false:hover:not(:disabled){background:#C0392B;color:white;transform:translateY(-1px);}
+.tf-btn:disabled{cursor:not-allowed;}
+.tf-fb{font-size:13px;margin-top:7px;padding:7px 10px;border-radius:8px;line-height:1.5;}
+.tf-fb.correct{background:#EAF3DE;color:#27500A;border:1px solid #7DC55A;}
+.tf-fb.wrong{background:#FDEDEB;color:#4A1B0C;border:1px solid #E8A48B;}
+.reset-btn{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;border:none;border-radius:10px;padding:9px 22px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.reset-btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(24,95,165,.4);}
+
+/* ── STEP LIST ── */
+.step-list{counter-reset:stp;list-style:none;margin:.9rem 0;}
+.step-list li{counter-increment:stp;padding:7px 0 7px 38px;position:relative;font-size:13.5px;line-height:1.6;border-bottom:1px solid #f0f0f0;}
+.step-list li:last-child{border-bottom:none;}
+.step-list li::before{content:counter(stp);position:absolute;left:0;top:7px;background:linear-gradient(135deg,var(--blue),var(--green));color:white;border-radius:50%;width:25px;height:25px;text-align:center;line-height:25px;font-size:11.5px;font-weight:700;}
+
+/* ── SEC DIVIDER ── */
+.sec-divider{display:flex;align-items:center;gap:12px;margin:1.5rem 0 .5rem;color:#999;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+.sec-divider::before,.sec-divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#e0e0e0,transparent);}
+
+@media(max-width:650px){
+  .compare-2,.lang-split{grid-template-columns:1fr;}
+  .hero h1{font-size:22px;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ═══ HERO ═══ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Computer Science · Grade 11 · 5.3 Programming &amp; Testing</div>
+    <h1><em>PHP &amp; JavaScript</em><br>Script Language for the Web</h1>
+    <p>Start from absolute basics — variables, output, data types — then build up through algorithms, DOM manipulation, database connections, and full interactive web applications.</p>
+    <div class="hero-tags">
+      <span class="htag">🐘 PHP from scratch</span>
+      <span class="htag">⚡ JavaScript from scratch</span>
+      <span class="htag">🗄️ 11.5.3.4 DB Connect</span>
+      <span class="htag">⚙️ 11.5.3.5 DB Work</span>
+      <span class="htag">🔁 11.5.3.6 Algorithms</span>
+      <span class="htag">🖥️ 11.5.3.7 Site Design</span>
+      <span class="htag">✨ 11.5.3.8 Interactivity</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ NAV ═══ -->
+<div class="nav">
+  <button class="nav-btn" onclick="window.location.href='index.html'" style="background: #185FA5; color: white; border: none;">🏠 Dashboard</button>
+  <button class="nav-btn" onclick="window.location.href='pseudocode_guide.html'" style="background: #0A4C7A; color: white; border: none;">📜 Pseudocode</button>
+  <button class="nav-btn php-tab active" onclick="show('lo_php_basics',this)">🐘 PHP Basics</button>
+  <button class="nav-btn js-tab"  onclick="show('lo_js_basics',this)">⚡ JS Basics</button>
+  <button class="nav-btn php-tab" onclick="show('lo_534',this)">🗄️ 11.5.3.4 DB Connect</button>
+  <button class="nav-btn php-tab" onclick="show('lo_535',this)">⚙️ 11.5.3.5 DB Work</button>
+  <button class="nav-btn"         onclick="show('lo_536',this)">🔁 11.5.3.6 Algorithms</button>
+  <button class="nav-btn js-tab"  onclick="show('lo_537',this)">🖥️ 11.5.3.7 Site Design</button>
+  <button class="nav-btn js-tab"  onclick="show('lo_538',this)">✨ 11.5.3.8 Interactivity</button>
+  <button class="nav-btn"         onclick="show('lo_ws',this)">📄 Worksheet</button>
+  <button class="nav-btn"         onclick="show('lo_quiz',this)">✅ Quiz</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     PHP BASICS — FROM SCRATCH
+══════════════════════════════════════════════════════ -->
+<div class="section active" id="lo_php_basics">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge php-badge">PHP</div>
+      <div class="lo-code-row"><span class="lo-code">Basics</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>PHP — Server-Side Script Language from Scratch</h2>
+      <p>PHP (Hypertext Preprocessor) — code runs on the web server, produces HTML for the browser</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 What You Will Learn</h4><ul>
+    <li>Write and run PHP code inside HTML files using &lt;?php ... ?&gt; tags</li>
+    <li>Declare variables, use data types, and perform arithmetic</li>
+    <li>Print output to the browser with echo and print</li>
+    <li>Use strings, numbers, booleans, and arrays</li>
+    <li>Write conditions (if/else), loops (for/while/foreach), and functions</li>
+    <li>Handle HTML form data using $_POST and $_GET</li>
+  </ul></div>
+
+  <div class="card php-card">
+    <h3><span class="icon">💡</span>What is PHP and How Does it Work?</h3>
+    <p class="theory-p"><span class="key-term purple">PHP</span> is a <strong>server-side</strong> scripting language. This means your PHP code runs on the <strong>web server</strong>, not in the browser. The server processes the PHP, builds an HTML page, and sends <em>only the HTML</em> to the browser. The visitor never sees your PHP source code.</p>
+    <div class="callout info"><div class="callout-label">📋 PHP vs JavaScript — Key Difference</div>
+    <strong>PHP</strong> → runs on the <strong>server</strong>. Can access databases, files, and server resources. Output is sent to browser as HTML.<br>
+    <strong>JavaScript</strong> → runs in the <strong>browser</strong>. Can react to clicks, animate elements, update the page without reloading.</div>
+
+    <p class="theory-p">PHP code lives inside special tags. Everything outside the tags is sent to the browser as normal HTML. Everything inside the tags is executed by the server.</p>
+<pre><span class="cm">&lt;!-- A PHP file can mix HTML and PHP --&gt;</span>
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;body&gt;
+  &lt;h1&gt;My Page&lt;/h1&gt;
+
+  <span class="php-open">&lt;?php</span>
+    <span class="cm">// Everything here runs on the server</span>
+    <span class="fn">echo</span> <span class="str">"&lt;p&gt;Hello from PHP!&lt;/p&gt;"</span>;
+  <span class="php-open">?&gt;</span>
+
+  &lt;p&gt;This is normal HTML.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+  </div>
+
+  <div class="card php-card">
+    <h3><span class="icon">📦</span>Variables, Data Types, and Output</h3>
+    <p class="theory-p">In PHP, every variable starts with a <span class="key-term purple">$ sign</span>. Variable names are case-sensitive. PHP is <strong>loosely typed</strong> — you do not declare the type; PHP figures it out automatically. Use <code class="php">echo</code> to print output to the browser.</p>
+<pre><span class="php-open">&lt;?php</span>
+<span class="cm">// ── DECLARING VARIABLES ──────────────────────────────</span>
+<span class="var">$name</span>        = <span class="str">"Alice"</span>;        <span class="cm">// String (text)</span>
+<span class="var">$age</span>         = <span class="num">17</span>;            <span class="cm">// Integer (whole number)</span>
+<span class="var">$gpa</span>         = <span class="num">3.75</span>;          <span class="cm">// Float (decimal)</span>
+<span class="var">$isEnrolled</span>  = <span class="bool">true</span>;          <span class="cm">// Boolean (true/false)</span>
+
+<span class="cm">// ── OUTPUT WITH echo ─────────────────────────────────</span>
+<span class="fn">echo</span> <span class="str">"Name: "</span> . <span class="var">$name</span>;          <span class="cm">// The . joins strings (concatenation)</span>
+<span class="fn">echo</span> <span class="str">"&lt;br&gt;"</span>;                    <span class="cm">// Output HTML tags directly</span>
+<span class="fn">echo</span> <span class="str">"Age: $age"</span>;               <span class="cm">// Variables inside "" are expanded</span>
+<span class="fn">echo</span> <span class="str">"&lt;br&gt;GPA: "</span> . <span class="var">$gpa</span>;
+
+<span class="cm">// ── ARITHMETIC ───────────────────────────────────────</span>
+<span class="var">$total</span>   = <span class="num">80</span> + <span class="num">15</span>;            <span class="cm">// 95 — addition</span>
+<span class="var">$diff</span>    = <span class="num">100</span> - <span class="var">$age</span>;         <span class="cm">// 83 — subtraction</span>
+<span class="var">$product</span> = <span class="num">6</span> * <span class="num">7</span>;              <span class="cm">// 42 — multiplication</span>
+<span class="var">$divide</span>  = <span class="num">100</span> / <span class="num">4</span>;            <span class="cm">// 25 — division</span>
+<span class="var">$remain</span>  = <span class="num">17</span> % <span class="num">5</span>;            <span class="cm">// 2  — modulus (remainder)</span>
+<span class="var">$power</span>   = <span class="num">2</span> ** <span class="num">8</span>;             <span class="cm">// 256 — exponentiation</span>
+<span class="php-open">?&gt;</span></pre>
+  </div>
+
+  <div class="card php-card">
+    <h3><span class="icon">🔤</span>Strings — Useful Functions</h3>
+<pre><span class="php-open">&lt;?php</span>
+<span class="var">$text</span> = <span class="str">"Hello, World!"</span>;
+
+<span class="fn">echo</span> <span class="fn">strlen</span>(<span class="var">$text</span>);          <span class="cm">// 13 — length of string</span>
+<span class="fn">echo</span> <span class="fn">strtoupper</span>(<span class="var">$text</span>);      <span class="cm">// HELLO, WORLD!</span>
+<span class="fn">echo</span> <span class="fn">strtolower</span>(<span class="var">$text</span>);      <span class="cm">// hello, world!</span>
+<span class="fn">echo</span> <span class="fn">str_replace</span>(<span class="str">"World"</span>, <span class="str">"PHP"</span>, <span class="var">$text</span>); <span class="cm">// Hello, PHP!</span>
+<span class="fn">echo</span> <span class="fn">substr</span>(<span class="var">$text</span>, <span class="num">0</span>, <span class="num">5</span>);    <span class="cm">// Hello — chars 0 to 4</span>
+<span class="fn">echo</span> <span class="fn">trim</span>(<span class="str">"  hello  "</span>);       <span class="cm">// "hello" — removes whitespace</span>
+
+<span class="cm">// String with single vs double quotes</span>
+<span class="var">$city</span> = <span class="str">"Almaty"</span>;
+<span class="fn">echo</span> <span class="str">"City: $city"</span>;           <span class="cm">// City: Almaty  (variable expanded)</span>
+<span class="fn">echo</span> <span class="str">'City: $city'</span>;           <span class="cm">// City: $city   (NOT expanded — literal)</span>
+<span class="php-open">?&gt;</span></pre>
+  </div>
+
+  <div class="card php-card">
+    <h3><span class="icon">📋</span>Arrays</h3>
+    <p class="theory-p">An <span class="key-term purple">array</span> stores multiple values in one variable. PHP supports <strong>indexed arrays</strong> (0, 1, 2…) and <strong>associative arrays</strong> (key → value pairs, like a dictionary).</p>
+<pre><span class="php-open">&lt;?php</span>
+<span class="cm">// ── INDEXED ARRAY ─────────────────────────────────────</span>
+<span class="var">$fruits</span> = [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>];
+<span class="fn">echo</span> <span class="var">$fruits</span>[<span class="num">0</span>];              <span class="cm">// apple  (index starts at 0)</span>
+<span class="fn">echo</span> <span class="var">$fruits</span>[<span class="num">2</span>];              <span class="cm">// cherry</span>
+<span class="fn">echo</span> <span class="fn">count</span>(<span class="var">$fruits</span>);         <span class="cm">// 3 — number of elements</span>
+
+<span class="var">$fruits</span>[] = <span class="str">"date"</span>;           <span class="cm">// Add element to the end</span>
+
+<span class="cm">// ── ASSOCIATIVE ARRAY (key → value) ───────────────────</span>
+<span class="var">$student</span> = [
+    <span class="str">"name"</span>  => <span class="str">"Alice"</span>,
+    <span class="str">"grade"</span> => <span class="num">11</span>,
+    <span class="str">"gpa"</span>   => <span class="num">3.75</span>
+];
+<span class="fn">echo</span> <span class="var">$student</span>[<span class="str">"name"</span>];        <span class="cm">// Alice</span>
+<span class="fn">echo</span> <span class="var">$student</span>[<span class="str">"grade"</span>];       <span class="cm">// 11</span>
+<span class="php-open">?&gt;</span></pre>
+  </div>
+
+  <div class="card php-card">
+    <h3><span class="icon">🔀</span>Conditions — if / elseif / else</h3>
+<pre><span class="php-open">&lt;?php</span>
+<span class="var">$score</span> = <span class="num">78</span>;
+
+<span class="kw">if</span> (<span class="var">$score</span> >= <span class="num">90</span>) {
+    <span class="fn">echo</span> <span class="str">"Grade A"</span>;
+} <span class="kw">elseif</span> (<span class="var">$score</span> >= <span class="num">70</span>) {
+    <span class="fn">echo</span> <span class="str">"Grade B"</span>;             <span class="cm">// ← this runs (78 >= 70)</span>
+} <span class="kw">elseif</span> (<span class="var">$score</span> >= <span class="num">50</span>) {
+    <span class="fn">echo</span> <span class="str">"Grade C"</span>;
+} <span class="kw">else</span> {
+    <span class="fn">echo</span> <span class="str">"Grade F"</span>;
+}
+
+<span class="cm">// Comparison operators</span>
+<span class="cm">// ==  equal value        !=  not equal</span>
+<span class="cm">// === identical (value AND type)  !==  not identical</span>
+<span class="cm">// >   greater than       <   less than</span>
+<span class="cm">// >=  greater or equal   <=  less or equal</span>
+
+<span class="cm">// Logical operators</span>
+<span class="cm">// &&  AND    ||  OR    !  NOT</span>
+
+<span class="kw">if</span> (<span class="var">$score</span> >= <span class="num">50</span> && <span class="var">$score</span> <= <span class="num">100</span>) {
+    <span class="fn">echo</span> <span class="str">"Valid passing score"</span>;
+}
+<span class="php-open">?&gt;</span></pre>
+  </div>
+
+  <div class="card php-card">
+    <h3><span class="icon">🔁</span>Loops — for / while / foreach</h3>
+<pre><span class="php-open">&lt;?php</span>
+<span class="cm">// ── FOR loop — when you know the count ────────────────</span>
+<span class="kw">for</span> (<span class="var">$i</span> = <span class="num">1</span>; <span class="var">$i</span> <= <span class="num">5</span>; <span class="var">$i</span>++) {
+    <span class="fn">echo</span> <span class="str">"Line $i &lt;br&gt;"</span>;
+}
+
+<span class="cm">// ── WHILE loop — when a condition controls repetition ──</span>
+<span class="var">$count</span> = <span class="num">10</span>;
+<span class="kw">while</span> (<span class="var">$count</span> > <span class="num">0</span>) {
+    <span class="fn">echo</span> <span class="str">"$count... "</span>;
+    <span class="var">$count</span>--;                   <span class="cm">// decrement</span>
+}
+<span class="fn">echo</span> <span class="str">"Go!"</span>;
+
+<span class="cm">// ── FOREACH — perfect for arrays ──────────────────────</span>
+<span class="var">$subjects</span> = [<span class="str">"Math"</span>, <span class="str">"CS"</span>, <span class="str">"Physics"</span>];
+<span class="fn">echo</span> <span class="str">"&lt;ul&gt;"</span>;
+<span class="kw">foreach</span> (<span class="var">$subjects</span> <span class="kw">as</span> <span class="var">$subject</span>) {
+    <span class="fn">echo</span> <span class="str">"&lt;li&gt;$subject&lt;/li&gt;"</span>;
+}
+<span class="fn">echo</span> <span class="str">"&lt;/ul&gt;"</span>;
+
+<span class="cm">// ── FOREACH with key => value ──────────────────────────</span>
+<span class="var">$student</span> = [<span class="str">"name"</span> => <span class="str">"Alice"</span>, <span class="str">"grade"</span> => <span class="num">11</span>];
+<span class="kw">foreach</span> (<span class="var">$student</span> <span class="kw">as</span> <span class="var">$key</span> => <span class="var">$value</span>) {
+    <span class="fn">echo</span> <span class="str">"$key: $value &lt;br&gt;"</span>;
+}
+<span class="php-open">?&gt;</span></pre>
+  </div>
+
+  <div class="card php-card">
+    <h3><span class="icon">🧩</span>Functions</h3>
+<pre><span class="php-open">&lt;?php</span>
+<span class="cm">// ── DEFINING a function ───────────────────────────────</span>
+<span class="kw">function</span> <span class="fn">greet</span>(<span class="var">$name</span>) {
+    <span class="fn">echo</span> <span class="str">"Hello, $name!"</span>;
+}
+
+<span class="cm">// ── CALLING a function ────────────────────────────────</span>
+<span class="fn">greet</span>(<span class="str">"Alice"</span>);              <span class="cm">// Hello, Alice!</span>
+<span class="fn">greet</span>(<span class="str">"Bob"</span>);                <span class="cm">// Hello, Bob!</span>
+
+<span class="cm">// ── Function with RETURN value ────────────────────────</span>
+<span class="kw">function</span> <span class="fn">calculateGrade</span>(<span class="var">$score</span>) {
+    <span class="kw">if</span>     (<span class="var">$score</span> >= <span class="num">90</span>) <span class="kw">return</span> <span class="str">"A"</span>;
+    <span class="kw">elseif</span> (<span class="var">$score</span> >= <span class="num">70</span>) <span class="kw">return</span> <span class="str">"B"</span>;
+    <span class="kw">elseif</span> (<span class="var">$score</span> >= <span class="num">50</span>) <span class="kw">return</span> <span class="str">"C"</span>;
+    <span class="kw">else</span>                   <span class="kw">return</span> <span class="str">"F"</span>;
+}
+
+<span class="var">$myGrade</span> = <span class="fn">calculateGrade</span>(<span class="num">83</span>);
+<span class="fn">echo</span> <span class="str">"Your grade: $myGrade"</span>;  <span class="cm">// Your grade: B</span>
+
+<span class="cm">// ── Default parameter value ───────────────────────────</span>
+<span class="kw">function</span> <span class="fn">welcome</span>(<span class="var">$name</span> = <span class="str">"Student"</span>) {
+    <span class="fn">echo</span> <span class="str">"Welcome, $name!"</span>;
+}
+<span class="fn">welcome</span>();                   <span class="cm">// Welcome, Student!</span>
+<span class="fn">welcome</span>(<span class="str">"Alice"</span>);            <span class="cm">// Welcome, Alice!</span>
+<span class="php-open">?&gt;</span></pre>
+  </div>
+
+  <div class="card php-card">
+    <h3><span class="icon">📬</span>Handling HTML Form Data</h3>
+    <p class="theory-p">When an HTML form is submitted, PHP receives the data through <span class="key-term purple">$_POST</span> (for method="POST") or <span class="key-term purple">$_GET</span> (for method="GET"). Both are <strong>superglobal arrays</strong> — accessible anywhere in the script. Always validate and sanitise input before using it.</p>
+<pre><span class="cm">&lt;!-- HTML form (in form.html or .php file) --&gt;</span>
+&lt;form action=<span class="str">"process.php"</span> method=<span class="str">"POST"</span>&gt;
+  &lt;input type=<span class="str">"text"</span>   name=<span class="str">"username"</span> placeholder=<span class="str">"Your name"</span>&gt;
+  &lt;input type=<span class="str">"number"</span> name=<span class="str">"score"</span>    placeholder=<span class="str">"Score"</span>&gt;
+  &lt;input type=<span class="str">"submit"</span> value=<span class="str">"Submit"</span>&gt;
+&lt;/form&gt;</pre>
+<pre><span class="php-open">&lt;?php</span>  <span class="cm">// process.php — runs when form is submitted</span>
+
+<span class="cm">// Check form was actually submitted</span>
+<span class="kw">if</span> (<span class="var">$_SERVER</span>[<span class="str">"REQUEST_METHOD"</span>] == <span class="str">"POST"</span>) {
+
+    <span class="cm">// Retrieve and sanitise inputs</span>
+    <span class="var">$username</span> = <span class="fn">htmlspecialchars</span>(<span class="fn">trim</span>(<span class="var">$_POST</span>[<span class="str">"username"</span>]));
+    <span class="var">$score</span>    = (<span class="kw">int</span>) <span class="var">$_POST</span>[<span class="str">"score"</span>];   <span class="cm">// cast to integer</span>
+
+    <span class="cm">// Validate</span>
+    <span class="kw">if</span> (<span class="fn">empty</span>(<span class="var">$username</span>)) {
+        <span class="fn">echo</span> <span class="str">"Error: Name is required."</span>;
+    } <span class="kw">elseif</span> (<span class="var">$score</span> < <span class="num">0</span> || <span class="var">$score</span> > <span class="num">100</span>) {
+        <span class="fn">echo</span> <span class="str">"Error: Score must be 0–100."</span>;
+    } <span class="kw">else</span> {
+        <span class="var">$grade</span> = <span class="fn">calculateGrade</span>(<span class="var">$score</span>);
+        <span class="fn">echo</span> <span class="str">"Hello, $username! Your grade: $grade"</span>;
+    }
+}
+<span class="php-open">?&gt;</span></pre>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — PHP Basics</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>How do you start and end a PHP code block?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','pb1')"><span class="opt-l">A</span><code>&lt;script&gt;</code> and <code>&lt;/script&gt;</code></div>
+        <div class="mcq-opt" onclick="mc(this,'c','pb1')"><span class="opt-l">B</span><code>&lt;?php</code> and <code>?&gt;</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','pb1')"><span class="opt-l">C</span><code>&lt;php&gt;</code> and <code>&lt;/php&gt;</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','pb1')"><span class="opt-l">D</span><code>##php</code> and <code>##end</code></div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>What symbol must every PHP variable name begin with?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','pb2')"><span class="opt-l">A</span>@</div>
+        <div class="mcq-opt" onclick="mc(this,'w','pb2')"><span class="opt-l">B</span>#</div>
+        <div class="mcq-opt" onclick="mc(this,'c','pb2')"><span class="opt-l">C</span>$</div>
+        <div class="mcq-opt" onclick="mc(this,'w','pb2')"><span class="opt-l">D</span>&amp;</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>Which superglobal array receives data from an HTML form submitted with method="POST"?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','pb3')"><span class="opt-l">A</span>$_SESSION</div>
+        <div class="mcq-opt" onclick="mc(this,'c','pb3')"><span class="opt-l">B</span>$_POST</div>
+        <div class="mcq-opt" onclick="mc(this,'w','pb3')"><span class="opt-l">C</span>$_DATA</div>
+        <div class="mcq-opt" onclick="mc(this,'w','pb3')"><span class="opt-l">D</span>$_FORM</div>
+      </div>
+    </div>
+    <div class="gap-task">
+      <p class="gap-p">The operator <input class="gap-input" id="g_pb1"> joins two strings in PHP. A loop that iterates over every element of an array is called <input class="gap-input" id="g_pb2">. The function <input class="gap-input" id="g_pb3"> removes whitespace from both ends of a string. PHP runs on the <input class="gap-input" id="g_pb4">, not in the browser.</p>
+      <div class="wordbank">Word bank: <em>. (dot) / foreach / trim() / server</em></div>
+      <button class="check-btn" onclick="checkGaps(['g_pb1','g_pb2','g_pb3','g_pb4'],['.','foreach','trim()','server'],'fb_pb1')">✓ Check Answers</button>
+      <div class="feedback" id="fb_pb1"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     JAVASCRIPT BASICS — FROM SCRATCH
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo_js_basics">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge js-badge">JS</div>
+      <div class="lo-code-row"><span class="lo-code">Basics</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>JavaScript — Browser-Side Script Language from Scratch</h2>
+      <p>JavaScript code runs in the browser — it makes pages interactive without reloading</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 What You Will Learn</h4><ul>
+    <li>Embed JavaScript in HTML using &lt;script&gt; tags</li>
+    <li>Declare variables with let, const, and var — and know which to use</li>
+    <li>Use strings, numbers, booleans, arrays, and objects</li>
+    <li>Output with console.log, alert, and document.write</li>
+    <li>Write conditions, loops, and functions</li>
+    <li>Understand how JavaScript differs fundamentally from PHP</li>
+  </ul></div>
+
+  <div class="card js-card">
+    <h3><span class="icon">💡</span>JavaScript Runs in the Browser</h3>
+    <p class="theory-p"><span class="key-term amber">JavaScript</span> is a <strong>client-side</strong> language — it runs inside the user's browser after the HTML page has loaded. It can react to clicks, change page content instantly, validate forms, and animate elements — all without asking the server for a new page.</p>
+    <p class="theory-p">JavaScript is added to HTML using the <span class="key-term">&lt;script&gt;</span> tag, placed just before <code>&lt;/body&gt;</code> (best practice) or in the <code>&lt;head&gt;</code>. You can also link an external <code>.js</code> file.</p>
+<pre><span class="cm">&lt;!-- Inline JavaScript --&gt;</span>
+&lt;script&gt;
+  <span class="fn">alert</span>(<span class="str">"Hello from JavaScript!"</span>);
+&lt;/script&gt;
+
+<span class="cm">&lt;!-- External file (preferred for larger scripts) --&gt;</span>
+&lt;script <span class="kw">src</span>=<span class="str">"script.js"</span>&gt;&lt;/script&gt;</pre>
+  </div>
+
+  <div class="card js-card">
+    <h3><span class="icon">📦</span>Variables — let, const, var</h3>
+    <p class="theory-p">JavaScript has three ways to declare variables. Use <span class="key-term amber">const</span> by default. Use <span class="key-term amber">let</span> when the value needs to change. Avoid <code>var</code> in modern code — it has confusing scoping rules.</p>
+<pre><span class="cm">// ── const — value CANNOT be reassigned ───────────────</span>
+<span class="kw">const</span> <span class="var">PI</span>       = <span class="num">3.14159</span>;
+<span class="kw">const</span> <span class="var">schoolName</span> = <span class="str">"CS Academy"</span>;
+<span class="cm">// PI = 3;  ← ERROR — cannot reassign a const</span>
+
+<span class="cm">// ── let — value CAN be changed ────────────────────────</span>
+<span class="kw">let</span> <span class="var">score</span>    = <span class="num">85</span>;
+<span class="kw">let</span> <span class="var">isActive</span> = <span class="bool">true</span>;
+<span class="var">score</span> = <span class="num">90</span>;                   <span class="cm">// OK — let can be reassigned</span>
+
+<span class="cm">// ── Data Types ────────────────────────────────────────</span>
+<span class="kw">let</span> <span class="var">name</span>    = <span class="str">"Alice"</span>;        <span class="cm">// String</span>
+<span class="kw">let</span> <span class="var">age</span>     = <span class="num">17</span>;             <span class="cm">// Number (JS has ONE number type)</span>
+<span class="kw">let</span> <span class="var">gpa</span>     = <span class="num">3.75</span>;           <span class="cm">// Number (decimal)</span>
+<span class="kw">let</span> <span class="var">passed</span>  = <span class="bool">true</span>;           <span class="cm">// Boolean</span>
+<span class="kw">let</span> <span class="var">nothing</span> = <span class="bool">null</span>;           <span class="cm">// Null — intentionally empty</span>
+<span class="kw">let</span> <span class="var">unknown</span>;                  <span class="cm">// undefined — not yet assigned</span>
+
+<span class="cm">// typeof tells you the data type</span>
+<span class="var">console</span>.<span class="fn">log</span>(<span class="kw">typeof</span> <span class="var">name</span>);    <span class="cm">// "string"</span>
+<span class="var">console</span>.<span class="fn">log</span>(<span class="kw">typeof</span> <span class="var">age</span>);     <span class="cm">// "number"</span></pre>
+  </div>
+
+  <div class="card js-card">
+    <h3><span class="icon">🖨️</span>Output Methods</h3>
+<pre><span class="cm">// ── console.log — output to browser developer console ──</span>
+<span class="var">console</span>.<span class="fn">log</span>(<span class="str">"Hello!"</span>);
+<span class="var">console</span>.<span class="fn">log</span>(<span class="num">42</span>);
+<span class="var">console</span>.<span class="fn">log</span>(<span class="str">"Score:"</span>, <span class="var">score</span>);   <span class="cm">// multiple values</span>
+
+<span class="cm">// ── alert — popup dialog box ──────────────────────────</span>
+<span class="fn">alert</span>(<span class="str">"Warning! Check your input."</span>);
+
+<span class="cm">// ── document.write — write directly into the HTML page ─</span>
+<span class="var">document</span>.<span class="fn">write</span>(<span class="str">"&lt;p&gt;Loaded at: "</span> + <span class="kw">new</span> <span class="obj">Date</span>() + <span class="str">"&lt;/p&gt;"</span>);
+
+<span class="cm">// ── innerHTML — update an existing element ────────────</span>
+<span class="cm">// (requires the element to already exist in the HTML)</span>
+<span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"output"</span>).<span class="var">innerHTML</span> = <span class="str">"Updated text!"</span>;
+
+<span class="cm">// ── Template literals (backticks) — clean string building</span>
+<span class="kw">let</span> <span class="var">msg</span> = <span class="str">`Hello, ${name}! Your score is ${score}.`</span>;
+<span class="var">console</span>.<span class="fn">log</span>(<span class="var">msg</span>);              <span class="cm">// Hello, Alice! Your score is 90.</span></pre>
+  </div>
+
+  <div class="card js-card">
+    <h3><span class="icon">📋</span>Arrays and Objects</h3>
+<pre><span class="cm">// ── ARRAY — ordered list of values ───────────────────</span>
+<span class="kw">const</span> <span class="var">subjects</span> = [<span class="str">"Math"</span>, <span class="str">"CS"</span>, <span class="str">"Physics"</span>];
+<span class="var">console</span>.<span class="fn">log</span>(<span class="var">subjects</span>[<span class="num">0</span>]);        <span class="cm">// Math</span>
+<span class="var">console</span>.<span class="fn">log</span>(<span class="var">subjects</span>.<span class="var">length</span>);    <span class="cm">// 3</span>
+
+<span class="var">subjects</span>.<span class="fn">push</span>(<span class="str">"Biology"</span>);        <span class="cm">// add to end</span>
+<span class="var">subjects</span>.<span class="fn">pop</span>();                   <span class="cm">// remove last</span>
+
+<span class="cm">// ── OBJECT — key:value pairs (like PHP assoc. array) ──</span>
+<span class="kw">const</span> <span class="var">student</span> = {
+    <span class="var">name</span>:  <span class="str">"Alice"</span>,
+    <span class="var">age</span>:   <span class="num">17</span>,
+    <span class="var">grade</span>: <span class="num">11</span>,
+    <span class="var">gpa</span>:   <span class="num">3.75</span>
+};
+
+<span class="var">console</span>.<span class="fn">log</span>(<span class="var">student</span>.<span class="var">name</span>);      <span class="cm">// Alice  (dot notation)</span>
+<span class="var">console</span>.<span class="fn">log</span>(<span class="var">student</span>[<span class="str">"gpa"</span>]);    <span class="cm">// 3.75   (bracket notation)</span>
+
+<span class="cm">// Add a new property</span>
+<span class="var">student</span>.<span class="var">email</span> = <span class="str">"alice@school.kz"</span>;</pre>
+  </div>
+
+  <div class="card js-card">
+    <h3><span class="icon">🔀</span>Conditions and Loops</h3>
+<pre><span class="cm">// ── if / else if / else ───────────────────────────────</span>
+<span class="kw">let</span> <span class="var">score</span> = <span class="num">73</span>;
+<span class="kw">if</span> (<span class="var">score</span> >= <span class="num">90</span>)      { <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"A"</span>); }
+<span class="kw">else if</span> (<span class="var">score</span> >= <span class="num">70</span>) { <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"B"</span>); }  <span class="cm">// ← runs</span>
+<span class="kw">else if</span> (<span class="var">score</span> >= <span class="num">50</span>) { <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"C"</span>); }
+<span class="kw">else</span>                  { <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"F"</span>); }
+
+<span class="cm">// ── for loop ──────────────────────────────────────────</span>
+<span class="kw">for</span> (<span class="kw">let</span> <span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> < <span class="num">5</span>; <span class="var">i</span>++) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Count: "</span> + <span class="var">i</span>);
+}
+
+<span class="cm">// ── while loop ────────────────────────────────────────</span>
+<span class="kw">let</span> <span class="var">n</span> = <span class="num">1</span>;
+<span class="kw">while</span> (<span class="var">n</span> <= <span class="num">5</span>) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">n</span>);
+    <span class="var">n</span>++;
+}
+
+<span class="cm">// ── for...of — iterate over array elements ─────────────</span>
+<span class="kw">const</span> <span class="var">colours</span> = [<span class="str">"red"</span>, <span class="str">"green"</span>, <span class="str">"blue"</span>];
+<span class="kw">for</span> (<span class="kw">const</span> <span class="var">colour</span> <span class="kw">of</span> <span class="var">colours</span>) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">colour</span>);
+}
+
+<span class="cm">// ── for...in — iterate over object keys ───────────────</span>
+<span class="kw">for</span> (<span class="kw">const</span> <span class="var">key</span> <span class="kw">in</span> <span class="var">student</span>) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">key</span> + <span class="str">": "</span> + <span class="var">student</span>[<span class="var">key</span>]);
+}</pre>
+  </div>
+
+  <div class="card js-card">
+    <h3><span class="icon">🧩</span>Functions</h3>
+<pre><span class="cm">// ── Function declaration ──────────────────────────────</span>
+<span class="kw">function</span> <span class="fn">greet</span>(<span class="var">name</span>) {
+    <span class="kw">return</span> <span class="str">`Hello, ${name}!`</span>;
+}
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="fn">greet</span>(<span class="str">"Alice"</span>));  <span class="cm">// Hello, Alice!</span>
+
+<span class="cm">// ── Arrow function (modern shorthand) ─────────────────</span>
+<span class="kw">const</span> <span class="fn">square</span> = (<span class="var">n</span>) => <span class="var">n</span> * <span class="var">n</span>;
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="fn">square</span>(<span class="num">5</span>));       <span class="cm">// 25</span>
+
+<span class="cm">// ── Function with multiple parameters and default ──────</span>
+<span class="kw">function</span> <span class="fn">makeTag</span>(<span class="var">text</span>, <span class="var">tag</span> = <span class="str">"p"</span>) {
+    <span class="kw">return</span> <span class="str">`&lt;${tag}&gt;${text}&lt;/${tag}&gt;`</span>;
+}
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="fn">makeTag</span>(<span class="str">"Hello"</span>));          <span class="cm">// &lt;p&gt;Hello&lt;/p&gt;</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="fn">makeTag</span>(<span class="str">"Title"</span>, <span class="str">"h1"</span>));   <span class="cm">// &lt;h1&gt;Title&lt;/h1&gt;</span>
+
+<span class="cm">// ── Useful built-in functions ─────────────────────────</span>
+<span class="fn">parseInt</span>(<span class="str">"42abc"</span>);             <span class="cm">// 42   — string to integer</span>
+<span class="fn">parseFloat</span>(<span class="str">"3.14"</span>);           <span class="cm">// 3.14 — string to float</span>
+<span class="var">Math</span>.<span class="fn">round</span>(<span class="num">3.7</span>);              <span class="cm">// 4</span>
+<span class="var">Math</span>.<span class="fn">floor</span>(<span class="num">3.9</span>);              <span class="cm">// 3    — round DOWN</span>
+<span class="var">Math</span>.<span class="fn">max</span>(<span class="num">5</span>, <span class="num">12</span>, <span class="num">8</span>);           <span class="cm">// 12</span>
+<span class="var">Math</span>.<span class="fn">random</span>();                <span class="cm">// 0.0 – 0.999… random float</span></pre>
+  </div>
+
+  <!-- KC JS -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — JavaScript Basics</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>Which keyword declares a variable whose value CANNOT be reassigned?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','jb1')"><span class="opt-l">A</span><code>let</code></div>
+        <div class="mcq-opt" onclick="mc(this,'c','jb1')"><span class="opt-l">B</span><code>const</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','jb1')"><span class="opt-l">C</span><code>var</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','jb1')"><span class="opt-l">D</span><code>fixed</code></div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Where does JavaScript code run?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','jb2')"><span class="opt-l">A</span>On the web server</div>
+        <div class="mcq-opt" onclick="mc(this,'c','jb2')"><span class="opt-l">B</span>In the user's browser (client-side)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','jb2')"><span class="opt-l">C</span>In the database server</div>
+        <div class="mcq-opt" onclick="mc(this,'w','jb2')"><span class="opt-l">D</span>In a separate virtual machine</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>What does <code>console.log()</code> do?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','jb3')"><span class="opt-l">A</span>Shows a popup box with a message</div>
+        <div class="mcq-opt" onclick="mc(this,'c','jb3')"><span class="opt-l">B</span>Prints output to the browser developer console</div>
+        <div class="mcq-opt" onclick="mc(this,'w','jb3')"><span class="opt-l">C</span>Writes text directly into the HTML document</div>
+        <div class="mcq-opt" onclick="mc(this,'w','jb3')"><span class="opt-l">D</span>Sends a log to the server</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     11.5.3.4 — CONNECT A DATABASE
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo_534">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge db-badge">LO 4</div>
+      <div class="lo-code-row"><span class="lo-code">11.5.3.4</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Use Script Language to Connect a Database</h2>
+      <p>Establishing a connection between PHP and a MySQL database</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Describe the three-tier web architecture: client → server → database</li>
+    <li>Identify the four connection parameters: host, username, password, database name</li>
+    <li>Write a PHP script to open a database connection and check for errors</li>
+    <li>Close the connection safely when finished</li>
+    <li>Explain why database credentials must never appear in client-side code</li>
+  </ul></div>
+
+  <div class="card both-card">
+    <h3><span class="icon">🏗️</span>Three-Tier Web Architecture</h3>
+    <p class="theory-p">Database-driven websites use three separate layers. Understanding which layer does what is fundamental to all back-end development.</p>
+    <div class="compare-2">
+      <div class="cbox php-box"><h4>🖥️ Tier 1 — Client (Browser)</h4><ul>
+        <li>HTML, CSS, JavaScript</li>
+        <li>What the user sees and interacts with</li>
+        <li>Sends HTTP requests to the server</li>
+        <li>Receives HTML back and displays it</li>
+      </ul></div>
+      <div class="cbox php-box"><h4>⚙️ Tier 2 — Application Server</h4><ul>
+        <li>PHP script running on the server</li>
+        <li>Receives requests from the browser</li>
+        <li>Connects to and queries the database</li>
+        <li>Builds an HTML page and sends it back</li>
+      </ul></div>
+    </div>
+    <div class="cbox good-box" style="margin:.9rem 0;"><h4>🗄️ Tier 3 — Database Server (MySQL)</h4><ul>
+      <li>Stores all data in organised tables</li>
+      <li>Receives SQL queries from the PHP script</li>
+      <li>Returns query results (rows of data)</li>
+      <li>Only the PHP server can talk to it — never the browser</li>
+    </ul></div>
+    <div class="callout info"><div class="callout-label">📋 The Request Journey</div>
+    1 → User clicks a button in the browser<br>
+    2 → Browser sends an HTTP request to the web server<br>
+    3 → PHP script runs on the server<br>
+    4 → PHP connects to MySQL and sends a SQL query<br>
+    5 → MySQL returns the data rows<br>
+    6 → PHP builds an HTML page containing the data<br>
+    7 → Server sends the finished HTML back to the browser<br>
+    8 → Browser displays the page</div>
+  </div>
+
+  <div class="card php-card">
+    <h3><span class="icon">🔑</span>Connection Parameters</h3>
+    <p class="theory-p">To connect to a database, PHP needs exactly four pieces of information:</p>
+    <table class="ref-table">
+      <tr><th class="php-th">Parameter</th><th class="php-th">What it means</th><th class="php-th">Typical value</th></tr>
+      <tr><td>$host</td><td>The server where MySQL is running</td><td><code>"localhost"</code> (same machine)</td></tr>
+      <tr><td>$username</td><td>The MySQL account name</td><td><code>"root"</code> (for development)</td></tr>
+      <tr><td>$password</td><td>The MySQL account password</td><td><code>"yourPassword"</code></td></tr>
+      <tr><td>$dbname</td><td>The specific database to use</td><td><code>"school_db"</code></td></tr>
+    </table>
+  </div>
+
+  <div class="card php-card">
+    <h3><span class="icon">🔌</span>Opening a Connection — mysqli_connect()</h3>
+    <p class="theory-p">PHP's <span class="key-term purple">MySQLi</span> (MySQL Improved) extension provides the functions we need. The function <code class="php">mysqli_connect()</code> attempts to open a connection. If it fails, it returns <code>false</code> — always check this.</p>
+<pre><span class="php-open">&lt;?php</span>
+<span class="cm">// ── Step 1: Define connection parameters ─────────────</span>
+<span class="var">$host</span>     = <span class="str">"localhost"</span>;
+<span class="var">$username</span> = <span class="str">"root"</span>;
+<span class="var">$password</span> = <span class="str">"mySecretPass"</span>;
+<span class="var">$dbname</span>   = <span class="str">"school_db"</span>;
+
+<span class="cm">// ── Step 2: Open the connection ───────────────────────</span>
+<span class="var">$conn</span> = <span class="fn">mysqli_connect</span>(<span class="var">$host</span>, <span class="var">$username</span>, <span class="var">$password</span>, <span class="var">$dbname</span>);
+
+<span class="cm">// ── Step 3: Check the connection succeeded ────────────</span>
+<span class="kw">if</span> (!<span class="var">$conn</span>) {
+    <span class="cm">// die() prints a message and stops the script</span>
+    <span class="fn">die</span>(<span class="str">"Connection failed: "</span> . <span class="fn">mysqli_connect_error</span>());
+}
+
+<span class="fn">echo</span> <span class="str">"Connected to MySQL successfully!"</span>;
+
+<span class="cm">// ── ... do database work here ... ──────────────────────</span>
+
+<span class="cm">// ── Step 4: Close the connection when done ────────────</span>
+<span class="fn">mysqli_close</span>(<span class="var">$conn</span>);
+<span class="php-open">?&gt;</span></pre>
+
+    <div class="callout tip"><div class="callout-label">💡 Reuse the Connection — config.php Pattern</div>
+    In real projects, put your connection code in a separate file called <strong>config.php</strong> and include it at the top of every page that needs the database:<br>
+    <code>&lt;?php include 'config.php'; ?&gt;</code><br>
+    This way you only need to change the credentials in one place.</div>
+  </div>
+
+  <div class="card php-card">
+    <h3><span class="icon">🔒</span>Security: Credentials and Separation</h3>
+    <div class="callout danger"><div class="callout-label">🔴 Critical Security Rule</div>
+    <strong>NEVER put database credentials in any file the browser can read.</strong> JavaScript files, HTML files, and anything the user downloads is public. A PHP file is processed by the server — the user only receives the output HTML, never the PHP source code.<br><br>
+    Bad practice: <code>var dbPass = "secret123";</code> in a .js file — anyone can read this.<br>
+    Good practice: <code>$password = "secret123";</code> in a .php config file on the server — invisible to users.</div>
+
+    <div class="compare-2">
+      <div class="cbox bad-box"><h4>❌ Wrong — Credentials in JavaScript</h4><ul>
+        <li>JavaScript is downloaded by the browser</li>
+        <li>Anyone can View Source to read it</li>
+        <li>Attacker can access your database directly</li>
+        <li>Never connect to MySQL from JavaScript</li>
+      </ul></div>
+      <div class="cbox good-box"><h4>✅ Right — Credentials in PHP only</h4><ul>
+        <li>PHP runs on the server, never sent to browser</li>
+        <li>Store in a config.php file</li>
+        <li>PHP connects to MySQL on behalf of the user</li>
+        <li>User only ever receives safe HTML output</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — 11.5.3.4 DB Connect</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>What are the FOUR parameters required by mysqli_connect()?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','dc1')"><span class="opt-l">A</span>URL, port, table name, query</div>
+        <div class="mcq-opt" onclick="mc(this,'c','dc1')"><span class="opt-l">B</span>Host, username, password, database name</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dc1')"><span class="opt-l">C</span>Host, database name, query, charset</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dc1')"><span class="opt-l">D</span>Username, email, password, database name</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Which PHP function stops the script and prints a message — used when a connection fails?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','dc2')"><span class="opt-l">A</span>exit_error()</div>
+        <div class="mcq-opt" onclick="mc(this,'c','dc2')"><span class="opt-l">B</span>die()</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dc2')"><span class="opt-l">C</span>stop()</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dc2')"><span class="opt-l">D</span>break()</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>Why should you NEVER put database credentials in a JavaScript file?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','dc3')"><span class="opt-l">A</span>JavaScript cannot store text values</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dc3')"><span class="opt-l">B</span>JavaScript files run too slowly to connect to databases</div>
+        <div class="mcq-opt" onclick="mc(this,'c','dc3')"><span class="opt-l">C</span>JavaScript files are downloaded by the browser and can be read by anyone using View Source</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dc3')"><span class="opt-l">D</span>MySQL does not support connections from JavaScript</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Database Connection</span><span class="exam-marks">8 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Describe the three tiers of a database-driven web application and the role of each tier. [3]</div>
+    <textarea class="answer-input" placeholder="Tier 1 — Client: ...&#10;Tier 2 — Server: ...&#10;Tier 3 — Database: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Write the PHP code to connect to a MySQL database with the following details: host = "localhost", user = "admin", password = "pass123", database = "students_db". Include error handling. [3]</div>
+    <textarea class="answer-input code-ans" style="min-height:120px;" placeholder="&lt;?php&#10;$host = ...&#10;$conn = mysqli_connect(...)&#10;if (!$conn) { die(...) }&#10;?&gt;"></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>A student places their database password inside a JavaScript file. Explain why this is a serious security problem and how it should be fixed. [2]</div>
+    <textarea class="answer-input" placeholder="This is a problem because...&#10;The fix is..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Client/browser: displays HTML page, sends HTTP requests [1]; Application/server runs PHP scripts that process logic and connect to the database [1]; Database stores data in tables, responds to SQL queries [1]</li>
+      <li>(b) Four variables with correct values [$host, $username, $password, $dbname] [1]; mysqli_connect() called with all four variables [1]; if(!$conn) check with die() and mysqli_connect_error() [1]</li>
+      <li>(c) JavaScript files are downloaded to the browser and can be viewed by anyone using "View Source" [1]; the fix is to move credentials into a PHP file (e.g. config.php) which runs on the server and is never sent to the browser [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     11.5.3.5 — WORK WITH DATABASES
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo_535">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge db-badge">LO 5</div>
+      <div class="lo-code-row"><span class="lo-code">11.5.3.5</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Use Script Language to Work with Databases</h2>
+      <p>SELECT, INSERT, UPDATE, DELETE — the four core SQL operations via PHP</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Execute a SELECT query and loop through results to display data in HTML</li>
+    <li>Use INSERT to add new records from an HTML form</li>
+    <li>Use UPDATE to modify existing records</li>
+    <li>Use DELETE to remove records</li>
+    <li>Explain SQL injection and use prepared statements to prevent it</li>
+    <li>Build a complete CRUD (Create, Read, Update, Delete) mini-application</li>
+  </ul></div>
+
+  <div class="card php-card">
+    <h3><span class="icon">🔍</span>SELECT — Reading Data</h3>
+    <p class="theory-p">After connecting, use <code class="php">mysqli_query()</code> to run any SQL statement. For SELECT queries it returns a <strong>result set</strong> object. Use <code class="php">mysqli_fetch_assoc()</code> inside a while loop to process each row as an associative array.</p>
+<pre><span class="php-open">&lt;?php</span>
+<span class="cm">// Assumes $conn is already created (from config.php)</span>
+
+<span class="cm">// ── Run a SELECT query ────────────────────────────────</span>
+<span class="var">$sql</span>    = <span class="str">"SELECT id, name, score, grade FROM students ORDER BY name ASC"</span>;
+<span class="var">$result</span> = <span class="fn">mysqli_query</span>(<span class="var">$conn</span>, <span class="var">$sql</span>);
+
+<span class="cm">// ── Check if any rows came back ───────────────────────</span>
+<span class="kw">if</span> (<span class="fn">mysqli_num_rows</span>(<span class="var">$result</span>) > <span class="num">0</span>) {
+
+    <span class="cm">// Build an HTML table</span>
+    <span class="fn">echo</span> <span class="str">"&lt;table border='1'&gt;"</span>;
+    <span class="fn">echo</span> <span class="str">"&lt;tr&gt;&lt;th&gt;ID&lt;/th&gt;&lt;th&gt;Name&lt;/th&gt;&lt;th&gt;Score&lt;/th&gt;&lt;th&gt;Grade&lt;/th&gt;&lt;/tr&gt;"</span>;
+
+    <span class="cm">// ── Loop through every row ────────────────────────</span>
+    <span class="kw">while</span> (<span class="var">$row</span> = <span class="fn">mysqli_fetch_assoc</span>(<span class="var">$result</span>)) {
+        <span class="cm">// $row is an associative array: $row["column_name"]</span>
+        <span class="fn">echo</span> <span class="str">"&lt;tr&gt;"</span>;
+        <span class="fn">echo</span> <span class="str">"&lt;td&gt;"</span> . <span class="var">$row</span>[<span class="str">"id"</span>]    . <span class="str">"&lt;/td&gt;"</span>;
+        <span class="fn">echo</span> <span class="str">"&lt;td&gt;"</span> . <span class="var">$row</span>[<span class="str">"name"</span>]  . <span class="str">"&lt;/td&gt;"</span>;
+        <span class="fn">echo</span> <span class="str">"&lt;td&gt;"</span> . <span class="var">$row</span>[<span class="str">"score"</span>] . <span class="str">"&lt;/td&gt;"</span>;
+        <span class="fn">echo</span> <span class="str">"&lt;td&gt;"</span> . <span class="var">$row</span>[<span class="str">"grade"</span>] . <span class="str">"&lt;/td&gt;"</span>;
+        <span class="fn">echo</span> <span class="str">"&lt;/tr&gt;"</span>;
+    }
+    <span class="fn">echo</span> <span class="str">"&lt;/table&gt;"</span>;
+
+} <span class="kw">else</span> {
+    <span class="fn">echo</span> <span class="str">"&lt;p&gt;No students found in the database.&lt;/p&gt;"</span>;
+}
+<span class="php-open">?&gt;</span></pre>
+  </div>
+
+  <div class="card php-card">
+    <h3><span class="icon">⚠️</span>SQL Injection — The Threat and the Solution</h3>
+    <p class="theory-p"><span class="key-term red">SQL injection</span> happens when user-supplied text is inserted directly into a SQL query string. An attacker can type SQL code as their "input" and hijack the query.</p>
+<pre class="bad"><span class="cm">// ❌ DANGEROUS — NEVER do this with user input</span>
+<span class="var">$name</span> = <span class="var">$_POST</span>[<span class="str">"name"</span>];   <span class="cm">// attacker enters: ' OR '1'='1</span>
+<span class="var">$sql</span>  = <span class="str">"SELECT * FROM students WHERE name='$name'"</span>;
+<span class="cm">// Query becomes: SELECT * FROM students WHERE name='' OR '1'='1'</span>
+<span class="cm">// '1'='1' is always true → returns EVERY row in the table!</span></pre>
+
+    <p class="theory-p">The solution is <span class="key-term purple">prepared statements</span> (parameterised queries). Instead of building the query string with user data, you write the query with <strong>placeholders</strong> (<code>?</code>) and bind the real values separately. MySQL then treats the user data as <em>data only</em> — never as SQL code.</p>
+<pre class="good"><span class="cm">// ✅ SAFE — Prepared statement with bound parameters</span>
+<span class="php-open">&lt;?php</span>
+
+<span class="cm">// Step 1: Prepare the statement (with ? placeholders)</span>
+<span class="var">$stmt</span> = <span class="fn">mysqli_prepare</span>(<span class="var">$conn</span>,
+    <span class="str">"SELECT * FROM students WHERE name = ? AND grade = ?"</span>
+);
+
+<span class="cm">// Step 2: Bind values to the placeholders</span>
+<span class="cm">// "si" means: first param is string (s), second is integer (i)</span>
+<span class="fn">mysqli_stmt_bind_param</span>(<span class="var">$stmt</span>, <span class="str">"si"</span>, <span class="var">$name</span>, <span class="var">$grade</span>);
+
+<span class="cm">// Step 3: Execute the statement</span>
+<span class="fn">mysqli_stmt_execute</span>(<span class="var">$stmt</span>);
+
+<span class="cm">// Step 4: Get the result set</span>
+<span class="var">$result</span> = <span class="fn">mysqli_stmt_get_result</span>(<span class="var">$stmt</span>);
+
+<span class="cm">// Step 5: Loop through rows as normal</span>
+<span class="kw">while</span> (<span class="var">$row</span> = <span class="fn">mysqli_fetch_assoc</span>(<span class="var">$result</span>)) {
+    <span class="fn">echo</span> <span class="var">$row</span>[<span class="str">"name"</span>] . <span class="str">"&lt;br&gt;"</span>;
+}
+<span class="php-open">?&gt;</span></pre>
+    <div class="callout warn"><div class="callout-label">⚠️ Type Codes for bind_param</div>
+    <code>s</code> — string &nbsp;&nbsp; <code>i</code> — integer &nbsp;&nbsp; <code>d</code> — double (float) &nbsp;&nbsp; <code>b</code> — blob<br>
+    The string "ssi" means: first param string, second string, third integer.</div>
+  </div>
+
+  <div class="card php-card">
+    <h3><span class="icon">➕</span>INSERT — Adding New Records from a Form</h3>
+<pre><span class="php-open">&lt;?php</span>
+<span class="cm">// Receive and sanitise form data</span>
+<span class="var">$name</span>  = <span class="fn">htmlspecialchars</span>(<span class="fn">trim</span>(<span class="var">$_POST</span>[<span class="str">"name"</span>]));
+<span class="var">$score</span> = (<span class="kw">int</span>) <span class="var">$_POST</span>[<span class="str">"score"</span>];
+
+<span class="cm">// Prepare an INSERT statement</span>
+<span class="var">$stmt</span> = <span class="fn">mysqli_prepare</span>(<span class="var">$conn</span>,
+    <span class="str">"INSERT INTO students (name, score) VALUES (?, ?)"</span>
+);
+<span class="fn">mysqli_stmt_bind_param</span>(<span class="var">$stmt</span>, <span class="str">"si"</span>, <span class="var">$name</span>, <span class="var">$score</span>);
+
+<span class="kw">if</span> (<span class="fn">mysqli_stmt_execute</span>(<span class="var">$stmt</span>)) {
+    <span class="fn">echo</span> <span class="str">"Student added successfully!"</span>;
+    <span class="fn">echo</span> <span class="str">"New record ID: "</span> . <span class="fn">mysqli_insert_id</span>(<span class="var">$conn</span>); <span class="cm">// auto-increment ID</span>
+} <span class="kw">else</span> {
+    <span class="fn">echo</span> <span class="str">"Error: "</span> . <span class="fn">mysqli_error</span>(<span class="var">$conn</span>);
+}
+<span class="fn">mysqli_stmt_close</span>(<span class="var">$stmt</span>);
+<span class="php-open">?&gt;</span></pre>
+  </div>
+
+  <div class="card php-card">
+    <h3><span class="icon">✏️</span>UPDATE — Modifying Records</h3>
+<pre><span class="php-open">&lt;?php</span>
+<span class="var">$newScore</span>  = (<span class="kw">int</span>) <span class="var">$_POST</span>[<span class="str">"score"</span>];
+<span class="var">$studentId</span> = (<span class="kw">int</span>) <span class="var">$_POST</span>[<span class="str">"id"</span>];
+
+<span class="var">$stmt</span> = <span class="fn">mysqli_prepare</span>(<span class="var">$conn</span>,
+    <span class="str">"UPDATE students SET score = ? WHERE id = ?"</span>
+);
+<span class="fn">mysqli_stmt_bind_param</span>(<span class="var">$stmt</span>, <span class="str">"ii"</span>, <span class="var">$newScore</span>, <span class="var">$studentId</span>);
+
+<span class="kw">if</span> (<span class="fn">mysqli_stmt_execute</span>(<span class="var">$stmt</span>)) {
+    <span class="fn">echo</span> <span class="str">"Score updated!"</span>;
+} <span class="kw">else</span> {
+    <span class="fn">echo</span> <span class="str">"Error: "</span> . <span class="fn">mysqli_error</span>(<span class="var">$conn</span>);
+}
+<span class="php-open">?&gt;</span></pre>
+  </div>
+
+  <div class="card php-card">
+    <h3><span class="icon">🗑️</span>DELETE — Removing Records</h3>
+<pre><span class="php-open">&lt;?php</span>
+<span class="var">$studentId</span> = (<span class="kw">int</span>) <span class="var">$_POST</span>[<span class="str">"id"</span>];
+
+<span class="var">$stmt</span> = <span class="fn">mysqli_prepare</span>(<span class="var">$conn</span>,
+    <span class="str">"DELETE FROM students WHERE id = ?"</span>
+);
+<span class="fn">mysqli_stmt_bind_param</span>(<span class="var">$stmt</span>, <span class="str">"i"</span>, <span class="var">$studentId</span>);
+
+<span class="kw">if</span> (<span class="fn">mysqli_stmt_execute</span>(<span class="var">$stmt</span>)) {
+    <span class="var">$affected</span> = <span class="fn">mysqli_stmt_affected_rows</span>(<span class="var">$stmt</span>);
+    <span class="fn">echo</span> <span class="str">"$affected row(s) deleted."</span>;
+} <span class="kw">else</span> {
+    <span class="fn">echo</span> <span class="str">"Error: "</span> . <span class="fn">mysqli_error</span>(<span class="var">$conn</span>);
+}
+<span class="php-open">?&gt;</span></pre>
+    <div class="callout danger"><div class="callout-label">🔴 DELETE Without WHERE</div>
+    Writing <code>DELETE FROM students</code> with no WHERE clause deletes <strong>every row</strong> in the table. Always specify which record(s) to delete using a WHERE condition, typically the primary key (id).</div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — 11.5.3.5 DB Work</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>What does mysqli_fetch_assoc() return?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','dw1')"><span class="opt-l">A</span>The number of rows in the result</div>
+        <div class="mcq-opt" onclick="mc(this,'c','dw1')"><span class="opt-l">B</span>The next row from the result set as an associative array (key = column name)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dw1')"><span class="opt-l">C</span>A count of affected rows</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dw1')"><span class="opt-l">D</span>The last inserted record's ID</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>In mysqli_stmt_bind_param($stmt, "si", $name, $score), what does "si" mean?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','dw2')"><span class="opt-l">A</span>Both parameters are strings</div>
+        <div class="mcq-opt" onclick="mc(this,'c','dw2')"><span class="opt-l">B</span>First parameter is a string (s), second is an integer (i)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dw2')"><span class="opt-l">C</span>The statement uses SQL injection protection</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dw2')"><span class="opt-l">D</span>Second parameter is a string, first is an integer</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>An attacker types <code>' OR '1'='1</code> into a name field. Which approach prevents this attack?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','dw3')"><span class="opt-l">A</span>Checking that the input is not empty before using it</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dw3')"><span class="opt-l">B</span>Using htmlspecialchars() on the input</div>
+        <div class="mcq-opt" onclick="mc(this,'c','dw3')"><span class="opt-l">C</span>Using a prepared statement with ? placeholders and bind_param()</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dw3')"><span class="opt-l">D</span>Converting the input to uppercase before inserting</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Working with Databases</span><span class="exam-marks">10 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>A school uses a database table called <strong>students</strong> with columns: id, name, score, grade. Write PHP code (assuming $conn exists) to display all students in an HTML table, ordered by score descending. [4]</div>
+    <textarea class="answer-input code-ans" style="min-height:180px;" placeholder="$sql = &quot;SELECT ...&quot;&#10;$result = mysqli_query(...)&#10;while ($row = mysqli_fetch_assoc($result)) { ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Explain what SQL injection is, giving an example of how it can be carried out. [3]</div>
+    <textarea class="answer-input" placeholder="SQL injection is...&#10;Example: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Write PHP code to safely insert a new student using a prepared statement. The name and score come from $_POST. [3]</div>
+    <textarea class="answer-input code-ans" style="min-height:130px;" placeholder="$stmt = mysqli_prepare($conn, &quot;INSERT INTO students ...&quot;)&#10;mysqli_stmt_bind_param(...)..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Correct SELECT with ORDER BY score DESC [1]; mysqli_query() with $conn and $sql [1]; while loop with mysqli_fetch_assoc() [1]; table rows echoed with correct column names from $row array [1]</li>
+      <li>(b) SQL injection is when user input containing SQL code is inserted directly into a query string [1]; allowing the attacker to manipulate the query's logic [1]; example: entering <code>' OR '1'='1</code> causes the WHERE to always be true, returning all records [1]</li>
+      <li>(c) mysqli_prepare() with INSERT statement and ? placeholders [1]; mysqli_stmt_bind_param() with correct type string and variables [1]; mysqli_stmt_execute() with error check [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     11.5.3.6 — ALGORITHMIC STRUCTURES
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo_536">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge">LO 6</div>
+      <div class="lo-code-row"><span class="lo-code">11.5.3.6</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Use Various Algorithmic Structures in Script Language</h2>
+      <p>Selection, iteration, and functions — shown side-by-side in PHP and JavaScript</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Use if/elseif/else and switch in both PHP and JavaScript</li>
+    <li>Write for, while, and do-while loops in both languages</li>
+    <li>Define and call functions with parameters and return values in both languages</li>
+    <li>Use arrays and loop through them in both languages</li>
+    <li>Apply these structures to realistic web programming tasks</li>
+  </ul></div>
+
+  <div class="card both-card">
+    <h3><span class="icon">🔀</span>Selection — if / elseif / else</h3>
+    <p class="theory-p">Both languages use the same basic structure. Note the spelling difference: PHP uses <code class="php">elseif</code> (one word), JavaScript uses <code class="js">else if</code> (two words).</p>
+    <div class="lang-split">
+      <div class="lang-panel php-panel">
+        <h4><span class="lang-badge php-badge-small">PHP</span> if / elseif / else</h4>
+<pre style="background:#1a0A2E;color:#E0D0FF;margin:0;"><span class="php-open">&lt;?php</span>
+<span class="var">$score</span> = <span class="num">74</span>;
+
+<span class="kw">if</span> (<span class="var">$score</span> >= <span class="num">90</span>) {
+    <span class="fn">echo</span> <span class="str">"A"</span>;
+} <span class="kw">elseif</span> (<span class="var">$score</span> >= <span class="num">70</span>) {
+    <span class="fn">echo</span> <span class="str">"B"</span>;  <span class="cm">// ← runs</span>
+} <span class="kw">elseif</span> (<span class="var">$score</span> >= <span class="num">50</span>) {
+    <span class="fn">echo</span> <span class="str">"C"</span>;
+} <span class="kw">else</span> {
+    <span class="fn">echo</span> <span class="str">"F"</span>;
+}
+<span class="php-open">?&gt;</span></pre>
+      </div>
+      <div class="lang-panel js-panel">
+        <h4><span class="lang-badge js-badge-small">JS</span> if / else if / else</h4>
+<pre style="background:#1a1400;color:#FFF3D0;margin:0;"><span class="kw">let</span> <span class="var">score</span> = <span class="num">74</span>;
+
+<span class="kw">if</span> (<span class="var">score</span> >= <span class="num">90</span>) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"A"</span>);
+} <span class="kw">else if</span> (<span class="var">score</span> >= <span class="num">70</span>) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"B"</span>);  <span class="cm">// ← runs</span>
+} <span class="kw">else if</span> (<span class="var">score</span> >= <span class="num">50</span>) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"C"</span>);
+} <span class="kw">else</span> {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"F"</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="card both-card">
+    <h3><span class="icon">🔄</span>Switch Statement</h3>
+    <p class="theory-p">Switch is used when testing a single variable against multiple <em>exact</em> values. The <code>break</code> at the end of each case prevents "falling through" to the next case.</p>
+    <div class="lang-split">
+      <div class="lang-panel php-panel">
+        <h4><span class="lang-badge php-badge-small">PHP</span> switch</h4>
+<pre style="background:#1a0A2E;color:#E0D0FF;margin:0;"><span class="php-open">&lt;?php</span>
+<span class="var">$day</span> = <span class="str">"Monday"</span>;
+
+<span class="kw">switch</span> (<span class="var">$day</span>) {
+  <span class="kw">case</span> <span class="str">"Monday"</span>:
+    <span class="fn">echo</span> <span class="str">"Start of week"</span>;
+    <span class="kw">break</span>;
+  <span class="kw">case</span> <span class="str">"Friday"</span>:
+    <span class="fn">echo</span> <span class="str">"End of week"</span>;
+    <span class="kw">break</span>;
+  <span class="kw">default</span>:
+    <span class="fn">echo</span> <span class="str">"Midweek"</span>;
+}
+<span class="php-open">?&gt;</span></pre>
+      </div>
+      <div class="lang-panel js-panel">
+        <h4><span class="lang-badge js-badge-small">JS</span> switch</h4>
+<pre style="background:#1a1400;color:#FFF3D0;margin:0;"><span class="kw">const</span> <span class="var">day</span> = <span class="str">"Monday"</span>;
+
+<span class="kw">switch</span> (<span class="var">day</span>) {
+  <span class="kw">case</span> <span class="str">"Monday"</span>:
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Start of week"</span>);
+    <span class="kw">break</span>;
+  <span class="kw">case</span> <span class="str">"Friday"</span>:
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"End of week"</span>);
+    <span class="kw">break</span>;
+  <span class="kw">default</span>:
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Midweek"</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="card both-card">
+    <h3><span class="icon">🔁</span>Loops — for / while / foreach/for-of</h3>
+    <div class="lang-split">
+      <div class="lang-panel php-panel">
+        <h4><span class="lang-badge php-badge-small">PHP</span> Loops</h4>
+<pre style="background:#1a0A2E;color:#E0D0FF;margin:0;font-size:11.5px;"><span class="php-open">&lt;?php</span>
+<span class="cm">// for — known count</span>
+<span class="kw">for</span> (<span class="var">$i</span>=<span class="num">1</span>; <span class="var">$i</span><=<span class="num">5</span>; <span class="var">$i</span>++) {
+    <span class="fn">echo</span> <span class="str">"$i "</span>;
+}
+<span class="cm">// Output: 1 2 3 4 5</span>
+
+<span class="cm">// while — condition-controlled</span>
+<span class="var">$n</span> = <span class="num">1</span>;
+<span class="kw">while</span> (<span class="var">$n</span> <= <span class="num">3</span>) {
+    <span class="fn">echo</span> <span class="str">"Row $n &lt;br&gt;"</span>;
+    <span class="var">$n</span>++;
+}
+
+<span class="cm">// foreach — best for arrays</span>
+<span class="var">$names</span> = [<span class="str">"Ali"</span>, <span class="str">"Bob"</span>, <span class="str">"Cam"</span>];
+<span class="kw">foreach</span> (<span class="var">$names</span> <span class="kw">as</span> <span class="var">$name</span>) {
+    <span class="fn">echo</span> <span class="str">"&lt;li&gt;$name&lt;/li&gt;"</span>;
+}
+
+<span class="cm">// do-while — runs at LEAST once</span>
+<span class="var">$x</span> = <span class="num">10</span>;
+<span class="kw">do</span> {
+    <span class="fn">echo</span> <span class="str">"$x "</span>;
+    <span class="var">$x</span>++;
+} <span class="kw">while</span> (<span class="var">$x</span> < <span class="num">10</span>);
+<span class="cm">// Prints 10 once (condition fails, but body ran first)</span>
+<span class="php-open">?&gt;</span></pre>
+      </div>
+      <div class="lang-panel js-panel">
+        <h4><span class="lang-badge js-badge-small">JS</span> Loops</h4>
+<pre style="background:#1a1400;color:#FFF3D0;margin:0;font-size:11.5px;"><span class="cm">// for — known count</span>
+<span class="kw">for</span> (<span class="kw">let</span> <span class="var">i</span>=<span class="num">1</span>; <span class="var">i</span><=<span class="num">5</span>; <span class="var">i</span>++) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">i</span>);
+}
+<span class="cm">// Output: 1 2 3 4 5</span>
+
+<span class="cm">// while — condition-controlled</span>
+<span class="kw">let</span> <span class="var">n</span> = <span class="num">1</span>;
+<span class="kw">while</span> (<span class="var">n</span> <= <span class="num">3</span>) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Row "</span> + <span class="var">n</span>);
+    <span class="var">n</span>++;
+}
+
+<span class="cm">// for...of — best for arrays</span>
+<span class="kw">const</span> <span class="var">names</span> = [<span class="str">"Ali"</span>, <span class="str">"Bob"</span>, <span class="str">"Cam"</span>];
+<span class="kw">for</span> (<span class="kw">const</span> <span class="var">name</span> <span class="kw">of</span> <span class="var">names</span>) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">name</span>);
+}
+
+<span class="cm">// do-while — runs at LEAST once</span>
+<span class="kw">let</span> <span class="var">x</span> = <span class="num">10</span>;
+<span class="kw">do</span> {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">x</span>);
+    <span class="var">x</span>++;
+} <span class="kw">while</span> (<span class="var">x</span> < <span class="num">10</span>);
+<span class="cm">// Prints 10 once</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="card both-card">
+    <h3><span class="icon">🧩</span>Functions — Side by Side</h3>
+    <div class="lang-split">
+      <div class="lang-panel php-panel">
+        <h4><span class="lang-badge php-badge-small">PHP</span> Functions</h4>
+<pre style="background:#1a0A2E;color:#E0D0FF;margin:0;font-size:11.5px;"><span class="php-open">&lt;?php</span>
+<span class="cm">// Definition</span>
+<span class="kw">function</span> <span class="fn">calcArea</span>(<span class="var">$width</span>, <span class="var">$height</span>) {
+    <span class="kw">return</span> <span class="var">$width</span> * <span class="var">$height</span>;
+}
+
+<span class="cm">// Call</span>
+<span class="var">$area</span> = <span class="fn">calcArea</span>(<span class="num">5</span>, <span class="num">3</span>);
+<span class="fn">echo</span> <span class="str">"Area: $area"</span>;   <span class="cm">// Area: 15</span>
+
+<span class="cm">// Default parameter</span>
+<span class="kw">function</span> <span class="fn">greet</span>(<span class="var">$name</span> = <span class="str">"Guest"</span>) {
+    <span class="fn">echo</span> <span class="str">"Hi, $name!"</span>;
+}
+<span class="fn">greet</span>();           <span class="cm">// Hi, Guest!</span>
+<span class="fn">greet</span>(<span class="str">"Alice"</span>);   <span class="cm">// Hi, Alice!</span>
+
+<span class="cm">// Function returning array</span>
+<span class="kw">function</span> <span class="fn">minMax</span>(<span class="var">$arr</span>) {
+    <span class="kw">return</span> [<span class="fn">min</span>(<span class="var">$arr</span>), <span class="fn">max</span>(<span class="var">$arr</span>)];
+}
+[<span class="var">$lo</span>, <span class="var">$hi</span>] = <span class="fn">minMax</span>([<span class="num">3</span>,<span class="num">1</span>,<span class="num">7</span>,<span class="num">4</span>]);
+<span class="fn">echo</span> <span class="str">"$lo – $hi"</span>;  <span class="cm">// 1 – 7</span>
+<span class="php-open">?&gt;</span></pre>
+      </div>
+      <div class="lang-panel js-panel">
+        <h4><span class="lang-badge js-badge-small">JS</span> Functions</h4>
+<pre style="background:#1a1400;color:#FFF3D0;margin:0;font-size:11.5px;"><span class="cm">// Declaration</span>
+<span class="kw">function</span> <span class="fn">calcArea</span>(<span class="var">width</span>, <span class="var">height</span>) {
+    <span class="kw">return</span> <span class="var">width</span> * <span class="var">height</span>;
+}
+
+<span class="cm">// Call</span>
+<span class="kw">const</span> <span class="var">area</span> = <span class="fn">calcArea</span>(<span class="num">5</span>, <span class="num">3</span>);
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Area: "</span> + <span class="var">area</span>);  <span class="cm">// 15</span>
+
+<span class="cm">// Default parameter</span>
+<span class="kw">function</span> <span class="fn">greet</span>(<span class="var">name</span> = <span class="str">"Guest"</span>) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">`Hi, ${name}!`</span>);
+}
+<span class="fn">greet</span>();           <span class="cm">// Hi, Guest!</span>
+<span class="fn">greet</span>(<span class="str">"Alice"</span>);   <span class="cm">// Hi, Alice!</span>
+
+<span class="cm">// Arrow function shorthand</span>
+<span class="kw">const</span> <span class="fn">square</span> = <span class="var">n</span> => <span class="var">n</span> * <span class="var">n</span>;
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="fn">square</span>(<span class="num">7</span>));  <span class="cm">// 49</span>
+
+<span class="cm">// Function returning array</span>
+<span class="kw">const</span> <span class="fn">minMax</span> = <span class="var">arr</span> => [
+    <span class="var">Math</span>.<span class="fn">min</span>(...<span class="var">arr</span>),
+    <span class="var">Math</span>.<span class="fn">max</span>(...<span class="var">arr</span>)
+];
+<span class="kw">const</span> [<span class="var">lo</span>, <span class="var">hi</span>] = <span class="fn">minMax</span>([<span class="num">3</span>,<span class="num">1</span>,<span class="num">7</span>,<span class="num">4</span>]);
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="var">lo</span>, <span class="var">hi</span>);      <span class="cm">// 1 7</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — 11.5.3.6 Algorithmic Structures</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>What is the key difference between a while loop and a do-while loop?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','al1')"><span class="opt-l">A</span>while is faster; do-while is slower</div>
+        <div class="mcq-opt" onclick="mc(this,'c','al1')"><span class="opt-l">B</span>do-while always executes the body at least once; while checks the condition first and may never run</div>
+        <div class="mcq-opt" onclick="mc(this,'w','al1')"><span class="opt-l">C</span>while loops can only count up; do-while can count in any direction</div>
+        <div class="mcq-opt" onclick="mc(this,'w','al1')"><span class="opt-l">D</span>There is no difference — they produce identical behaviour</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>In PHP, what keyword is used to send a value back from a function to the code that called it?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','al2')"><span class="opt-l">A</span>output</div>
+        <div class="mcq-opt" onclick="mc(this,'w','al2')"><span class="opt-l">B</span>echo</div>
+        <div class="mcq-opt" onclick="mc(this,'c','al2')"><span class="opt-l">C</span>return</div>
+        <div class="mcq-opt" onclick="mc(this,'w','al2')"><span class="opt-l">D</span>send</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>Which loop type is MOST appropriate when iterating over every element of an array in PHP?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','al3')"><span class="opt-l">A</span>while</div>
+        <div class="mcq-opt" onclick="mc(this,'w','al3')"><span class="opt-l">B</span>do-while</div>
+        <div class="mcq-opt" onclick="mc(this,'c','al3')"><span class="opt-l">C</span>foreach</div>
+        <div class="mcq-opt" onclick="mc(this,'w','al3')"><span class="opt-l">D</span>switch</div>
+      </div>
+    </div>
+    <div class="gap-task">
+      <p class="gap-p">In PHP the keyword <input class="gap-input" id="g_al1"> is used to iterate over arrays. The <input class="gap-input" id="g_al2"> statement tests a variable against multiple exact values. A function that sends a result back uses the <input class="gap-input" id="g_al3"> keyword. In JavaScript the arrow function syntax uses <input class="gap-input" id="g_al4"> instead of the function keyword.</p>
+      <div class="wordbank">Word bank: <em>foreach / switch / return / =&gt;</em></div>
+      <button class="check-btn" onclick="checkGaps(['g_al1','g_al2','g_al3','g_al4'],['foreach','switch','return','=>'],'fb_al1')">✓ Check Answers</button>
+      <div class="feedback" id="fb_al1"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     11.5.3.7 — SCRIPT IN SITE DESIGN
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo_537">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge js-badge">LO 7</div>
+      <div class="lo-code-row"><span class="lo-code">11.5.3.7</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Use Script Language in Site Design</h2>
+      <p>JavaScript and the DOM — dynamically controlling structure, style, and content</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Explain what the DOM is and how JavaScript uses it</li>
+    <li>Select elements with getElementById, querySelector, and querySelectorAll</li>
+    <li>Change text content, HTML content, and CSS styles dynamically</li>
+    <li>Add and remove CSS classes to toggle visual states</li>
+    <li>Dynamically create, add, and remove HTML elements</li>
+    <li>Build dynamic navigation, tabs, and content sections</li>
+    <li>Validate form data with JavaScript before submission</li>
+  </ul></div>
+
+  <div class="card js-card">
+    <h3><span class="icon">🌳</span>The DOM — Document Object Model</h3>
+    <p class="theory-p">When the browser loads an HTML page it constructs a tree of objects — one object per element — called the <span class="key-term amber">DOM</span>. JavaScript can read and modify this tree <strong>without reloading the page</strong>. Change a DOM object and the page updates instantly in the browser.</p>
+<pre><span class="cm">// ── Selecting elements ────────────────────────────────</span>
+
+<span class="cm">// By ID — returns ONE element (or null if not found)</span>
+<span class="kw">const</span> <span class="var">header</span> = <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"mainHeader"</span>);
+
+<span class="cm">// By CSS selector — returns FIRST match</span>
+<span class="kw">const</span> <span class="var">firstBtn</span> = <span class="var">document</span>.<span class="fn">querySelector</span>(<span class="str">".btn"</span>);
+<span class="kw">const</span> <span class="var">nav</span>      = <span class="var">document</span>.<span class="fn">querySelector</span>(<span class="str">"nav"</span>);
+
+<span class="cm">// By CSS selector — returns ALL matches as a NodeList</span>
+<span class="kw">const</span> <span class="var">allBtns</span>  = <span class="var">document</span>.<span class="fn">querySelectorAll</span>(<span class="str">".btn"</span>);
+<span class="kw">const</span> <span class="var">allCards</span> = <span class="var">document</span>.<span class="fn">querySelectorAll</span>(<span class="str">".card"</span>);
+
+<span class="cm">// Loop over multiple elements</span>
+<span class="var">allBtns</span>.<span class="fn">forEach</span>(<span class="kw">function</span>(<span class="var">btn</span>) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">btn</span>.<span class="var">textContent</span>);
+});</pre>
+  </div>
+
+  <div class="card js-card">
+    <h3><span class="icon">✏️</span>Changing Content, Styles, and Classes</h3>
+<pre><span class="kw">const</span> <span class="var">box</span> = <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"infoBox"</span>);
+
+<span class="cm">// ── Text content (safe — no HTML tags) ───────────────</span>
+<span class="var">box</span>.<span class="var">textContent</span> = <span class="str">"Hello, World!"</span>;
+
+<span class="cm">// ── Inner HTML (allows HTML tags inside) ──────────────</span>
+<span class="var">box</span>.<span class="var">innerHTML</span> = <span class="str">"&lt;strong&gt;Bold text&lt;/strong&gt; and normal text"</span>;
+
+<span class="cm">// ── Change a single CSS property ─────────────────────</span>
+<span class="var">box</span>.<span class="var">style</span>.<span class="var">backgroundColor</span> = <span class="str">"#185FA5"</span>;
+<span class="var">box</span>.<span class="var">style</span>.<span class="var">color</span>           = <span class="str">"white"</span>;
+<span class="var">box</span>.<span class="var">style</span>.<span class="var">fontSize</span>        = <span class="str">"20px"</span>;
+<span class="var">box</span>.<span class="var">style</span>.<span class="var">display</span>         = <span class="str">"none"</span>;    <span class="cm">// hide</span>
+<span class="var">box</span>.<span class="var">style</span>.<span class="var">display</span>         = <span class="str">"block"</span>;   <span class="cm">// show</span>
+
+<span class="cm">// ── Manipulate CSS classes (better than inline style) ─</span>
+<span class="var">box</span>.<span class="var">classList</span>.<span class="fn">add</span>(<span class="str">"highlighted"</span>);    <span class="cm">// adds a class</span>
+<span class="var">box</span>.<span class="var">classList</span>.<span class="fn">remove</span>(<span class="str">"hidden"</span>);       <span class="cm">// removes a class</span>
+<span class="var">box</span>.<span class="var">classList</span>.<span class="fn">toggle</span>(<span class="str">"active"</span>);       <span class="cm">// adds if absent, removes if present</span>
+<span class="var">box</span>.<span class="var">classList</span>.<span class="fn">contains</span>(<span class="str">"active"</span>);    <span class="cm">// true/false — check if class exists</span>
+
+<span class="cm">// ── Get and change an attribute ───────────────────────</span>
+<span class="kw">let</span> <span class="var">src</span> = <span class="var">document</span>.<span class="fn">querySelector</span>(<span class="str">"img"</span>).<span class="fn">getAttribute</span>(<span class="str">"src"</span>);
+<span class="var">document</span>.<span class="fn">querySelector</span>(<span class="str">"img"</span>).<span class="fn">setAttribute</span>(<span class="str">"src"</span>, <span class="str">"newimage.jpg"</span>);</pre>
+  </div>
+
+  <div class="card js-card">
+    <h3><span class="icon">🔨</span>Creating and Removing Elements Dynamically</h3>
+<pre><span class="cm">// ── CREATE a new element ──────────────────────────────</span>
+<span class="kw">const</span> <span class="var">newPara</span> = <span class="var">document</span>.<span class="fn">createElement</span>(<span class="str">"p"</span>);
+<span class="var">newPara</span>.<span class="var">textContent</span> = <span class="str">"I was created by JavaScript!"</span>;
+<span class="var">newPara</span>.<span class="var">classList</span>.<span class="fn">add</span>(<span class="str">"dynamic-text"</span>);
+
+<span class="cm">// ── ADD it to the page ────────────────────────────────</span>
+<span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"container"</span>).<span class="fn">appendChild</span>(<span class="var">newPara</span>);
+
+<span class="cm">// ── REMOVE an element ─────────────────────────────────</span>
+<span class="kw">const</span> <span class="var">toDelete</span> = <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"removeMe"</span>);
+<span class="var">toDelete</span>.<span class="fn">remove</span>();
+
+<span class="cm">// ── Build a list dynamically from an array ────────────</span>
+<span class="kw">const</span> <span class="var">items</span> = [<span class="str">"Apple"</span>, <span class="str">"Banana"</span>, <span class="str">"Cherry"</span>];
+<span class="kw">const</span> <span class="var">ul</span>    = <span class="var">document</span>.<span class="fn">createElement</span>(<span class="str">"ul"</span>);
+
+<span class="var">items</span>.<span class="fn">forEach</span>(<span class="kw">function</span>(<span class="var">item</span>) {
+    <span class="kw">const</span> <span class="var">li</span>    = <span class="var">document</span>.<span class="fn">createElement</span>(<span class="str">"li"</span>);
+    <span class="var">li</span>.<span class="var">textContent</span> = <span class="var">item</span>;
+    <span class="var">ul</span>.<span class="fn">appendChild</span>(<span class="var">li</span>);
+});
+<span class="var">document</span>.<span class="fn">body</span>.<span class="fn">appendChild</span>(<span class="var">ul</span>);</pre>
+  </div>
+
+  <div class="card js-card">
+    <h3><span class="icon">🗂️</span>Tab Interface — A Complete Design Pattern</h3>
+    <p class="theory-p">Tabbed interfaces are one of the most common interactive design patterns. Clicking a tab button hides all panels and shows only the matching one. This is exactly the pattern used in this resource!</p>
+<pre><span class="cm">// HTML structure (in the HTML file):</span>
+<span class="cm">// &lt;div class="tabs"&gt;</span>
+<span class="cm">//   &lt;button class="tab-btn active" data-target="panel1"&gt;Tab 1&lt;/button&gt;</span>
+<span class="cm">//   &lt;button class="tab-btn"        data-target="panel2"&gt;Tab 2&lt;/button&gt;</span>
+<span class="cm">// &lt;/div&gt;</span>
+<span class="cm">// &lt;div id="panel1" class="panel active"&gt;Content 1&lt;/div&gt;</span>
+<span class="cm">// &lt;div id="panel2" class="panel"       &gt;Content 2&lt;/div&gt;</span>
+
+<span class="cm">// JavaScript logic:</span>
+<span class="kw">const</span> <span class="var">tabBtns</span>  = <span class="var">document</span>.<span class="fn">querySelectorAll</span>(<span class="str">".tab-btn"</span>);
+<span class="kw">const</span> <span class="var">panels</span>   = <span class="var">document</span>.<span class="fn">querySelectorAll</span>(<span class="str">".panel"</span>);
+
+<span class="var">tabBtns</span>.<span class="fn">forEach</span>(<span class="kw">function</span>(<span class="var">btn</span>) {
+    <span class="var">btn</span>.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, <span class="kw">function</span>() {
+
+        <span class="cm">// 1. Remove "active" from ALL buttons and panels</span>
+        <span class="var">tabBtns</span>.<span class="fn">forEach</span>(<span class="var">b</span> => <span class="var">b</span>.<span class="var">classList</span>.<span class="fn">remove</span>(<span class="str">"active"</span>));
+        <span class="var">panels</span>.<span class="fn">forEach</span>(<span class="var">p</span>  => <span class="var">p</span>.<span class="var">classList</span>.<span class="fn">remove</span>(<span class="str">"active"</span>));
+
+        <span class="cm">// 2. Mark THIS button as active</span>
+        <span class="kw">this</span>.<span class="var">classList</span>.<span class="fn">add</span>(<span class="str">"active"</span>);
+
+        <span class="cm">// 3. Show the matching panel</span>
+        <span class="kw">const</span> <span class="var">targetId</span> = <span class="kw">this</span>.<span class="fn">getAttribute</span>(<span class="str">"data-target"</span>);
+        <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="var">targetId</span>).<span class="var">classList</span>.<span class="fn">add</span>(<span class="str">"active"</span>);
+    });
+});</pre>
+  </div>
+
+  <div class="card js-card">
+    <h3><span class="icon">✅</span>JavaScript Form Validation Before Submission</h3>
+<pre><span class="cm">// Attach to form submit event — runs BEFORE data is sent</span>
+<span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"myForm"</span>)
+    .<span class="fn">addEventListener</span>(<span class="str">"submit"</span>, <span class="kw">function</span>(<span class="var">event</span>) {
+
+    <span class="kw">const</span> <span class="var">name</span>  = <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"name"</span>).<span class="var">value</span>.<span class="fn">trim</span>();
+    <span class="kw">const</span> <span class="var">email</span> = <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"email"</span>).<span class="var">value</span>.<span class="fn">trim</span>();
+    <span class="kw">const</span> <span class="var">age</span>   = <span class="fn">parseInt</span>(<span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"age"</span>).<span class="var">value</span>);
+    <span class="kw">const</span> <span class="var">errors</span> = <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"errorMsg"</span>);
+
+    <span class="var">errors</span>.<span class="var">innerHTML</span> = <span class="str">""</span>;  <span class="cm">// clear previous errors</span>
+    <span class="kw">let</span> <span class="var">isValid</span> = <span class="bool">true</span>;
+
+    <span class="kw">if</span> (<span class="var">name</span>.<span class="var">length</span> === <span class="num">0</span>) {
+        <span class="var">errors</span>.<span class="var">innerHTML</span> += <span class="str">"&lt;p&gt;Name is required.&lt;/p&gt;"</span>;
+        <span class="var">isValid</span> = <span class="bool">false</span>;
+    }
+    <span class="kw">if</span> (!<span class="var">email</span>.<span class="fn">includes</span>(<span class="str">"@"</span>) || !<span class="var">email</span>.<span class="fn">includes</span>(<span class="str">"."</span>)) {
+        <span class="var">errors</span>.<span class="var">innerHTML</span> += <span class="str">"&lt;p&gt;Enter a valid email.&lt;/p&gt;"</span>;
+        <span class="var">isValid</span> = <span class="bool">false</span>;
+    }
+    <span class="kw">if</span> (<span class="fn">isNaN</span>(<span class="var">age</span>) || <span class="var">age</span> < <span class="num">10</span> || <span class="var">age</span> > <span class="num">20</span>) {
+        <span class="var">errors</span>.<span class="var">innerHTML</span> += <span class="str">"&lt;p&gt;Age must be 10–20.&lt;/p&gt;"</span>;
+        <span class="var">isValid</span> = <span class="bool">false</span>;
+    }
+
+    <span class="kw">if</span> (!<span class="var">isValid</span>) {
+        <span class="var">event</span>.<span class="fn">preventDefault</span>();  <span class="cm">// STOP the form from submitting</span>
+    }
+});</pre>
+    <div class="callout warn"><div class="callout-label">⚠️ Client-Side Validation is NOT Enough</div>
+    JavaScript can be disabled by the user. Always validate again on the server (PHP) before trusting any data. Client-side validation improves <em>user experience</em>; server-side validation ensures <em>security</em>.</div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — 11.5.3.7 Site Design</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>What does document.querySelectorAll(".card") return?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','sd1')"><span class="opt-l">A</span>The first element with class "card"</div>
+        <div class="mcq-opt" onclick="mc(this,'c','sd1')"><span class="opt-l">B</span>A NodeList of ALL elements with class "card"</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sd1')"><span class="opt-l">C</span>An array of all elements on the page</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sd1')"><span class="opt-l">D</span>The element with id "card"</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>What does classList.toggle("active") do?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','sd2')"><span class="opt-l">A</span>Always adds the class "active"</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sd2')"><span class="opt-l">B</span>Always removes the class "active"</div>
+        <div class="mcq-opt" onclick="mc(this,'c','sd2')"><span class="opt-l">C</span>Adds the class if absent, removes it if present</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sd2')"><span class="opt-l">D</span>Checks if the class exists and returns true or false</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>Which method stops an HTML form from submitting when validation fails?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','sd3')"><span class="opt-l">A</span>event.stopPropagation()</div>
+        <div class="mcq-opt" onclick="mc(this,'c','sd3')"><span class="opt-l">B</span>event.preventDefault()</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sd3')"><span class="opt-l">C</span>form.cancel()</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sd3')"><span class="opt-l">D</span>return null</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Site Design with JavaScript</span><span class="exam-marks">9 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Explain what the DOM is and why JavaScript needs it to make web pages interactive. [2]</div>
+    <textarea class="answer-input" placeholder="The DOM is...&#10;JavaScript needs it because..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Write JavaScript to change the text of a &lt;p&gt; with id="welcome" to "Hello, Alice!", turn its background colour blue, and add the CSS class "highlighted". [3]</div>
+    <textarea class="answer-input code-ans" style="min-height:110px;" placeholder="const elem = document.getElementById('welcome');&#10;elem.textContent = ...&#10;elem.style...&#10;elem.classList..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Write JavaScript to dynamically create a &lt;li&gt; element containing the text "New Item", and append it to a &lt;ul&gt; with id="myList". [2]</div>
+    <textarea class="answer-input code-ans" style="min-height:90px;" placeholder="const li = document.createElement(...)..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>A developer relies entirely on JavaScript validation to prevent invalid form submissions. State ONE reason why this is insufficient. [1]</div>
+    <textarea class="answer-input" placeholder="This is insufficient because..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">e</span>What is the difference between element.textContent and element.innerHTML? [1]</div>
+    <textarea class="answer-input" placeholder="textContent...&#10;innerHTML..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) The DOM (Document Object Model) is a tree of objects the browser creates to represent every HTML element on the page [1]; JavaScript uses the DOM to read and modify elements — changing text, styles, and structure — without reloading the page [1]</li>
+      <li>(b) getElementById('welcome') [½]; .textContent = "Hello, Alice!" [1]; .style.backgroundColor = "blue" [½]; .classList.add("highlighted") [½] — accept minor syntax variations</li>
+      <li>(c) document.createElement("li") [½]; li.textContent = "New Item" [½]; document.getElementById("myList").appendChild(li) [1]</li>
+      <li>(d) Any one: users can disable JavaScript in the browser [1]; any data could then be submitted bypassing all validation [1]</li>
+      <li>(e) textContent sets/gets only plain text (HTML tags are treated as literal characters) [½]; innerHTML sets/gets the actual HTML markup, so tags like &lt;strong&gt; are rendered [½]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     11.5.3.8 — INTERACTIVITY
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo_538">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge js-badge">LO 8</div>
+      <div class="lo-code-row"><span class="lo-code">11.5.3.8</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Use Script Language to Provide Interactivity</h2>
+      <p>Events, event listeners, timers, and AJAX — making pages respond to users in real time</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Explain what an event is and describe the event-driven programming model</li>
+    <li>Use addEventListener() to respond to click, keyup, mouseover, change, and submit events</li>
+    <li>Use the event object to get information about what happened</li>
+    <li>Use setTimeout() and setInterval() for timed behaviour</li>
+    <li>Fetch data from a server asynchronously using fetch() (AJAX)</li>
+    <li>Build complete interactive features: counters, live search, image galleries</li>
+  </ul></div>
+
+  <div class="card js-card">
+    <h3><span class="icon">⚡</span>Events and addEventListener()</h3>
+    <p class="theory-p">An <span class="key-term amber">event</span> is anything that happens in the browser — a click, a keystroke, a page load, a mouse movement. <span class="key-term amber">addEventListener()</span> attaches a function (called a <strong>handler</strong> or <strong>callback</strong>) to an element that runs when a specific event occurs on it.</p>
+<pre><span class="cm">// Syntax: element.addEventListener("eventName", handlerFunction)</span>
+
+<span class="kw">const</span> <span class="var">btn</span> = <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"myBtn"</span>);
+
+<span class="cm">// ── Anonymous function handler ────────────────────────</span>
+<span class="var">btn</span>.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, <span class="kw">function</span>() {
+    <span class="fn">alert</span>(<span class="str">"Button clicked!"</span>);
+});
+
+<span class="cm">// ── Arrow function handler ────────────────────────────</span>
+<span class="var">btn</span>.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, () => {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Clicked!"</span>);
+});
+
+<span class="cm">// ── Named function handler (reusable) ─────────────────</span>
+<span class="kw">function</span> <span class="fn">handleClick</span>() {
+    <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"status"</span>).<span class="var">textContent</span> = <span class="str">"Clicked!"</span>;
+}
+<span class="var">btn</span>.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, <span class="fn">handleClick</span>);
+<span class="cm">// Note: no parentheses — we pass the function, not call it!</span></pre>
+    <div class="callout tip"><div class="callout-label">💡 addEventListener vs onclick attribute</div>
+    Using <code>element.addEventListener()</code> in a script file is preferred over writing <code>onclick="..."</code> directly in the HTML tag. It keeps JavaScript separate from HTML (separation of concerns) and lets you attach <em>multiple</em> handlers to the same event.</div>
+  </div>
+
+  <div class="card js-card">
+    <h3><span class="icon">📋</span>Common Events Reference</h3>
+    <table class="ref-table">
+      <tr><th class="js-th">Event</th><th class="js-th">Fires when...</th><th class="js-th">Common use</th></tr>
+      <tr><td>click</td><td>User clicks the element</td><td>Buttons, toggles, navigation</td></tr>
+      <tr><td>dblclick</td><td>User double-clicks</td><td>Select/edit actions</td></tr>
+      <tr><td>mouseover</td><td>Mouse pointer enters the element</td><td>Hover effects, tooltips</td></tr>
+      <tr><td>mouseout</td><td>Mouse pointer leaves the element</td><td>Remove hover effects</td></tr>
+      <tr><td>keydown</td><td>Any key is pressed down</td><td>Keyboard shortcuts</td></tr>
+      <tr><td>keyup</td><td>Key is released</td><td>Live search, character count</td></tr>
+      <tr><td>input</td><td>Input value changes (every character)</td><td>Real-time filtering</td></tr>
+      <tr><td>change</td><td>Value changes and element loses focus</td><td>Dropdowns, checkboxes</td></tr>
+      <tr><td>submit</td><td>Form is submitted</td><td>Validate before sending</td></tr>
+      <tr><td>focus</td><td>Element receives keyboard focus</td><td>Highlight active field</td></tr>
+      <tr><td>blur</td><td>Element loses focus</td><td>Validate when leaving field</td></tr>
+      <tr><td>load</td><td>Page fully loaded (images too)</td><td>Initialise heavy elements</td></tr>
+      <tr><td>DOMContentLoaded</td><td>HTML parsed (faster than load)</td><td>Set up listeners safely</td></tr>
+    </table>
+  </div>
+
+  <div class="card js-card">
+    <h3><span class="icon">📦</span>The Event Object</h3>
+    <p class="theory-p">Every handler receives an <span class="key-term amber">event object</span> (often written as <code>e</code> or <code>event</code>) containing information about what happened — which key was pressed, where the mouse clicked, which element triggered the event.</p>
+<pre><span class="cm">// ── keyup — read which key was pressed ─────────────────</span>
+<span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"searchBox"</span>)
+    .<span class="fn">addEventListener</span>(<span class="str">"keyup"</span>, <span class="kw">function</span>(<span class="var">e</span>) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Key pressed: "</span> + <span class="var">e</span>.<span class="var">key</span>);   <span class="cm">// e.g. "a", "Enter", "Backspace"</span>
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Current value: "</span> + <span class="kw">this</span>.<span class="var">value</span>);
+});
+
+<span class="cm">// ── click — find out where on screen was clicked ───────</span>
+<span class="var">document</span>.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, <span class="kw">function</span>(<span class="var">e</span>) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Clicked at X:"</span>, <span class="var">e</span>.<span class="var">clientX</span>, <span class="str">"Y:"</span>, <span class="var">e</span>.<span class="var">clientY</span>);
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Clicked element:"</span>, <span class="var">e</span>.<span class="var">target</span>);   <span class="cm">// the actual element clicked</span>
+});
+
+<span class="cm">// ── submit — prevent default and validate first ─────────</span>
+<span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"form"</span>)
+    .<span class="fn">addEventListener</span>(<span class="str">"submit"</span>, <span class="kw">function</span>(<span class="var">e</span>) {
+    <span class="var">e</span>.<span class="fn">preventDefault</span>();    <span class="cm">// stop the default form action (page reload)</span>
+    <span class="cm">// ... validate, then manually submit if valid ...</span>
+});</pre>
+  </div>
+
+  <div class="card js-card">
+    <h3><span class="icon">⏱️</span>Timers — setTimeout and setInterval</h3>
+<pre><span class="cm">// ── setTimeout — run ONCE after a delay ───────────────</span>
+<span class="fn">setTimeout</span>(<span class="kw">function</span>() {
+    <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"popup"</span>).<span class="var">style</span>.<span class="var">display</span> = <span class="str">"block"</span>;
+}, <span class="num">3000</span>);       <span class="cm">// 3000 ms = 3 seconds</span>
+
+<span class="cm">// ── setInterval — run REPEATEDLY at fixed interval ─────</span>
+<span class="kw">let</span> <span class="var">seconds</span> = <span class="num">0</span>;
+<span class="kw">const</span> <span class="var">timer</span> = <span class="fn">setInterval</span>(<span class="kw">function</span>() {
+    <span class="var">seconds</span>++;
+    <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"clock"</span>).<span class="var">textContent</span> = <span class="var">seconds</span> + <span class="str">"s"</span>;
+}, <span class="num">1000</span>);       <span class="cm">// runs every 1000 ms = 1 second</span>
+
+<span class="cm">// ── clearInterval — STOP the timer ────────────────────</span>
+<span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"stopBtn"</span>).<span class="fn">addEventListener</span>(<span class="str">"click"</span>, <span class="kw">function</span>() {
+    <span class="fn">clearInterval</span>(<span class="var">timer</span>);
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Timer stopped!"</span>);
+});
+
+<span class="cm">// ── Image gallery auto-slider ──────────────────────────</span>
+<span class="kw">const</span> <span class="var">images</span>  = [<span class="str">"img1.jpg"</span>, <span class="str">"img2.jpg"</span>, <span class="str">"img3.jpg"</span>];
+<span class="kw">let</span>   <span class="var">current</span> = <span class="num">0</span>;
+
+<span class="fn">setInterval</span>(<span class="kw">function</span>() {
+    <span class="var">current</span> = (<span class="var">current</span> + <span class="num">1</span>) % <span class="var">images</span>.<span class="var">length</span>;   <span class="cm">// wrap around</span>
+    <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"slideImg"</span>).<span class="var">src</span> = <span class="var">images</span>[<span class="var">current</span>];
+}, <span class="num">2500</span>);</pre>
+  </div>
+
+  <div class="card js-card">
+    <h3><span class="icon">🚀</span>Live Search — A Complete Interactivity Example</h3>
+    <p class="theory-p">Live search filters a list as the user types — no page reload, instant feedback. This combines the <code>input</code> event, DOM selection, loop, and conditional logic.</p>
+<pre><span class="cm">&lt;!-- HTML --&gt;</span>
+<span class="cm">&lt;!-- &lt;input type="text" id="searchBox" placeholder="Search..."&gt; --&gt;</span>
+<span class="cm">&lt;!-- &lt;ul id="studentList"&gt; --&gt;</span>
+<span class="cm">&lt;!--   &lt;li&gt;Alice&lt;/li&gt; &lt;li&gt;Bob&lt;/li&gt; &lt;li&gt;Carol&lt;/li&gt; --&gt;</span>
+<span class="cm">&lt;!-- &lt;/ul&gt; --&gt;</span>
+
+<span class="cm">// JavaScript</span>
+<span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"searchBox"</span>)
+    .<span class="fn">addEventListener</span>(<span class="str">"input"</span>, <span class="kw">function</span>() {
+
+    <span class="cm">// Get the search term (lowercase for case-insensitive match)</span>
+    <span class="kw">const</span> <span class="var">query</span> = <span class="kw">this</span>.<span class="var">value</span>.<span class="fn">toLowerCase</span>();
+
+    <span class="cm">// Loop over all &lt;li&gt; items</span>
+    <span class="kw">const</span> <span class="var">items</span> = <span class="var">document</span>.<span class="fn">querySelectorAll</span>(<span class="str">"#studentList li"</span>);
+    <span class="var">items</span>.<span class="fn">forEach</span>(<span class="kw">function</span>(<span class="var">item</span>) {
+
+        <span class="kw">const</span> <span class="var">text</span> = <span class="var">item</span>.<span class="var">textContent</span>.<span class="fn">toLowerCase</span>();
+
+        <span class="cm">// Show if text includes the query, hide if not</span>
+        <span class="kw">if</span> (<span class="var">text</span>.<span class="fn">includes</span>(<span class="var">query</span>)) {
+            <span class="var">item</span>.<span class="var">style</span>.<span class="var">display</span> = <span class="str">"list-item"</span>;
+        } <span class="kw">else</span> {
+            <span class="var">item</span>.<span class="var">style</span>.<span class="var">display</span> = <span class="str">"none"</span>;
+        }
+    });
+});</pre>
+  </div>
+
+  <div class="card js-card">
+    <h3><span class="icon">🌐</span>Fetch API — Loading Data Without Reloading (AJAX)</h3>
+    <p class="theory-p">The <span class="key-term amber">fetch()</span> function lets JavaScript request data from the server in the background — without reloading the whole page. This is called <span class="key-term amber">AJAX</span> (Asynchronous JavaScript and XML). The server sends back data (usually JSON), and JavaScript updates only the part of the page that needs to change.</p>
+<pre><span class="cm">// Fetch data from a PHP script that returns JSON</span>
+<span class="fn">fetch</span>(<span class="str">"get_students.php"</span>)
+    .<span class="fn">then</span>(<span class="kw">function</span>(<span class="var">response</span>) {
+        <span class="kw">return</span> <span class="var">response</span>.<span class="fn">json</span>();   <span class="cm">// parse the JSON response</span>
+    })
+    .<span class="fn">then</span>(<span class="kw">function</span>(<span class="var">data</span>) {
+        <span class="cm">// data is now a JavaScript array of objects</span>
+        <span class="kw">let</span> <span class="var">html</span> = <span class="str">"&lt;ul&gt;"</span>;
+        <span class="var">data</span>.<span class="fn">forEach</span>(<span class="kw">function</span>(<span class="var">student</span>) {
+            <span class="var">html</span> += <span class="str">`&lt;li&gt;${student.name} — ${student.score}&lt;/li&gt;`</span>;
+        });
+        <span class="var">html</span> += <span class="str">"&lt;/ul&gt;"</span>;
+        <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"output"</span>).<span class="var">innerHTML</span> = <span class="var">html</span>;
+    })
+    .<span class="fn">catch</span>(<span class="kw">function</span>(<span class="var">error</span>) {
+        <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Fetch error: "</span> + <span class="var">error</span>);
+    });
+
+<span class="cm">// PHP side — get_students.php</span>
+<span class="cm">// &lt;?php</span>
+<span class="cm">// $students = [["name"=>"Alice","score"=>90], ...];</span>
+<span class="cm">// header("Content-Type: application/json");</span>
+<span class="cm">// echo json_encode($students);</span>
+<span class="cm">// ?&gt;</span></pre>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — 11.5.3.8 Interactivity</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>What is the difference between setTimeout() and setInterval()?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','iv1')"><span class="opt-l">A</span>Both do the same thing — they are interchangeable</div>
+        <div class="mcq-opt" onclick="mc(this,'c','iv1')"><span class="opt-l">B</span>setTimeout runs a function ONCE after a delay; setInterval runs it REPEATEDLY at a fixed interval</div>
+        <div class="mcq-opt" onclick="mc(this,'w','iv1')"><span class="opt-l">C</span>setTimeout is for PHP; setInterval is for JavaScript</div>
+        <div class="mcq-opt" onclick="mc(this,'w','iv1')"><span class="opt-l">D</span>setInterval runs once immediately; setTimeout runs on a loop</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Which JavaScript method is the preferred way to attach an event to an element?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','iv2')"><span class="opt-l">A</span>Writing onclick="..." directly in the HTML tag</div>
+        <div class="mcq-opt" onclick="mc(this,'w','iv2')"><span class="opt-l">B</span>Using &lt;script&gt; tags inside the HTML body</div>
+        <div class="mcq-opt" onclick="mc(this,'c','iv2')"><span class="opt-l">C</span>element.addEventListener("eventName", handler) in a script file</div>
+        <div class="mcq-opt" onclick="mc(this,'w','iv2')"><span class="opt-l">D</span>Using a CSS :hover selector</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>What does the fetch() API allow a web page to do?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','iv3')"><span class="opt-l">A</span>Load a new HTML page to replace the current one</div>
+        <div class="mcq-opt" onclick="mc(this,'w','iv3')"><span class="opt-l">B</span>Add CSS classes to elements</div>
+        <div class="mcq-opt" onclick="mc(this,'c','iv3')"><span class="opt-l">C</span>Request data from a server in the background without reloading the page</div>
+        <div class="mcq-opt" onclick="mc(this,'w','iv3')"><span class="opt-l">D</span>Retrieve an element by its ID</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">4</span>What does the event object's preventDefault() method do?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','iv4')"><span class="opt-l">A</span>Removes the event listener permanently</div>
+        <div class="mcq-opt" onclick="mc(this,'w','iv4')"><span class="opt-l">B</span>Stops the event from firing again</div>
+        <div class="mcq-opt" onclick="mc(this,'c','iv4')"><span class="opt-l">C</span>Cancels the browser's default action (e.g. stops a form from submitting, stops a link from navigating)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','iv4')"><span class="opt-l">D</span>Clears all event listeners on the element</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Interactivity</span><span class="exam-marks">10 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Explain what an event listener is and describe the event-driven model of programming in the browser. [3]</div>
+    <textarea class="answer-input" placeholder="An event listener is...&#10;In the event-driven model..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Write JavaScript code for a "like" counter. A button (id="likeBtn") and a paragraph (id="count") show "Likes: 0". Each click increases the count by 1 and updates the paragraph. After 10 likes the button becomes disabled. [4]</div>
+    <textarea class="answer-input code-ans" style="min-height:180px;" placeholder="let likes = 0;&#10;document.getElementById('likeBtn').addEventListener('click', function() {&#10;  ...&#10;});"></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>State the difference between the keydown and keyup events. [1]</div>
+    <textarea class="answer-input" placeholder="keydown fires when...&#10;keyup fires when..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>Describe how the fetch() API differs from a normal HTML form submission. [2]</div>
+    <textarea class="answer-input" placeholder="fetch() differs because..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) An event listener is a function registered on an element that waits for a specific event [1]; in the event-driven model the program does not run top-to-bottom — instead it waits idle and runs code only when the user triggers an event (click, key, scroll) [1]; multiple different events can be listened for simultaneously [1]</li>
+      <li>(b) let likes = 0 declared outside handler [½]; addEventListener("click", ...) [½]; likes++ inside handler [½]; getElementById("count").textContent = "Likes: " + likes [1]; if (likes >= 10) disable the button: this.disabled = true [1] — award ½ for partially correct solution</li>
+      <li>(c) keydown fires when the user presses a key down [½]; keyup fires when the user releases the key [½]</li>
+      <li>(d) A normal form submission reloads the whole page and replaces all content [1]; fetch() sends a request in the background and only updates the part of the page that needs to change, without any reload [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     WORKSHEET
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo_ws">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">WS</div></div>
+    <div class="lo-title"><h2>Worksheet — PHP &amp; JavaScript Practice</h2><p>Apply all LOs through structured tasks of increasing difficulty</p></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — PHP Basics <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1a. Write a PHP script that declares variables for a student's name (string), age (integer), and GPA (float). Echo all three values in a formatted sentence.</div>
+      <textarea class="answer-input code-ans" style="min-height:120px;" placeholder="&lt;?php&#10;$name = ...&#10;echo &quot;Student: $name, Age: $age, GPA: $gpa&quot;;&#10;?&gt;"></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">1b. Write a PHP foreach loop that takes the array <code>$days = ["Mon","Tue","Wed","Thu","Fri"]</code> and outputs each day as a list item in an HTML unordered list.</div>
+      <textarea class="answer-input code-ans" style="min-height:120px;" placeholder="&lt;?php&#10;$days = ['Mon','Tue','Wed','Thu','Fri'];&#10;echo '&lt;ul&gt;';&#10;foreach ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Three variables with $ prefix and correct types [1]; echo statement using . concatenation or "$variable" expansion [1]; all three values appear in output [1]</li>
+      <li>(b) foreach($days as $day) [1]; echo "&lt;li&gt;$day&lt;/li&gt;" inside loop [1]; &lt;ul&gt; and &lt;/ul&gt; wrapping the loop [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — JavaScript DOM <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">2a. Given a button (id="colourBtn") and a div (id="box"), write JavaScript so that clicking the button toggles the CSS class "blue-bg" on the box, and updates the button text to show the current state ("Turn Blue" / "Turn White").</div>
+      <div class="task-hint">Use classList.toggle() and check classList.contains() to update the label.</div>
+      <textarea class="answer-input code-ans" style="min-height:150px;" placeholder="const btn = document.getElementById('colourBtn');&#10;const box = document.getElementById('box');&#10;btn.addEventListener('click', function() {&#10;  box.classList.toggle(...)&#10;  ...&#10;});"></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>getElementById for both elements [1]; addEventListener("click", ...) [1]; classList.toggle("blue-bg") [1]; if/else checking classList.contains() to update textContent [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — PHP Database <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">3. Write a complete PHP page that: (a) connects to a database "library_db" (b) selects all books from a table "books" (columns: id, title, author, year) ordered by year descending (c) displays them in an HTML table (d) shows "No books found" if the table is empty.</div>
+      <div class="task-hint">Use mysqli_connect(), mysqli_query(), mysqli_num_rows(), mysqli_fetch_assoc() in a while loop.</div>
+      <textarea class="answer-input code-ans" style="min-height:260px;" placeholder="&lt;?php&#10;$conn = mysqli_connect('localhost', 'root', '', 'library_db');&#10;if (!$conn) { die('Error: ' . mysqli_connect_error()); }&#10;$sql = 'SELECT ...';&#10;...&#10;?&gt;"></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>mysqli_connect() with correct 4 parameters [1]; !$conn check with die() [1]; SELECT with ORDER BY year DESC [1]; mysqli_query() called correctly [1]; mysqli_num_rows() check with else clause [1]; while(mysqli_fetch_assoc()) loop [1]; four cells per row echoed correctly [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 4 — JavaScript Interactivity <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">4. Build a countdown timer. There is a paragraph (id="display") and a button (id="startBtn"). When the button is clicked, the timer counts down from 10 to 0, updating the display every second. When it reaches 0, display "Time's up!" and disable the button.</div>
+      <div class="task-hint">Use setInterval(). Store the interval ID so you can clearInterval() at 0.</div>
+      <textarea class="answer-input code-ans" style="min-height:200px;" placeholder="let count = 10;&#10;let timer;&#10;document.getElementById('startBtn').addEventListener('click', function() {&#10;  timer = setInterval(function() {&#10;    ...&#10;  }, 1000);&#10;});"></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>let count = 10 outside the handler [1]; setInterval with 1000ms [1]; decrement count inside interval [1]; update display.textContent [1]; if(count === 0) clearInterval(timer) [1]; show "Time's up!" and disable button [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 5 — Full Stack Mini App <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">5. Plan and write a full-stack student grade tracker. Describe or write: (a) the HTML form to add a new student (name + score) [2]; (b) the PHP script that safely inserts the record using a prepared statement [3]; (c) the PHP script that fetches all students and outputs JSON [2]; (d) the JavaScript that fetches the JSON and builds the HTML table dynamically [3].</div>
+      <textarea class="answer-input" style="min-height:400px;" placeholder="(a) HTML form:&#10;&lt;form action='add.php' method='POST'&gt;...&#10;&#10;(b) PHP add.php:&#10;&lt;?php ...&#10;&#10;(c) PHP get.php:&#10;&lt;?php ...&#10;header('Content-Type: application/json');&#10;echo json_encode(...);&#10;&#10;(d) JavaScript:&#10;fetch('get.php').then(...)..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) &lt;form&gt; with method="POST" [½]; name text input + score number input with labels [½]; submit button [½]; action pointing to PHP script [½]</li>
+      <li>(b) Retrieve from $_POST and sanitise [½]; mysqli_prepare() with INSERT and ? placeholders [1]; bind_param("si", ...) [½]; execute() with success check [1]</li>
+      <li>(c) SELECT * FROM students query [½]; loop fetching rows into array [½]; header JSON + json_encode() [1]</li>
+      <li>(d) fetch("get.php") [½]; .then(r => r.json()) [½]; .then(data => { forEach to build HTML } ) [1]; innerHTML update on container element [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     TRUE / FALSE QUIZ
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo_quiz">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">Quiz</div></div>
+    <div class="lo-title"><h2>True / False Quiz — PHP &amp; JavaScript</h2><p>Test all learning objectives</p></div>
+  </div>
+  <div class="tf-scoreboard">
+    <div class="tf-score-item"><div class="tf-num-big" id="tfScore">0</div><div class="tf-lbl">Correct</div></div>
+    <div class="tf-score-item"><div class="tf-num-big" id="tfTotal">0</div><div class="tf-lbl">Answered</div></div>
+    <div class="tf-score-item"><div class="tf-num-big" id="tfPct">0%</div><div class="tf-lbl">Accuracy</div></div>
+    <div class="tf-bar-wrap"><div class="tf-bar-bg"><div class="tf-bar" id="tfBar"></div></div><div style="font-size:11px;color:#777;margin-top:5px;">Progress</div></div>
+    <button class="reset-btn" onclick="buildTF()">🔄 Restart</button>
+  </div>
+  <div id="tfContainer"></div>
+</div>
+
+</div><!-- .page -->
+
+<script>
+// ── NAV ──
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── MCQ ──
+function mc(el, correctness, group) {
+  const opts = el.closest('.mcq-options').querySelectorAll('.mcq-opt');
+  if ([...opts].some(o => o.classList.contains('correct') || o.classList.contains('wrong'))) return;
+  opts.forEach(o => o.style.pointerEvents = 'none');
+  if (correctness === 'c') {
+    el.classList.add('correct');
+  } else {
+    el.classList.add('wrong');
+    opts.forEach(o => {
+      if (o.getAttribute('onclick') && o.getAttribute('onclick').includes("'c'")) o.classList.add('correct');
+    });
+  }
+}
+
+// ── GAP FILL ──
+function checkGaps(ids, answers, fbId) {
+  let correct = 0;
+  ids.forEach((id, i) => {
+    const el = document.getElementById(id);
+    const userVal = el.value.trim().toLowerCase().replace(/\s+/g, '').replace(/['"]/g, '');
+    const ans = answers[i].toLowerCase().replace(/\s+/g, '').replace(/['"]/g, '');
+    el.classList.remove('kc-correct', 'kc-wrong');
+    if (userVal === ans || userVal === ans.replace(/[()]/g, '')) {
+      el.classList.add('kc-correct'); correct++;
+    } else {
+      el.classList.add('kc-wrong'); el.placeholder = answers[i];
+    }
+  });
+  const fb = document.getElementById(fbId);
+  fb.style.display = 'block';
+  if (correct === ids.length) {
+    fb.className = 'feedback correct';
+    fb.textContent = `✅ All ${correct} correct!`;
+  } else {
+    fb.className = 'feedback wrong';
+    fb.textContent = `❌ ${correct} / ${ids.length} correct. Check highlighted fields.`;
+  }
+}
+
+// ── MARK SCHEME ──
+function lockMS(btn) {
+  const ms = btn.nextElementSibling;
+  if (ms.style.display === 'block') {
+    ms.style.display = 'none';
+    btn.textContent = btn.textContent.replace('🙈','📋').replace('Hide','Show');
+    btn.style.background = '';
+  } else {
+    btn.closest('.exam-section, .ws-section').querySelectorAll('textarea').forEach(t => t.disabled = true);
+    ms.style.display = 'block';
+    btn.textContent = btn.textContent.replace('📋','🙈').replace('Show','Hide');
+    btn.style.background = '#D85A30';
+  }
+}
+
+// ── TRUE/FALSE DATA ──
+const tfQ = [
+  // PHP basics
+  {q:"PHP code runs in the user's browser, just like JavaScript.", ans:false, hint:"PHP runs on the web SERVER. The server processes PHP and sends only the finished HTML to the browser. JavaScript is the browser-side language."},
+  {q:"In PHP, every variable name must start with a $ (dollar sign).", ans:true},
+  {q:"In PHP, the dot (.) operator is used to join (concatenate) two strings.", ans:true},
+  {q:"In PHP, single-quoted strings (' ') expand variables inside them.", ans:false, hint:"Double-quoted strings expand variables: echo \"Hello $name\" works. Single-quoted strings treat everything literally: echo 'Hello $name' prints $name as text."},
+  {q:"A PHP foreach loop is specifically designed to iterate over every element of an array.", ans:true},
+  {q:"In PHP, the elseif keyword is written as two separate words: 'else if'.", ans:false, hint:"PHP uses 'elseif' (one word) unlike JavaScript which uses 'else if' (two words). Both forms actually work in PHP, but 'elseif' is the standard."},
+  {q:"A PHP function that uses the 'return' keyword sends a value back to the code that called it.", ans:true},
+  {q:"$_POST and $_GET are PHP superglobal arrays that receive data submitted from HTML forms.", ans:true},
+  // JS basics
+  {q:"In JavaScript, the 'const' keyword declares a variable whose value can be freely changed at any time.", ans:false, hint:"'const' declares a constant — its value cannot be reassigned. Use 'let' when the value needs to change."},
+  {q:"JavaScript has separate data types for integers and floating-point numbers.", ans:false, hint:"JavaScript has only ONE number type ('number') that handles both integers (42) and decimals (3.14). This is different from PHP which has int and float."},
+  {q:"console.log() displays output in the browser's developer console.", ans:true},
+  {q:"Template literals (backtick strings) allow variables to be embedded directly using ${variable}.", ans:true},
+  // DB connect
+  {q:"The four required parameters for mysqli_connect() are: host, username, password, and database name.", ans:true},
+  {q:"If mysqli_connect() fails, it returns the value true.", ans:false, hint:"If the connection fails, mysqli_connect() returns false (boolean). Use if (!$conn) to check for failure."},
+  {q:"Database login credentials should be stored in a JavaScript file so the browser can access them.", ans:false, hint:"JavaScript files are downloaded to the browser and visible to everyone. Credentials must only exist in server-side PHP files that are never sent to the browser."},
+  {q:"mysqli_close($conn) should be called at the end of a script to release database resources.", ans:true},
+  // DB work
+  {q:"mysqli_fetch_assoc() returns one row at a time from a result set as an associative array.", ans:true},
+  {q:"In a prepared statement, the ? symbols are called placeholders and represent values to be safely bound later.", ans:true},
+  {q:"SQL injection occurs when user input is inserted directly into a SQL string, allowing attackers to manipulate the query.", ans:true},
+  {q:"A DELETE statement without a WHERE clause will only delete the most recently inserted row.", ans:false, hint:"A DELETE without WHERE deletes EVERY row in the table — it is one of the most dangerous mistakes. Always specify which record to delete using WHERE id = ?"},
+  {q:"The type code 'i' in mysqli_stmt_bind_param() represents an integer parameter.", ans:true},
+  // Algorithms
+  {q:"A do-while loop always executes its body at least once, even if the condition is false.", ans:true},
+  {q:"In both PHP and JavaScript, the switch statement tests a single variable against multiple exact values.", ans:true},
+  {q:"Arrow functions in JavaScript use the => symbol and are a shorthand way to write functions.", ans:true},
+  {q:"The for...of loop in JavaScript is equivalent to foreach in PHP — both iterate over array elements.", ans:true},
+  // Site design
+  {q:"document.getElementById() returns all elements with the given id.", ans:false, hint:"getElementById() returns exactly ONE element (since IDs must be unique). Use querySelectorAll() if you need multiple elements."},
+  {q:"classList.toggle() adds a class if it is absent, and removes it if it is already present.", ans:true},
+  {q:"Setting element.innerHTML updates only the plain text inside an element, stripping any HTML tags.", ans:false, hint:"innerHTML sets the HTML content — tags like <strong> ARE rendered. Use textContent if you only want to set plain text safely."},
+  {q:"event.preventDefault() stops the browser's default action, such as preventing a form from submitting.", ans:true},
+  {q:"Client-side JavaScript validation alone is sufficient to protect a web application from invalid data.", ans:false, hint:"Users can disable JavaScript in the browser, bypassing all client-side validation. Server-side validation (PHP) is always required as the real security layer."},
+  // Interactivity
+  {q:"setTimeout() runs a function repeatedly at a fixed time interval.", ans:false, hint:"setTimeout() runs the function ONCE after a delay. setInterval() runs it REPEATEDLY. Use clearInterval() to stop setInterval."},
+  {q:"addEventListener() is preferred over inline onclick attributes because it keeps JavaScript separate from HTML.", ans:true},
+  {q:"The 'input' event fires on every character change in a text field, making it suitable for live search.", ans:true},
+  {q:"The fetch() API sends a request to the server and updates the entire page with a full reload.", ans:false, hint:"fetch() sends a request in the BACKGROUND (asynchronously). Only the specific part of the page that needs updating is changed — no full page reload. This is the AJAX pattern."},
+  {q:"The event object passed to a handler contains information such as which key was pressed (e.key) or where the mouse clicked (e.clientX).", ans:true},
+];
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+let tfAns=0,tfCor=0,tfShuf=[];
+
+function buildTF(){
+  tfShuf=shuffle([...tfQ]); tfAns=0; tfCor=0; updateTF();
+  const c=document.getElementById('tfContainer'); c.innerHTML='';
+  tfShuf.forEach((q,i)=>{
+    c.innerHTML+=`<div class="tf-card" id="tfc${i}">
+      <div class="tf-num">${i+1}</div>
+      <div class="tf-body">
+        <div class="tf-q">${q.q}</div>
+        <div class="tf-btns">
+          <button class="tf-btn tf-true" onclick="answerTF(${i},true)">✓ TRUE</button>
+          <button class="tf-btn tf-false" onclick="answerTF(${i},false)">✗ FALSE</button>
+        </div>
+        <div class="tf-fb" id="tffb${i}" style="display:none;"></div>
+      </div>
+    </div>`;
+  });
+}
+
+function answerTF(i,chosen){
+  const q=tfShuf[i];
+  const card=document.getElementById('tfc'+i);
+  const fb=document.getElementById('tffb'+i);
+  if(card.classList.contains('tf-done'))return;
+  card.classList.add('tf-done');
+  card.querySelectorAll('.tf-btn').forEach(b=>b.disabled=true);
+  const ok=(chosen===q.ans);
+  if(ok){
+    tfCor++;
+    card.style.borderColor='#1D9E75'; card.style.background='#F0FAF5';
+    fb.style.display='block'; fb.className='tf-fb correct';
+    fb.innerHTML='✅ Correct!';
+  } else {
+    card.style.borderColor='#C0392B'; card.style.background='#FDF0EE';
+    fb.style.display='block'; fb.className='tf-fb wrong';
+    fb.innerHTML=`❌ Incorrect — <strong>${q.ans?'TRUE':'FALSE'}</strong>.${q.hint?' <em>'+q.hint+'</em>':''}`;
+  }
+  card.querySelectorAll('.tf-btn').forEach(b=>{
+    if((b.classList.contains('tf-true')&&chosen===true)||(b.classList.contains('tf-false')&&chosen===false)){
+      b.style.opacity='1'; b.style.background=ok?'#1D9E75':'#C0392B'; b.style.color='white';
+    } else b.style.opacity='0.4';
+  });
+  tfAns++; updateTF();
+}
+
+function updateTF(){
+  document.getElementById('tfScore').textContent=tfCor;
+  document.getElementById('tfTotal').textContent=tfAns;
+  const pct=tfAns>0?Math.round((tfCor/tfAns)*100):0;
+  document.getElementById('tfPct').textContent=pct+'%';
+  document.getElementById('tfBar').style.width=(tfAns>0?(tfAns/tfShuf.length*100):0)+'%';
+  document.getElementById('tfBar').style.background=
+    pct>=80?'linear-gradient(90deg,#1D9E75,#185FA5)':
+    pct>=60?'linear-gradient(90deg,#EF9F27,#D85A30)':
+    'linear-gradient(90deg,#C0392B,#8A1A1A)';
+}
+
+document.addEventListener('DOMContentLoaded', buildTF);
+</script>
+</body>
+</html>

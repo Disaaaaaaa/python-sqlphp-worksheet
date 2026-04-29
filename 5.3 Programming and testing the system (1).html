@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Supabase Auth -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="auth-guard.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS — Programming Style · Testing · Errors</title>
+<style>
+:root{
+  --green:#1D9E75;--blue:#185FA5;--purple:#3C3489;--orange:#D85A30;--amber:#BA7517;
+  --font-sans:system-ui,-apple-system,sans-serif;
+  --font-mono:'Courier New',Courier,monospace;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);color:#1a1a1a;background:#f0f2f5;min-height:100vh;}
+.page{max-width:980px;margin:0 auto;padding:1rem 0.75rem 5rem;}
+
+/* ── HERO ───────────────────────────────────────── */
+.hero{background:linear-gradient(135deg,#0A2640 0%,#185FA5 45%,#6B2D8B 80%,#D85A30 100%);border-radius:22px;padding:2.8rem 2.2rem 2.2rem;margin-bottom:1.6rem;color:white;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-50px;right:-50px;width:220px;height:220px;background:rgba(255,255,255,0.05);border-radius:50%;}
+.hero::after{content:'';position:absolute;bottom:-70px;left:-40px;width:260px;height:260px;background:rgba(255,255,255,0.04);border-radius:50%;}
+.hero-inner{position:relative;z-index:1;}
+.hero-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;opacity:.7;margin-bottom:.5rem;}
+.hero h1{font-size:28px;font-weight:800;margin-bottom:.5rem;line-height:1.25;}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#7BFFD4,#A8CFFF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:14.5px;opacity:.88;max-width:620px;line-height:1.6;}
+.hero-tags{display:flex;gap:8px;margin-top:1.2rem;flex-wrap:wrap;}
+.htag{background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);border-radius:20px;padding:5px 14px;font-size:11.5px;font-weight:600;backdrop-filter:blur(4px);}
+
+/* ── NAV ────────────────────────────────────────── */
+.nav{display:flex;gap:5px;margin-bottom:1.5rem;flex-wrap:wrap;background:white;padding:10px;border-radius:var(--radius);box-shadow:0 2px 12px rgba(0,0,0,0.08);}
+.nav-btn{background:#f4f4f6;border:1.5px solid #e2e2e6;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:600;cursor:pointer;color:#555;transition:all .2s;white-space:nowrap;}
+.nav-btn:hover{background:#185FA5;color:white;border-color:#185FA5;transform:translateY(-1px);box-shadow:0 4px 12px rgba(24,95,165,.3);}
+.nav-btn.active{background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-color:transparent;box-shadow:0 4px 14px rgba(29,158,117,.35);}
+.section{display:none;}.section.active{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── LO HEADER ──────────────────────────────────── */
+.lo-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:1.6rem;padding-bottom:1.1rem;border-bottom:2.5px solid #e8e8e8;flex-wrap:wrap;}
+.lo-pill{display:flex;flex-direction:column;gap:4px;flex-shrink:0;}
+.lo-badge{background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-radius:10px;padding:7px 18px;font-size:13px;font-weight:700;box-shadow:0 3px 10px rgba(29,158,117,.3);text-align:center;}
+.lo-badge.style-badge{background:linear-gradient(135deg,#6B2D8B,#3C3489);}
+.lo-badge.test-badge{background:linear-gradient(135deg,#0A7C5A,#185FA5);}
+.lo-badge.error-badge{background:linear-gradient(135deg,#C0392B,#D85A30);}
+.lo-code-row{display:flex;gap:5px;flex-wrap:wrap;}
+.lo-code{font-size:10.5px;background:#EEEDFE;color:#26215C;border-radius:7px;padding:3px 9px;font-weight:700;border:1px solid #AFA9EC;display:inline-block;}
+.lo-title{flex:1;}
+.lo-title h2{font-size:20px;font-weight:700;line-height:1.35;margin-bottom:.25rem;}
+.lo-title p{font-size:13px;color:#666;line-height:1.5;}
+
+/* ── OUTCOMES ───────────────────────────────────── */
+.outcomes-box{background:linear-gradient(135deg,#F0FAF6,#E6F4FB);border:1.5px solid #5DCAA5;border-radius:var(--radius);padding:1.2rem 1.4rem;margin-bottom:1.3rem;}
+.outcomes-box h4{font-size:11.5px;font-weight:800;color:#085041;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.7rem;}
+.outcomes-box ul{list-style:none;}
+.outcomes-box ul li{font-size:13px;color:#0C447C;padding:4px 0 4px 22px;position:relative;line-height:1.55;}
+.outcomes-box ul li::before{content:'🎯';position:absolute;left:0;font-size:11px;top:5px;}
+
+/* ── CARDS ──────────────────────────────────────── */
+.card{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:1.5rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.card h3{font-size:16px;font-weight:700;margin-bottom:1rem;color:#111;display:flex;align-items:center;gap:8px;}
+.card h3 .icon{font-size:20px;}
+
+/* ── CALLOUT BOXES ──────────────────────────────── */
+.theory-p{font-size:14px;line-height:1.85;color:#333;margin-bottom:.9rem;}
+.key-term{font-weight:700;color:#185FA5;background:#E6F1FB;padding:1px 5px;border-radius:4px;}
+.key-term.green{color:#0A7C5A;background:#E6F9F1;}
+.key-term.red{color:#C0392B;background:#FDEDEB;}
+.key-term.purple{color:#6B2D8B;background:#F3ECFD;}
+
+.callout{border-radius:12px;padding:1rem 1.1rem;margin:.9rem 0;font-size:13.5px;line-height:1.7;}
+.callout .callout-label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;margin-bottom:.45rem;display:flex;align-items:center;gap:5px;}
+.callout.tip{background:#FFF8E6;border:1.5px solid #F5C842;}
+.callout.tip .callout-label{color:#8A6000;}
+.callout.info{background:#E6F4FB;border:1.5px solid #7ABBDD;}
+.callout.info .callout-label{color:#185FA5;}
+.callout.warn{background:#FFF0DC;border:1.5px solid #EF9F27;}
+.callout.warn .callout-label{color:#BA7517;}
+.callout.danger{background:#FDEDEB;border:1.5px solid #E8A48B;}
+.callout.danger .callout-label{color:#C0392B;}
+.callout.success{background:#EAF3DE;border:1.5px solid #7DC55A;}
+.callout.success .callout-label{color:#27500A;}
+.callout.purple{background:#F3ECFD;border:1.5px solid #C89FE8;}
+.callout.purple .callout-label{color:#6B2D8B;}
+
+/* ── CODE BLOCKS ─────────────────────────────────── */
+.code-wrap{position:relative;margin:.9rem 0;}
+.code-label{position:absolute;top:0;right:0;background:rgba(255,255,255,.12);color:rgba(255,255,255,.75);font-size:10px;font-weight:700;padding:3px 9px;border-radius:0 10px 0 8px;text-transform:uppercase;letter-spacing:.5px;font-family:var(--font-mono);}
+pre{background:#16213E;color:#E0E0E0;border-radius:12px;padding:1.2rem 1rem;font-family:var(--font-mono);font-size:12.5px;line-height:1.8;overflow-x:auto;}
+pre.bad{background:#2A0F0F;border:1.5px solid #7A2020;}
+pre.good{background:#0A1F0A;border:1.5px solid #1D7A2A;}
+.kw{color:#569CD6;}.fn{color:#DCDCAA;}.str{color:#CE9178;}.cm{color:#6A9955;font-style:italic;}.num{color:#B5CEA8;}.var{color:#9CDCFE;}.op{color:#D4D4D4;}.err{color:#F44747;text-decoration:wavy underline #F44747;}.fix{color:#4EC9B0;}.good-kw{color:#7FBF7F;}.hi{background:rgba(255,220,0,.15);border-radius:3px;padding:1px 2px;}
+code{background:#f0f2f6;color:#C0392B;padding:1px 6px;border-radius:4px;font-family:var(--font-mono);font-size:12.5px;}
+code.green{color:#0A7C5A;background:#EAF6F1;}
+code.blue{color:#185FA5;background:#E6F1FB;}
+
+/* ── COMPARE GRID ───────────────────────────────── */
+.compare-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:.9rem 0;}
+.compare-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:.9rem 0;}
+.cbox{border-radius:12px;padding:1.1rem;}
+.cbox h4{font-size:13.5px;font-weight:700;margin-bottom:.6rem;}
+.cbox ul{list-style:none;}
+.cbox ul li{font-size:13px;padding:4px 0 4px 17px;position:relative;border-bottom:1px solid rgba(0,0,0,.06);line-height:1.5;}
+.cbox ul li:last-child{border-bottom:none;}
+.cbox ul li::before{position:absolute;left:0;font-weight:700;}
+.cbox.good-box{background:linear-gradient(135deg,#E1F5EE,#C5EEE0);border:1.5px solid #5DCAA5;}
+.cbox.good-box h4{color:#085041;}.cbox.good-box li::before{content:'✓';color:#1D9E75;}
+.cbox.bad-box{background:linear-gradient(135deg,#FDEDEB,#FAD5D0);border:1.5px solid #E8A48B;}
+.cbox.bad-box h4{color:#7A1A1A;}.cbox.bad-box li::before{content:'✗';color:#C0392B;}
+.cbox.blue-box{background:linear-gradient(135deg,#E6F1FB,#CCDEEF);border:1.5px solid #85B7EB;}
+.cbox.blue-box h4{color:#0C447C;}.cbox.blue-box li::before{content:'→';color:#185FA5;}
+.cbox.amber-box{background:linear-gradient(135deg,#FFF5E0,#FFE9B5);border:1.5px solid #F5C842;}
+.cbox.amber-box h4{color:#6A4000;}.cbox.amber-box li::before{content:'⚠';color:#BA7517;font-size:11px;}
+.cbox.purple-box{background:linear-gradient(135deg,#F3ECFD,#E5D5FA);border:1.5px solid #C89FE8;}
+.cbox.purple-box h4{color:#4B1A7A;}.cbox.purple-box li::before{content:'◆';color:#6B2D8B;font-size:9px;}
+
+/* ── STYLE CHECKLIST ────────────────────────────── */
+.checklist{display:grid;gap:8px;margin:.9rem 0;}
+.check-item{display:flex;gap:12px;align-items:flex-start;background:white;border:1.5px solid #e5e7eb;border-radius:12px;padding:.85rem 1rem;transition:border-color .2s,background .2s;cursor:pointer;}
+.check-item:hover{border-color:#1D9E75;background:#F6FDF9;}
+.check-item.checked{border-color:#1D9E75;background:#EAF3DE;}
+.check-item .check-icon{width:24px;height:24px;border-radius:50%;border:2px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;transition:all .2s;margin-top:1px;}
+.check-item.checked .check-icon{background:#1D9E75;border-color:#1D9E75;color:white;}
+.check-item .check-text strong{display:block;font-size:13.5px;font-weight:600;color:#111;}
+.check-item .check-text span{font-size:12.5px;color:#555;line-height:1.5;}
+
+/* ── TEST TABLE ─────────────────────────────────── */
+table.test-table{width:100%;border-collapse:collapse;font-size:13px;margin:.9rem 0;border-radius:12px;overflow:hidden;}
+table.test-table th{padding:10px 13px;text-align:left;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px;}
+table.test-table th.h-normal{background:#185FA5;color:white;}
+table.test-table th.h-extreme{background:#0A7C5A;color:white;}
+table.test-table th.h-erroneous{background:#C0392B;color:white;}
+table.test-table th.h-shared{background:#3C3489;color:white;}
+table.test-table td{padding:9px 13px;border-bottom:1px solid #f0f0f0;vertical-align:top;line-height:1.55;}
+table.test-table tr:nth-child(even) td{background:#fafafa;}
+table.test-table tr:last-child td{border-bottom:none;}
+table.test-table .pass{color:#1D9E75;font-weight:700;}
+table.test-table .fail{color:#C0392B;font-weight:700;}
+table.test-table .normal-row td:first-child{border-left:4px solid #185FA5;}
+table.test-table .extreme-row td:first-child{border-left:4px solid #0A7C5A;}
+table.test-table .erroneous-row td:first-child{border-left:4px solid #C0392B;}
+
+/* ── ERROR CARDS ─────────────────────────────────── */
+.error-card{border-radius:14px;padding:1.2rem 1.3rem;margin:.7rem 0;position:relative;overflow:hidden;}
+.error-card::before{content:'';position:absolute;top:0;left:0;width:5px;height:100%;border-radius:4px 0 0 4px;}
+.error-card.syntax{background:#FDEDEB;border:1.5px solid #E8A48B;}
+.error-card.syntax::before{background:#C0392B;}
+.error-card.logic{background:#FFF0DC;border:1.5px solid #EF9F27;}
+.error-card.logic::before{background:#D85A30;}
+.error-card.runtime{background:#F3ECFD;border:1.5px solid #C89FE8;}
+.error-card.runtime::before{background:#6B2D8B;}
+.error-card .ec-type{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.5rem;}
+.error-card.syntax .ec-type{color:#C0392B;}
+.error-card.logic .ec-type{color:#D85A30;}
+.error-card.runtime .ec-type{color:#6B2D8B;}
+.error-card .ec-def{font-size:14px;font-weight:600;color:#111;margin-bottom:.4rem;}
+.error-card .ec-desc{font-size:13px;color:#444;line-height:1.6;}
+
+/* ── BEFORE/AFTER CODE COMPARE ───────────────────── */
+.before-after{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.9rem 0;}
+.ba-col .ba-label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;padding:5px 10px;border-radius:8px 8px 0 0;text-align:center;}
+.ba-col.ba-bad .ba-label{background:#7A2020;color:white;}
+.ba-col.ba-good .ba-label{background:#1D7A2A;color:white;}
+.ba-col pre{margin:0;border-radius:0 0 10px 10px;}
+.ba-col.ba-bad pre{background:#2A0F0F;}
+.ba-col.ba-good pre{background:#0A1F0A;}
+
+/* ── MCQ ─────────────────────────────────────────── */
+.mcq-block{margin-bottom:1.4rem;}
+.mcq-q{font-size:14px;font-weight:600;margin-bottom:.75rem;line-height:1.5;}
+.qnum{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-radius:50%;width:24px;height:24px;font-size:11.5px;font-weight:700;margin-right:7px;flex-shrink:0;}
+.mcq-options{display:grid;gap:7px;}
+.mcq-opt{background:#f7f8fa;border:2px solid #e5e7eb;border-radius:10px;padding:10px 13px;font-size:13px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:9px;line-height:1.5;}
+.mcq-opt:hover{border-color:var(--blue);background:#E6F1FB;}
+.mcq-opt.correct{background:#EAF3DE;border-color:var(--green);color:#27500A;}
+.mcq-opt.wrong{background:#FDEDEB;border-color:#E8A48B;color:#4A1B0C;}
+.mcq-opt.correct::before{content:'✓';font-weight:800;color:var(--green);}
+.mcq-opt.wrong::before{content:'✗';font-weight:800;color:#C0392B;}
+.opt-l{width:23px;height:23px;border-radius:50%;background:#e2e5ea;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+
+/* ── GAP FILL ────────────────────────────────────── */
+.gap-task .gap-p{font-size:14px;line-height:2.9;margin-bottom:.5rem;}
+.gap-input{border:none;border-bottom:2.5px solid var(--blue);background:transparent;width:130px;text-align:center;font-size:13px;outline:none;color:var(--blue);font-weight:600;padding:0 4px;font-family:var(--font-mono);transition:all .2s;}
+.gap-input.kc-correct{border-color:var(--green);color:var(--green);background:#EAF3DE;border-radius:4px;}
+.gap-input.kc-wrong{border-color:#C0392B;color:#C0392B;background:#FDEDEB;border-radius:4px;}
+.wordbank{font-size:12px;color:#777;font-style:italic;background:#f4f4f6;padding:5px 10px;border-radius:7px;margin-bottom:8px;line-height:1.6;}
+
+/* ── KC SECTION ──────────────────────────────────── */
+.kc-section{background:white;border:2px solid #378ADD;border-radius:var(--radius);padding:1.4rem;margin-bottom:1.2rem;}
+.kc-header{display:flex;align-items:center;gap:9px;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:2px solid #E6F1FB;flex-wrap:wrap;}
+.kc-badge{background:linear-gradient(135deg,#378ADD,var(--blue));color:white;border-radius:9px;padding:6px 14px;font-size:13px;font-weight:700;}
+
+/* ── EXAM ────────────────────────────────────────── */
+.exam-section{background:white;border:2px solid var(--blue);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.2rem;position:relative;}
+.exam-header{display:flex;align-items:center;gap:9px;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:2px solid #e8e8e8;flex-wrap:wrap;}
+.exam-badge{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;border-radius:9px;padding:6px 14px;font-size:13px;font-weight:700;}
+.exam-marks{margin-left:auto;background:#FAEEDA;color:#633806;border-radius:9px;padding:5px 12px;font-size:13px;font-weight:700;}
+.exam-context{background:#f8f9fa;border-radius:10px;padding:.9rem 1rem;margin-bottom:.9rem;font-size:13.5px;line-height:1.7;}
+.exam-q{font-size:14px;font-weight:600;margin:11px 0 7px;line-height:1.5;}
+.exam-qnum{display:inline-flex;align-items:center;justify-content:center;background:var(--blue);color:white;border-radius:50%;width:22px;height:22px;font-size:11px;font-weight:700;margin-right:7px;}
+.answer-input{width:100%;border:1.5px solid #dce0e8;border-radius:10px;padding:9px 12px;font-size:13px;background:#fafbfc;color:#333;font-family:var(--font-sans);resize:vertical;min-height:65px;outline:none;transition:border-color .2s;}
+.answer-input:focus{border-color:var(--blue);background:white;box-shadow:0 0 0 3px rgba(24,95,165,.08);}
+.answer-input:disabled{background:#f0f0f0;color:#666;border-color:#ddd;cursor:not-allowed;}
+.answer-input.code-ans{font-family:var(--font-mono);font-size:12.5px;}
+.answer-line{width:100%;border:none;border-bottom:2px solid #dce0e8;background:transparent;padding:5px 2px;font-size:13px;color:#333;font-family:var(--font-sans);outline:none;margin-bottom:8px;}
+.answer-line:focus{border-color:var(--blue);}
+.answer-line:disabled{color:#666;border-color:#ddd;cursor:not-allowed;}
+.mark-scheme{background:#EAF3DE;border:1.5px solid #7DC55A;border-radius:11px;padding:1rem;margin-top:.8rem;display:none;}
+.mark-scheme h5{color:#1D9E75;font-size:13px;font-weight:700;margin-bottom:8px;}
+.mark-scheme ul{list-style:none;}
+.mark-scheme ul li{font-size:12.5px;color:#27500A;padding:3px 0 3px 16px;position:relative;line-height:1.65;}
+.mark-scheme ul li::before{content:'✓';position:absolute;left:0;color:var(--green);font-weight:700;}
+.mark-scheme .tip{background:#FFF8E6;border:1px solid #EF9F27;border-radius:8px;padding:7px 11px;margin-top:8px;font-size:12px;color:#412402;}
+.show-ms-btn{background:var(--green);color:white;border:none;border-radius:9px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;margin-top:9px;transition:all .2s;}
+.show-ms-btn:hover{background:#0F6E56;transform:translateY(-1px);}
+.check-btn{background:linear-gradient(135deg,var(--green),#0F6E56);color:white;border:none;border-radius:10px;padding:10px 24px;font-size:14px;font-weight:700;cursor:pointer;margin-top:9px;box-shadow:0 4px 12px rgba(29,158,117,.3);transition:all .2s;}
+.check-btn:hover{transform:translateY(-1px);}
+.feedback{font-size:13px;margin-top:8px;padding:8px 12px;border-radius:9px;display:none;}
+.feedback.correct{background:#EAF3DE;color:#27500A;border:1px solid #7DC55A;}
+.feedback.wrong{background:#FDEDEB;color:#4A1B0C;border:1px solid #E8A48B;}
+
+/* ── WORKSHEET ───────────────────────────────────── */
+.ws-section{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:1.4rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.ws-title{font-size:15.5px;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.diff-badge{font-size:10.5px;padding:3px 10px;border-radius:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.diff-badge.easy{background:#EAF3DE;color:#27500A;}
+.diff-badge.medium{background:#FAEEDA;color:#633806;}
+.diff-badge.hard{background:#FDEDEB;color:#4A1B0C;}
+.diff-badge.ext{background:#EEEDFE;color:#26215C;}
+.task{margin-bottom:1.1rem;padding-bottom:1.1rem;border-bottom:1px dashed #e5e7eb;}
+.task:last-child{border-bottom:none;padding-bottom:0;}
+.task-q{font-size:14px;font-weight:600;margin-bottom:5px;line-height:1.5;}
+.task-hint{font-size:12px;color:#777;font-style:italic;background:#f7f8fa;padding:5px 10px;border-radius:7px;margin-bottom:7px;}
+
+/* ── STYLE RULE PILL ─────────────────────────────── */
+.rule-pill{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,#F3ECFD,#E8D9FA);border:1.5px solid #C89FE8;border-radius:20px;padding:5px 14px;font-size:13px;font-weight:600;color:#4B1A7A;margin:3px;}
+.rule-pill .emoji{font-size:15px;}
+
+/* ── TEST BADGE ──────────────────────────────────── */
+.test-badge{display:inline-block;border-radius:8px;padding:4px 12px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.test-badge.normal{background:#185FA5;color:white;}
+.test-badge.extreme{background:#0A7C5A;color:white;}
+.test-badge.erroneous{background:#C0392B;color:white;}
+
+/* ── TF QUIZ ─────────────────────────────────────── */
+.tf-scoreboard{background:linear-gradient(135deg,#E6F1FB,#D0E6F7);border:2px solid #85B7EB;border-radius:var(--radius);padding:1.2rem;margin-bottom:1.2rem;display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+.tf-score-item .tf-num-big{font-size:32px;font-weight:800;color:var(--blue);}
+.tf-score-item .tf-lbl{font-size:11px;color:#555;font-weight:600;}
+.tf-bar-wrap{flex:1;min-width:100px;}
+.tf-bar-bg{background:#d5dbe6;border-radius:10px;height:10px;overflow:hidden;}
+.tf-bar{height:10px;border-radius:10px;width:0%;transition:width .5s,background .4s;}
+.tf-card{background:white;border:2px solid #e5e7eb;border-radius:var(--radius);padding:1.1rem 1.2rem;margin-bottom:9px;display:flex;gap:12px;align-items:flex-start;transition:all .3s;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.tf-num{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;border-radius:8px;min-width:31px;height:31px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;flex-shrink:0;}
+.tf-body{flex:1;}
+.tf-q{font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:9px;line-height:1.6;}
+.tf-btns{display:flex;gap:7px;}
+.tf-btn{border:none;border-radius:9px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;}
+.tf-true{background:#EAF3DE;color:#27500A;}
+.tf-true:hover:not(:disabled){background:var(--green);color:white;transform:translateY(-1px);}
+.tf-false{background:#FDEDEB;color:#4A1B0C;}
+.tf-false:hover:not(:disabled){background:#C0392B;color:white;transform:translateY(-1px);}
+.tf-btn:disabled{cursor:not-allowed;}
+.tf-fb{font-size:13px;margin-top:7px;padding:7px 10px;border-radius:8px;line-height:1.5;}
+.tf-fb.correct{background:#EAF3DE;color:#27500A;border:1px solid #7DC55A;}
+.tf-fb.wrong{background:#FDEDEB;color:#4A1B0C;border:1px solid #E8A48B;}
+.reset-btn{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;border:none;border-radius:10px;padding:9px 22px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.reset-btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(24,95,165,.4);}
+
+/* ── STEP LIST ────────────────────────────────────── */
+.step-list{counter-reset:stp;list-style:none;margin:.9rem 0;}
+.step-list li{counter-increment:stp;padding:7px 0 7px 38px;position:relative;font-size:13.5px;line-height:1.6;border-bottom:1px solid #f0f0f0;}
+.step-list li:last-child{border-bottom:none;}
+.step-list li::before{content:counter(stp);position:absolute;left:0;top:7px;background:linear-gradient(135deg,var(--blue),var(--green));color:white;border-radius:50%;width:25px;height:25px;text-align:center;line-height:25px;font-size:11.5px;font-weight:700;}
+
+/* ── DECORATIVE SECTION DIVIDER ──────────────────── */
+.sec-divider{display:flex;align-items:center;gap:12px;margin:1.5rem 0 .5rem;color:#999;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+.sec-divider::before,.sec-divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#e0e0e0,transparent);}
+
+@media(max-width:650px){
+  .compare-2,.compare-3,.before-after{grid-template-columns:1fr;}
+  .hero h1{font-size:22px;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ════════════════════ HERO ════════════════════ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Computer Science · Grade 11 &amp; 12</div>
+    <h1>Writing <em>Clean Code</em>,<br>Testing &amp; Debugging Programs</h1>
+    <p>Master professional programming style, understand how to test software rigorously with different data types, and learn to identify, explain and fix syntax, logic, and runtime errors.</p>
+    <div class="hero-tags">
+      <span class="htag">✍️ 11.5.3.12 Programming Style</span>
+      <span class="htag">🧪 12.5.3.1–4 Testing</span>
+      <span class="htag">🐛 12.5.3.5–6 Error Types</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ NAV ════════════════════ -->
+<div class="nav">
+  <button class="nav-btn" onclick="window.location.href='index.html'" style="background: #185FA5; color: white; border: none;">🏠 Dashboard</button>
+  <button class="nav-btn" onclick="window.location.href='pseudocode_guide.html'" style="background: #0A4C7A; color: white; border: none;">📜 Pseudocode</button>
+  <button class="nav-btn active" onclick="show('lo1',this)">✍️ LO1 — Style</button>
+  <button class="nav-btn" onclick="show('ws1',this)">📄 WS1 — Style</button>
+  <button class="nav-btn" onclick="show('lo2',this)">💥 LO2 — Runtime Errors</button>
+  <button class="nav-btn" onclick="show('lo3',this)">🧪 LO3 — Testing Types</button>
+  <button class="nav-btn" onclick="show('ws2',this)">📄 WS2 — Testing</button>
+  <button class="nav-btn" onclick="show('lo4',this)">🐛 LO4 — Syntax Errors</button>
+  <button class="nav-btn" onclick="show('lo5',this)">⚠️ LO5 — Logic Errors</button>
+  <button class="nav-btn" onclick="show('ws3',this)">📄 WS3 — Errors</button>
+  <button class="nav-btn" onclick="show('tf_sec',this)">✅ Quiz</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO1 — PROGRAMMING STYLE
+══════════════════════════════════════════════════════ -->
+<div class="section active" id="lo1">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge style-badge">LO 1</div>
+      <div class="lo-code-row"><span class="lo-code">11.5.3.12</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Good Programming Style</h2>
+      <p>Rules and conventions that make code readable, maintainable, and professional</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Define good programming style and explain why it matters</li>
+    <li>Apply meaningful variable and function names consistently</li>
+    <li>Write and understand the purpose of comments in code</li>
+    <li>Use indentation and whitespace to show program structure</li>
+    <li>Apply constants instead of magic numbers</li>
+    <li>Break programs into well-named procedures and functions</li>
+    <li>Identify poor style and rewrite it following best practices</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">💡</span>What is Programming Style and Why Does it Matter?</h3>
+    <p class="theory-p"><span class="key-term">Programming style</span> refers to the set of conventions, rules, and habits used when writing code to make it <strong>clear, consistent, and maintainable</strong>. A program that works correctly but is badly written is still a bad program — it will be almost impossible for anyone (including the original author, six months later) to read, debug, or extend it.</p>
+    <p class="theory-p">In professional software development, code is almost never written by one person and never touched again. Teams collaborate on the same codebase, bugs must be fixed years later, and features must be added. Poor style turns routine tasks into nightmares.</p>
+
+    <div class="callout tip"><div class="callout-label">💡 The 80/20 Rule of Software</div>Studies show developers spend roughly <strong>80% of their time reading code</strong> and only 20% writing it. Good style is an investment that pays off every single time the code is read or modified.</div>
+
+    <div class="callout info"><div class="callout-label">📋 The 7 Pillars of Good Programming Style</div>
+    <div class="rule-pill"><span class="emoji">🏷️</span>Meaningful Names</div>
+    <div class="rule-pill"><span class="emoji">💬</span>Comments &amp; Documentation</div>
+    <div class="rule-pill"><span class="emoji">⬛</span>Indentation &amp; Whitespace</div>
+    <div class="rule-pill"><span class="emoji">🔒</span>Constants for Fixed Values</div>
+    <div class="rule-pill"><span class="emoji">🧩</span>Modular Design (Procedures/Functions)</div>
+    <div class="rule-pill"><span class="emoji">📏</span>Consistent Formatting</div>
+    <div class="rule-pill"><span class="emoji">🚫</span>Avoiding Magic Numbers</div></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🏷️</span>Pillar 1 — Meaningful Names</h3>
+    <p class="theory-p">Every variable, function, procedure, and constant should have a name that <strong>clearly describes what it stores or does</strong>. A reader should understand the purpose of each identifier without needing extra explanation. Avoid single-letter names (except loop counters like <code>i</code>), abbreviations, and vague terms like <code>data</code> or <code>temp</code> (unless truly temporary).</p>
+
+    <div class="before-after">
+      <div class="ba-col ba-bad"><div class="ba-label">❌ Poor Names</div>
+<pre class="bad"><span class="var">x</span> ← <span class="num">85</span>
+<span class="var">y</span> ← <span class="num">100</span>
+<span class="var">z</span> ← (<span class="var">x</span> / <span class="var">y</span>) * <span class="num">100</span>
+<span class="fn">PROCEDURE</span> p1(<span class="var">a</span>, <span class="var">b</span>)
+    <span class="kw">IF</span> <span class="var">a</span> > <span class="var">b</span>
+        <span class="kw">THEN</span> <span class="kw">OUTPUT</span> <span class="var">a</span>
+    <span class="kw">ENDIF</span>
+<span class="kw">END PROCEDURE</span></pre></div>
+      <div class="ba-col ba-good"><div class="ba-label">✅ Good Names</div>
+<pre class="good"><span class="var">studentScore</span>  ← <span class="num">85</span>
+<span class="var">maximumScore</span>  ← <span class="num">100</span>
+<span class="var">percentageScore</span> ← (<span class="var">studentScore</span> / <span class="var">maximumScore</span>) * <span class="num">100</span>
+<span class="fn">PROCEDURE</span> outputHigher(<span class="var">firstNum</span>, <span class="var">secondNum</span>)
+    <span class="kw">IF</span> <span class="var">firstNum</span> > <span class="var">secondNum</span>
+        <span class="kw">THEN</span> <span class="kw">OUTPUT</span> <span class="var">firstNum</span>
+    <span class="kw">ENDIF</span>
+<span class="kw">END PROCEDURE</span></pre></div>
+    </div>
+
+    <div class="callout warn"><div class="callout-label">⚠️ Naming Conventions</div>
+    Most languages have agreed naming styles. Cambridge pseudocode uses <strong>camelCase</strong> (e.g. <code>studentScore</code>) or <strong>snake_case</strong> (e.g. <code>student_score</code>). Constants are often written in <strong>UPPER_CASE</strong> (e.g. <code>MAX_SIZE</code>). Choose one style and use it <em>consistently throughout the entire program</em>.</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">💬</span>Pillar 2 — Comments and Documentation</h3>
+    <p class="theory-p">A <span class="key-term">comment</span> is a line (or block) of text in the code that is <strong>ignored by the computer</strong> but read by humans. Comments explain <em>why</em> the code does something (not what — the code itself should show what). Good comments save hours of confusion when maintaining or debugging.</p>
+
+    <table class="test-table">
+      <tr><th class="h-shared">Type of Comment</th><th class="h-shared">When to Use</th><th class="h-shared">Example</th></tr>
+      <tr><td><strong>Header / File comment</strong></td><td>At the very top — states what the program does, author, and date</td><td><code>// Student Grade Calculator v1.0 — Author: Ali</code></td></tr>
+      <tr><td><strong>Section comment</strong></td><td>Before a major block — explains the purpose of the block</td><td><code>// --- INPUT SECTION ---</code></td></tr>
+      <tr><td><strong>Inline comment</strong></td><td>After a complex or non-obvious line</td><td><code>tax ← salary * 0.15 // 15% income tax rate</code></td></tr>
+      <tr><td><strong>Function/Procedure header</strong></td><td>Before each function — states purpose, parameters, return value</td><td><code>// FUNCTION: calcAverage(arr, n) → returns mean of n elements</code></td></tr>
+    </table>
+
+    <div class="before-after">
+      <div class="ba-col ba-bad"><div class="ba-label">❌ No / Bad Comments</div>
+<pre class="bad"><span class="var">r</span> ← <span class="num">3.14159</span> * (<span class="var">d</span> / <span class="num">2</span>) ^ <span class="num">2</span>
+<span class="cm">// calculate it</span></pre></div>
+      <div class="ba-col ba-good"><div class="ba-label">✅ Good Comments</div>
+<pre class="good"><span class="cm">// Calculate area of a circle: A = π × r²</span>
+<span class="cm">// Parameter d is the diameter in centimetres</span>
+<span class="var">radius</span> ← <span class="var">diameter</span> / <span class="num">2</span>
+<span class="var">area</span>   ← <span class="num">3.14159</span> * <span class="var">radius</span> ^ <span class="num">2</span></pre></div>
+    </div>
+
+    <div class="callout danger"><div class="callout-label">🚫 What NOT to Comment</div>Never write comments that just repeat what the code already says clearly. <code>// add 1 to i</code> above <code>i ← i + 1</code> is useless and clutters the code. Comments should add <em>understanding</em>, not just <em>repetition</em>.</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">⬛</span>Pillar 3 — Indentation and Whitespace</h3>
+    <p class="theory-p"><span class="key-term">Indentation</span> means consistently shifting code to the right inside control structures (IF, WHILE, FOR, functions). It visually shows the <strong>nesting and structure</strong> of the program — which lines belong inside which block. Without indentation, code with nested structures becomes almost unreadable.</p>
+    <p class="theory-p"><span class="key-term">Whitespace</span> (blank lines between sections) gives visual breathing room. Use blank lines to separate logical sections: the input section, processing section, and output section.</p>
+
+    <div class="before-after">
+      <div class="ba-col ba-bad"><div class="ba-label">❌ No Indentation</div>
+<pre class="bad"><span class="kw">FOR</span> i ← <span class="num">1</span> <span class="kw">TO</span> <span class="num">10</span>
+<span class="kw">IF</span> scores[i] > <span class="num">50</span>
+<span class="kw">THEN</span>
+<span class="var">passed</span> ← <span class="var">passed</span> + <span class="num">1</span>
+<span class="kw">OUTPUT</span> <span class="str">"Pass"</span>
+<span class="kw">ELSE</span>
+<span class="kw">OUTPUT</span> <span class="str">"Fail"</span>
+<span class="kw">ENDIF</span>
+<span class="kw">NEXT</span> i</pre></div>
+      <div class="ba-col ba-good"><div class="ba-label">✅ Proper Indentation</div>
+<pre class="good"><span class="kw">FOR</span> i ← <span class="num">1</span> <span class="kw">TO</span> <span class="num">10</span>
+    <span class="kw">IF</span> scores[i] > <span class="num">50</span>
+        <span class="kw">THEN</span>
+            <span class="var">passed</span> ← <span class="var">passed</span> + <span class="num">1</span>
+            <span class="kw">OUTPUT</span> <span class="str">"Pass"</span>
+        <span class="kw">ELSE</span>
+            <span class="kw">OUTPUT</span> <span class="str">"Fail"</span>
+    <span class="kw">ENDIF</span>
+<span class="kw">NEXT</span> i</pre></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🔒</span>Pillar 4 — Constants for Fixed Values</h3>
+    <p class="theory-p">A <span class="key-term">constant</span> is a named value that <strong>cannot be changed</strong> during execution. Instead of writing the literal number <code>3.14159</code> or <code>0.15</code> scattered throughout code (called <span class="key-term purple">magic numbers</span>), you declare them once as named constants. This has three huge advantages:</p>
+    <div class="compare-2">
+      <div class="cbox good-box"><h4>✅ With Constants</h4><ul>
+        <li>Change the value in ONE place — updates everywhere</li>
+        <li>Code is self-documenting: <code>VAT_RATE</code> is obvious</li>
+        <li>Prevents accidental modification of key values</li>
+        <li>Easier to find and verify the values used</li>
+      </ul></div>
+      <div class="cbox bad-box"><h4>❌ Magic Numbers</h4><ul>
+        <li>Changing a value means hunting through all code</li>
+        <li>The number <code>0.20</code> has no context — what is it?</li>
+        <li>Easy to introduce inconsistencies (typo in one place)</li>
+        <li>Cannot easily search for "where is VAT used?"</li>
+      </ul></div>
+    </div>
+    <div class="before-after">
+      <div class="ba-col ba-bad"><div class="ba-label">❌ Magic Numbers</div>
+<pre class="bad">price ← <span class="var">cost</span> * <span class="num">1.20</span>
+<span class="var">tax</span>   ← <span class="var">salary</span> * <span class="num">0.15</span>
+<span class="var">area</span>  ← <span class="num">3.14159</span> * <span class="var">r</span> ^ <span class="num">2</span></pre></div>
+      <div class="ba-col ba-good"><div class="ba-label">✅ Named Constants</div>
+<pre class="good"><span class="kw">CONSTANT</span> VAT_RATE    ← <span class="num">0.20</span>
+<span class="kw">CONSTANT</span> TAX_RATE    ← <span class="num">0.15</span>
+<span class="kw">CONSTANT</span> PI          ← <span class="num">3.14159</span>
+
+<span class="var">price</span> ← <span class="var">cost</span> * (<span class="num">1</span> + VAT_RATE)
+<span class="var">tax</span>   ← <span class="var">salary</span> * TAX_RATE
+<span class="var">area</span>  ← PI * <span class="var">radius</span> ^ <span class="num">2</span></pre></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🧩</span>Pillar 5 — Modular Design</h3>
+    <p class="theory-p"><span class="key-term">Modular design</span> means breaking a large program into smaller, self-contained <strong>procedures</strong> and <strong>functions</strong>, each doing one well-defined task. Each module should be short enough to fit on one screen, have a descriptive name, and do exactly one thing.</p>
+    <p class="theory-p">Benefits: easier to write (tackle one task at a time), easier to test (test each module individually), easier to reuse (call the same function in multiple places), and easier to debug (isolate problems to one module).</p>
+<pre class="good"><span class="cm">// ✅ MODULAR — each function does one thing</span>
+<span class="fn">FUNCTION</span> getInput()
+    <span class="cm">// handles all user input</span>
+<span class="kw">END FUNCTION</span>
+
+<span class="fn">FUNCTION</span> calculateGrade(<span class="var">score</span>)
+    <span class="cm">// pure calculation — no I/O</span>
+<span class="kw">END FUNCTION</span>
+
+<span class="fn">PROCEDURE</span> displayResult(<span class="var">grade</span>, <span class="var">score</span>)
+    <span class="cm">// handles all output</span>
+<span class="kw">END PROCEDURE</span>
+
+<span class="fn">PROCEDURE</span> main()
+    <span class="var">score</span> ← getInput()
+    <span class="var">grade</span> ← calculateGrade(<span class="var">score</span>)
+    displayResult(<span class="var">grade</span>, <span class="var">score</span>)
+<span class="kw">END PROCEDURE</span></pre>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">📋</span>Complete Style Checklist — Tick Off Before Submitting!</h3>
+    <p class="theory-p" style="margin-bottom:.7rem;">Use this checklist to review any program you write. Click each item to mark it done.</p>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-icon">✓</div><div class="check-text"><strong>Meaningful variable &amp; function names</strong><span>All identifiers clearly describe their purpose. No single letters (except i, j in loops).</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-icon">✓</div><div class="check-text"><strong>Header comment at top</strong><span>Program name, purpose, author, and date written at the top of the file.</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-icon">✓</div><div class="check-text"><strong>Comments on complex logic</strong><span>Non-obvious algorithms, formulas, and decisions have explanatory comments.</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-icon">✓</div><div class="check-text"><strong>Consistent indentation</strong><span>Every block inside IF, WHILE, FOR, and functions is indented by the same number of spaces.</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-icon">✓</div><div class="check-text"><strong>No magic numbers — use constants</strong><span>Fixed values like PI, MAX_SIZE, TAX_RATE declared as named constants at the top.</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-icon">✓</div><div class="check-text"><strong>Modular structure used</strong><span>Code broken into procedures/functions. Main program is short and readable at a glance.</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-icon">✓</div><div class="check-text"><strong>Blank lines between sections</strong><span>Input, processing, and output sections visually separated. Procedures separated by blank lines.</span></div></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-icon">✓</div><div class="check-text"><strong>Consistent naming convention</strong><span>Either camelCase or snake_case used throughout — never mixed.</span></div></div>
+    </div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Programming Style</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>Why should you use named constants instead of writing literal numbers directly in code?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','s1')"><span class="opt-l">A</span>Named constants make the program run faster</div>
+        <div class="mcq-opt" onclick="mc(this,'c','s1')"><span class="opt-l">B</span>They give meaning to values, allow changes in one place, and prevent accidental modification</div>
+        <div class="mcq-opt" onclick="mc(this,'w','s1')"><span class="opt-l">C</span>They are required by all programming languages</div>
+        <div class="mcq-opt" onclick="mc(this,'w','s1')"><span class="opt-l">D</span>They use less memory than variables</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>What is the PRIMARY purpose of indentation in a program?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','s2')"><span class="opt-l">A</span>To save memory</div>
+        <div class="mcq-opt" onclick="mc(this,'w','s2')"><span class="opt-l">B</span>To make the program run in the correct order</div>
+        <div class="mcq-opt" onclick="mc(this,'c','s2')"><span class="opt-l">C</span>To visually show the structure and nesting of code blocks, making it readable</div>
+        <div class="mcq-opt" onclick="mc(this,'w','s2')"><span class="opt-l">D</span>It is only needed in Python — other languages do not require it</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>Which of the following is the BEST example of a comment?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','s3')"><span class="opt-l">A</span><code>// i ← i + 1 adds 1 to i</code> — restates what the line does</div>
+        <div class="mcq-opt" onclick="mc(this,'c','s3')"><span class="opt-l">B</span><code>// Haversine formula: calculates great-circle distance between two GPS points</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','s3')"><span class="opt-l">C</span><code>// comment</code> — a placeholder with no content</div>
+        <div class="mcq-opt" onclick="mc(this,'w','s3')"><span class="opt-l">D</span>No comments at all — code should explain itself</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">4</span>A function called <code>doStuff()</code> that both reads user input AND calculates a result AND prints output violates which style principle?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','s4')"><span class="opt-l">A</span>Indentation</div>
+        <div class="mcq-opt" onclick="mc(this,'w','s4')"><span class="opt-l">B</span>Use of constants</div>
+        <div class="mcq-opt" onclick="mc(this,'c','s4')"><span class="opt-l">C</span>Modular design (each module should do one clearly defined task) AND meaningful names</div>
+        <div class="mcq-opt" onclick="mc(this,'w','s4')"><span class="opt-l">D</span>Commenting</div>
+      </div>
+    </div>
+    <div class="gap-task">
+      <p class="gap-p">A <input class="gap-input" id="g_s1"> is a value that cannot change during execution. Code broken into small, single-purpose functions demonstrates <input class="gap-input" id="g_s2"> design. The visual shifting of code inside blocks is called <input class="gap-input" id="g_s3">. A literal number with no name in code is called a <input class="gap-input" id="g_s4"> number. Lines ignored by the computer but read by humans are called <input class="gap-input" id="g_s5">.</p>
+      <div class="wordbank">Word bank: <em>constant / modular / indentation / magic / comments</em></div>
+      <button class="check-btn" onclick="checkGaps(['g_s1','g_s2','g_s3','g_s4','g_s5'],['constant','modular','indentation','magic','comments'],'fb_s1')">✓ Check Answers</button>
+      <div class="feedback" id="fb_s1"></div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 1 — Identifying &amp; Fixing Poor Style</span><span class="exam-marks">10 marks</span></div>
+    <div class="exam-context">Study the following program:
+<pre style="background:#1a1a2e;border-radius:8px;padding:.9rem;font-size:12.5px;margin:.4rem 0;">x ← INPUT
+y ← 3.14159 * (x/2)^2
+z ← 0
+FOR i ← 1 TO 10
+IF scores[i] > 50
+THEN
+z ← z + 1
+ENDIF
+NEXT i
+OUTPUT z</pre></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Identify FOUR style problems in this program. [4]</div>
+    <textarea class="answer-input" style="min-height:100px;" placeholder="1. ...&#10;2. ...&#10;3. ...&#10;4. ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Rewrite the program following good programming style. Include a header comment, meaningful names, a constant, and proper indentation. [4]</div>
+    <textarea class="answer-input code-ans" style="min-height:200px;" placeholder="// Program: Circle Area Calculator...&#10;CONSTANT PI ← 3.14159&#10;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Explain why good programming style is important even if the program works correctly. [2]</div>
+    <textarea class="answer-input" placeholder="Good style is important because..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Any four: no comments/header comment [1]; meaningless variable names x, y, z, i [1]; magic number 3.14159 (should be a constant) [1]; no indentation on IF block [1]; no blank lines separating sections [1]; variable name z doesn't describe its purpose (it counts students who passed) [1]</li>
+      <li>(b) CONSTANT PI ← 3.14159 [½]; meaningful names (diameter/radius, circleArea, passCount, score) [1]; header comment [½]; proper indentation on IF block [1]; blank line between sections [½]; all logic preserved [½]</li>
+      <li>(c) Code must be maintained, debugged, and extended by others (or the same developer later) [1]; poor style makes these tasks very difficult, time-consuming, and error-prone [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 2 — Style Questions</span><span class="exam-marks">6 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Explain what is meant by a "magic number" in a program and give ONE reason why magic numbers should be avoided. [2]</div>
+    <textarea class="answer-input" placeholder="A magic number is..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>A student writes a 400-line program as a single block of code with no procedures. State TWO disadvantages of this approach. [2]</div>
+    <textarea class="answer-input" placeholder="1. ...&#10;2. ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>State what a "header comment" should contain. [2]</div>
+    <textarea class="answer-input" placeholder="A header comment should contain..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) A magic number is a literal numeric value used directly in code with no explanation of what it represents [1]; reason: if the value needs to change, you must find and change every occurrence — risk of missing one and introducing errors / no indication of what the number means [1]</li>
+      <li>(b) Any two: very hard to read and navigate; impossible to test individual parts; same logic cannot be reused without copying; one bug affects the whole program; very hard to collaborate with others on; long functions are harder to understand [2]</li>
+      <li>(c) Program name/title [½]; what the program does/purpose [½]; author name [½]; date written [½] — award 1 per two correct items</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     WS1 — STYLE WORKSHEET
+══════════════════════════════════════════════════════ -->
+<div class="section" id="ws1">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge style-badge">WS 1</div></div>
+    <div class="lo-title"><h2>Worksheet — Programming Style</h2><p>Practice identifying, analysing, and fixing style problems</p></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Identify the Style Problem <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1a. For each code snippet, name the style rule being broken and rewrite it correctly.</div>
+      <p style="font-size:13.5px;margin:7px 0 4px;">i) <code>CONSTANT 0.2</code> (used directly as a discount rate throughout the program)</p>
+      <textarea class="answer-input" style="min-height:55px;" placeholder="Rule broken: ... Correction: CONSTANT DISCOUNT_RATE ← 0.2"></textarea>
+      <p style="font-size:13.5px;margin:7px 0 4px;">ii) Variable named <code>n</code> used to store a student's full name</p>
+      <textarea class="answer-input" style="min-height:55px;" placeholder="Rule broken: ... Better name: ..."></textarea>
+      <p style="font-size:13.5px;margin:7px 0 4px;">iii) All 200 lines of a payroll program written as a single unbroken block</p>
+      <textarea class="answer-input" style="min-height:55px;" placeholder="Rule broken: ... Fix: ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>i) Magic number / no named constant [1]; correction: <code>CONSTANT DISCOUNT_RATE ← 0.20</code> [1]</li>
+      <li>ii) Meaningless/unclear variable name [1]; better: <code>studentFullName</code> or <code>studentName</code> [1]</li>
+      <li>iii) Lack of modular design / no procedures or functions [1]; fix: break into separate procedures e.g. <code>readEmployeeData()</code>, <code>calculateNetPay()</code>, <code>printPayslip()</code> [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Rewrite with Good Style <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. Rewrite the following badly-styled pseudocode applying ALL style rules. The program calculates a student's letter grade from a percentage score.</div>
+      <pre style="background:#2A0F0F;border:1.5px solid #7A2020;border-radius:10px;font-size:12.5px;padding:.9rem;margin:.5rem 0;color:#E0C0C0;">a ← INPUT
+IF a >= 90 THEN b ← "A"
+ELSE IF a >= 70 THEN b ← "B"
+ELSE IF a >= 50 THEN b ← "C"
+ELSE b ← "F"
+ENDIF
+OUTPUT b</pre>
+      <div class="task-hint">Add: header comment, meaningful names, a named constant for pass mark (50), proper indentation, modular design (at least one function), inline comments.</div>
+      <textarea class="answer-input code-ans" style="min-height:260px;" placeholder="// Program: Grade Calculator&#10;// Purpose: Converts a percentage score into a letter grade A-F&#10;// Author: ...&#10;&#10;CONSTANT PASS_MARK ← 50&#10;CONSTANT A_GRADE   ← 90&#10;CONSTANT B_GRADE   ← 70&#10;&#10;FUNCTION calculateGrade(percentage)&#10;    ...&#10;END FUNCTION&#10;&#10;// --- MAIN PROGRAM ---&#10;score ← INPUT&#10;grade ← calculateGrade(score)&#10;OUTPUT grade"></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Header comment with purpose [1]; Meaningful names: percentage/score instead of a, grade instead of b [1]; Named constants for boundaries (PASS_MARK=50, A_GRADE=90, B_GRADE=70) [1]; Function/procedure used to separate calculation from I/O [1]; Correct indentation inside IF-ELSE [1]; Logic preserved correctly [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — Evaluating Style <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">3. A teacher reviews two students' programs that do the same thing. Student A's program has no comments, uses variable names like <code>a</code>, <code>b</code>, <code>c</code>, and is 300 lines with no procedures. Student B's program has a header comment, meaningful names, constants, and is split into 8 small well-named functions.<br><br>
+      The programs produce identical outputs. Write a paragraph evaluating both programs and explaining which demonstrates better professional practice and why.</div>
+      <textarea class="answer-input" style="min-height:180px;" placeholder="Both programs produce correct outputs, however..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Student B demonstrates better professional practice [1]</li>
+      <li>Student A: single-letter names make code unreadable without running it; no comments means any developer must deduce purpose from code alone; monolithic structure means you cannot test, reuse, or debug individual parts [2]</li>
+      <li>Student B: meaningful names act as self-documentation; modular design allows independent testing and reuse; constants prevent errors when values change; professional code is maintained long after initial writing [2]</li>
+      <li>Functional correctness alone is insufficient in professional development where code is read, maintained, and extended by multiple people over time [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO2 — RUNTIME / EXECUTION ERRORS
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo2">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge error-badge">LO 2</div>
+      <div class="lo-code-row"><span class="lo-code">12.5.3.1</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Execution Errors — Runtime Errors When a Program is Started</h2>
+      <p>Understanding errors that occur during execution — after the program has compiled and started running</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Define a runtime (execution) error and distinguish it from syntax and logic errors</li>
+    <li>Explain common causes of runtime errors with examples</li>
+    <li>Understand that runtime errors crash the program during execution</li>
+    <li>Describe how runtime errors are detected and handled</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">💥</span>What is a Runtime / Execution Error?</h3>
+    <p class="theory-p">A <span class="key-term red">runtime error</span> (also called an <span class="key-term red">execution error</span>) is an error that <strong>occurs while the program is running</strong>, not while it is being compiled or checked for syntax. The program has been accepted by the compiler/interpreter as syntactically correct, but something goes wrong during actual execution — and the program <strong>crashes</strong> or terminates abnormally.</p>
+    <p class="theory-p">Runtime errors are often caused by data or situations the programmer did not anticipate, such as the user entering 0 when the program tries to divide by it, or trying to access an array index that doesn't exist.</p>
+
+    <div class="callout warn"><div class="callout-label">🔑 Key Distinction</div>
+    <strong>Syntax error</strong> → detected before the program runs (compiler catches it)<br>
+    <strong>Runtime error</strong> → detected during execution — program crashes<br>
+    <strong>Logic error</strong> → program runs and finishes, but produces wrong output</div>
+
+    <div class="sec-divider">Common Runtime Errors</div>
+
+    <div class="error-card runtime">
+      <div class="ec-type">💥 Division by Zero</div>
+      <div class="ec-def">Attempting to divide a number by zero</div>
+      <div class="ec-desc">Mathematically undefined. The CPU cannot perform this operation and raises an error.<br>
+      <strong>Example:</strong> <code>average ← total / count</code> — if the user has entered 0 items, count=0 → crash.</div>
+    </div>
+
+    <div class="error-card runtime">
+      <div class="ec-type">💥 Array Index Out of Bounds</div>
+      <div class="ec-def">Accessing an array element at an index that does not exist</div>
+      <div class="ec-desc">If an array has indices 1–5 and you try to access index 6 or 0 (in a 1-indexed system), the program crashes.<br>
+      <strong>Example:</strong> <code>OUTPUT scores[6]</code> when array only has 5 elements.</div>
+    </div>
+
+    <div class="error-card runtime">
+      <div class="ec-type">💥 Stack Overflow</div>
+      <div class="ec-def">A recursive function calls itself too many times, exhausting available memory</div>
+      <div class="ec-desc">If a recursive function has no correct base case, it calls itself infinitely until the call stack runs out of memory.<br>
+      <strong>Example:</strong> <code>factorial(n) calls factorial(n-1)</code> but the base case is missing → infinite recursion.</div>
+    </div>
+
+    <div class="error-card runtime">
+      <div class="ec-type">💥 Null / Undefined Reference</div>
+      <div class="ec-def">Using a variable that has not been assigned a value</div>
+      <div class="ec-desc">Trying to use or perform operations on a variable that holds no value (null/undefined).<br>
+      <strong>Example:</strong> Declaring <code>result</code> but forgetting to assign it before using it in a calculation.</div>
+    </div>
+
+    <div class="error-card runtime">
+      <div class="ec-type">💥 Type Mismatch / Invalid Operation</div>
+      <div class="ec-def">Performing an operation on incompatible data types</div>
+      <div class="ec-desc">Trying to do arithmetic on text, or concatenate a number with a string in a context that doesn't allow it.<br>
+      <strong>Example:</strong> <code>total ← "hello" + 5</code> — cannot add string to integer.</div>
+    </div>
+
+    <div class="callout info"><div class="callout-label">📋 How Runtime Errors Are Handled</div>
+    Modern languages use <strong>exception handling</strong> (try/catch blocks) to gracefully manage runtime errors instead of crashing. In pseudocode and Cambridge exams, you demonstrate awareness of runtime errors through <strong>input validation</strong> — checking inputs before using them (e.g. checking divisor ≠ 0 before dividing).</div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Runtime Errors</span><span class="exam-marks">8 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Define the term "runtime error" and explain how it differs from a syntax error. [3]</div>
+    <textarea class="answer-input" placeholder="A runtime error is..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>State TWO different causes of runtime errors and give a code example for each. [4]</div>
+    <textarea class="answer-input" style="min-height:100px;" placeholder="Cause 1: ... Example: ...&#10;Cause 2: ... Example: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>A program calculates the mean of n numbers entered by the user. Write pseudocode validation that prevents a division-by-zero runtime error. [1]</div>
+    <textarea class="answer-input code-ans" style="min-height:60px;" placeholder="IF n > 0 THEN ..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) A runtime error occurs during program execution [1] — the program has started running but encounters an unexpected condition that causes it to crash/terminate abnormally [1]; difference: a syntax error is detected before execution by the compiler/interpreter — it prevents the program from running at all; a runtime error occurs when the syntactically correct program encounters a problematic situation during execution [1]</li>
+      <li>(b) Division by zero: <code>result ← total / count</code> when count=0 [1+1]; array index out of bounds: <code>OUTPUT arr[10]</code> when array only has 5 elements [1+1]; stack overflow from infinite recursion [1+1]; null reference [1+1] — award 1 for naming + 1 for valid example</li>
+      <li>(c) IF n > 0 THEN mean ← total / n ELSE OUTPUT "Cannot calculate mean — no data entered" ENDIF [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO3 — TESTING TYPES
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo3">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge test-badge">LO 3</div>
+      <div class="lo-code-row"><span class="lo-code">12.5.3.2</span><span class="lo-code">12.5.3.3</span><span class="lo-code">12.5.3.4</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Testing with Normal, Extreme &amp; Erroneous Data</h2>
+      <p>Systematic testing using different categories of input data to verify software correctness</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Explain why software must be systematically tested</li>
+    <li>Define and give examples of normal (valid) test data</li>
+    <li>Define and give examples of extreme (boundary) test data</li>
+    <li>Define and give examples of erroneous (invalid) test data</li>
+    <li>Create a complete test plan covering all three data types</li>
+    <li>Identify expected results for each test case</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">🧪</span>Why Do We Test Programs?</h3>
+    <p class="theory-p">Even when a program appears to work, it may fail in situations the developer didn't consider. <span class="key-term">Software testing</span> is the systematic process of running a program with carefully chosen inputs to verify that it produces the correct outputs under all conditions.</p>
+    <p class="theory-p">A good test plan covers three categories of data: data that should work normally, data at the edges of what is valid, and data that is completely invalid. Together, these three categories give confidence that a program handles all real-world situations correctly.</p>
+
+    <div class="compare-3">
+      <div class="cbox blue-box">
+        <h4>🔵 Normal Data</h4>
+        <ul>
+          <li>Typical, expected inputs</li>
+          <li>Should be accepted and processed</li>
+          <li>Tests the main logic path</li>
+          <li>Most common type of input</li>
+        </ul>
+      </div>
+      <div class="cbox good-box">
+        <h4>🟢 Extreme Data</h4>
+        <ul>
+          <li>Values at the boundaries of valid range</li>
+          <li>Should still be accepted</li>
+          <li>Tests edge cases in conditions</li>
+          <li>Often where off-by-one bugs hide</li>
+        </ul>
+      </div>
+      <div class="cbox bad-box">
+        <h4>🔴 Erroneous Data</h4>
+        <ul>
+          <li>Invalid, out-of-range, or wrong type</li>
+          <li>Should be REJECTED with error message</li>
+          <li>Tests input validation</li>
+          <li>Users will always enter bad data!</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🔵</span>Normal (Valid) Data — 12.5.3.2</h3>
+    <p class="theory-p"><span class="key-term">Normal data</span> is typical, valid input that the program should accept and process correctly. It falls <strong>within the expected, valid range</strong> and represents ordinary real-world use. Testing with normal data confirms the main program logic works as intended.</p>
+
+    <div class="callout info"><div class="callout-label">📋 Example Program — Age Checker</div>
+    A program accepts ages between 0 and 120 (inclusive). Normal data tests the typical cases:<br>
+    Valid age range: 0 ≤ age ≤ 120. Normal data = any value well within this range that a typical person might enter.</div>
+
+    <div class="callout success"><div class="callout-label">✅ Normal Data Examples</div>
+    <strong>Age input (0–120 valid):</strong> Test values 25, 45, 67 — typical ages. Expected: accepted, processed.<br>
+    <strong>Exam score (0–100 valid):</strong> Test values 55, 72, 88 — typical scores. Expected: grade calculated.<br>
+    <strong>Password (6–20 chars):</strong> Test "hello123" (8 chars) — typical password. Expected: accepted.<br>
+    <strong>Temperature (−50 to 60°C valid):</strong> Test 22 — typical UK temperature. Expected: accepted.</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🟢</span>Extreme (Boundary) Data — 12.5.3.3</h3>
+    <p class="theory-p"><span class="key-term">Extreme data</span> (also called <span class="key-term">boundary data</span>) is input at the <strong>limits of the valid range</strong> — the very smallest and very largest values that should be accepted. This is critical because most programming bugs occur exactly <em>at</em> the boundary (off-by-one errors, wrong use of &lt; vs ≤).</p>
+
+    <div class="callout warn"><div class="callout-label">⚠️ Why Boundaries Are Critical</div>
+    A condition written as <code>IF age > 0</code> rejects age=0 (invalid). But <code>IF age >= 0</code> accepts it (correct). Only boundary testing reveals which one the programmer wrote. Exam marks are frequently lost because boundary cases are not tested!</div>
+
+    <div class="callout success"><div class="callout-label">✅ Extreme Data Examples (Age 0–120)</div>
+    <strong>Lower boundary:</strong> Test value <strong>0</strong> — minimum valid age. Expected: accepted.<br>
+    <strong>Just below lower:</strong> Test value <strong>−1</strong> — just outside valid range. Expected: rejected (erroneous).<br>
+    <strong>Upper boundary:</strong> Test value <strong>120</strong> — maximum valid age. Expected: accepted.<br>
+    <strong>Just above upper:</strong> Test value <strong>121</strong> — just outside valid range. Expected: rejected (erroneous).<br><br>
+    <em>Note: The "just below" and "just above" values are technically erroneous data but are often included in extreme testing to verify the boundary condition is correctly coded.</em></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🔴</span>Erroneous Data — 12.5.3.4</h3>
+    <p class="theory-p"><span class="key-term">Erroneous data</span> is input that is <strong>completely invalid</strong> — either the wrong type, out of range, or nonsensical. The program must <strong>detect and reject</strong> it with an appropriate error message, not crash. Testing with erroneous data verifies that the input validation code works correctly.</p>
+
+    <div class="callout danger"><div class="callout-label">🔴 Erroneous Data Examples (Age 0–120)</div>
+    <strong>Wrong type:</strong> User enters <strong>"hello"</strong> or <strong>"twenty"</strong> — text where a number is expected.<br>
+    <strong>Out of range (below):</strong> <strong>−10</strong> — negative age is impossible.<br>
+    <strong>Out of range (above):</strong> <strong>200</strong> — no person is 200 years old.<br>
+    <strong>Empty input:</strong> User presses Enter with nothing — blank entry.<br>
+    <strong>Special characters:</strong> <strong>@#$%</strong> — not a valid age.<br>
+    Expected result for all: rejected with message like "Invalid age — please enter a number between 0 and 120."</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">📋</span>Complete Test Plan — Worked Example</h3>
+    <p class="theory-p">A program reads a student's exam score (must be an integer from 0 to 100) and outputs a grade: A (90–100), B (70–89), C (50–69), F (below 50).</p>
+    <table class="test-table">
+      <tr>
+        <th class="h-shared">Test #</th>
+        <th class="h-shared">Data Type</th>
+        <th class="h-shared">Input</th>
+        <th class="h-shared">Expected Output</th>
+        <th class="h-shared">Reason for Test</th>
+      </tr>
+      <tr class="normal-row"><td>1</td><td><span class="test-badge normal">Normal</span></td><td>75</td><td>Grade B</td><td>Typical valid B-grade score, well within range</td></tr>
+      <tr class="normal-row"><td>2</td><td><span class="test-badge normal">Normal</span></td><td>55</td><td>Grade C</td><td>Typical valid C-grade score</td></tr>
+      <tr class="normal-row"><td>3</td><td><span class="test-badge normal">Normal</span></td><td>95</td><td>Grade A</td><td>Typical valid A-grade score</td></tr>
+      <tr class="normal-row"><td>4</td><td><span class="test-badge normal">Normal</span></td><td>30</td><td>Grade F</td><td>Typical fail score</td></tr>
+      <tr class="extreme-row"><td>5</td><td><span class="test-badge extreme">Extreme</span></td><td>0</td><td>Grade F (accepted)</td><td>Lower boundary — minimum valid score</td></tr>
+      <tr class="extreme-row"><td>6</td><td><span class="test-badge extreme">Extreme</span></td><td>100</td><td>Grade A (accepted)</td><td>Upper boundary — maximum valid score</td></tr>
+      <tr class="extreme-row"><td>7</td><td><span class="test-badge extreme">Extreme</span></td><td>50</td><td>Grade C (accepted)</td><td>Boundary between F and C — tests condition ≥50</td></tr>
+      <tr class="extreme-row"><td>8</td><td><span class="test-badge extreme">Extreme</span></td><td>89</td><td>Grade B (accepted)</td><td>Boundary between B and A (one below 90)</td></tr>
+      <tr class="extreme-row"><td>9</td><td><span class="test-badge extreme">Extreme</span></td><td>90</td><td>Grade A (accepted)</td><td>Exact boundary of A grade — tests ≥90</td></tr>
+      <tr class="erroneous-row"><td>10</td><td><span class="test-badge erroneous">Erroneous</span></td><td>−5</td><td>Error: "Score must be 0–100"</td><td>Below valid range — negative score impossible</td></tr>
+      <tr class="erroneous-row"><td>11</td><td><span class="test-badge erroneous">Erroneous</span></td><td>105</td><td>Error: "Score must be 0–100"</td><td>Above valid range</td></tr>
+      <tr class="erroneous-row"><td>12</td><td><span class="test-badge erroneous">Erroneous</span></td><td>"excellent"</td><td>Error: "Please enter a number"</td><td>Wrong data type — text instead of integer</td></tr>
+    </table>
+
+    <div class="callout purple"><div class="callout-label">💡 How Many Tests Do You Need?</div>
+    You need at least: <strong>one normal test per distinct output/path</strong> (here: A, B, C, F = 4), <strong>boundary tests at every transition point</strong> (0, 49, 50, 89, 90, 100 = 6 key boundaries), and <strong>erroneous tests for each type of invalid input</strong> (below range, above range, wrong type = 3 minimum). Cover all paths systematically!</div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Testing</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>A program accepts ages 1–99. Which test uses EXTREME data?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','t1')"><span class="opt-l">A</span>Testing with age 45</div>
+        <div class="mcq-opt" onclick="mc(this,'c','t1')"><span class="opt-l">B</span>Testing with age 1 and age 99 (the boundary values)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','t1')"><span class="opt-l">C</span>Testing with age −5 (a negative number)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','t1')"><span class="opt-l">D</span>Testing with the word "old"</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>What should a program do when it receives erroneous data?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','t2')"><span class="opt-l">A</span>Crash immediately</div>
+        <div class="mcq-opt" onclick="mc(this,'w','t2')"><span class="opt-l">B</span>Process it and produce an approximate result</div>
+        <div class="mcq-opt" onclick="mc(this,'c','t2')"><span class="opt-l">C</span>Reject it and display an appropriate error message</div>
+        <div class="mcq-opt" onclick="mc(this,'w','t2')"><span class="opt-l">D</span>Ignore it and use the default value</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>A program accepts months 1–12. Which is ERRONEOUS test data?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','t3')"><span class="opt-l">A</span>7 (July)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','t3')"><span class="opt-l">B</span>1 (January — lower boundary)</div>
+        <div class="mcq-opt" onclick="mc(this,'c','t3')"><span class="opt-l">C</span>13 (out of range) and "March" (wrong type)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','t3')"><span class="opt-l">D</span>12 (December — upper boundary)</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">4</span>Why is it especially important to test boundary (extreme) values?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','t4')"><span class="opt-l">A</span>Boundary values are the most common inputs in real use</div>
+        <div class="mcq-opt" onclick="mc(this,'c','t4')"><span class="opt-l">B</span>Programming errors often occur at boundaries — e.g. using &lt; instead of ≤ causes off-by-one errors</div>
+        <div class="mcq-opt" onclick="mc(this,'w','t4')"><span class="opt-l">C</span>Boundary values are always erroneous</div>
+        <div class="mcq-opt" onclick="mc(this,'w','t4')"><span class="opt-l">D</span>They are the easiest inputs to test</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Testing Types</span><span class="exam-marks">12 marks</span></div>
+    <div class="exam-context">A program asks the user to enter a temperature in Celsius. Valid input is between −50 and 60 (inclusive). The program converts the temperature to Fahrenheit using: F = (C × 9/5) + 32. If the input is invalid, an error message is displayed.</div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Define each type of test data and give ONE example value for this program. [6]</div>
+    <textarea class="answer-input" style="min-height:120px;" placeholder="Normal data: definition... example for this program: ...&#10;Extreme data: definition... example: ...&#10;Erroneous data: definition... example: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Complete a full test table for this program with at least 8 test cases (minimum 3 normal, 3 extreme, 2 erroneous). Include columns for: Test #, Data Type, Input, Expected Output. [6]</div>
+    <textarea class="answer-input code-ans" style="min-height:250px;" placeholder="# | Type        | Input  | Expected Output&#10;1 | Normal      | 25     | 77°F (accepted)&#10;2 | Normal      | ...    |&#10;...&#10;5 | Extreme     | -50    | (accepted, -58°F)&#10;6 | Extreme     | 60     | ...&#10;7 | Erroneous   | 100    | Error: out of range&#10;8 | Erroneous   | 'hot'  | Error: not a number"></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Normal: typical valid input within range [½]; e.g. 20 or 0 [½]; Extreme: value at the boundary of valid range [½]; e.g. −50 or 60 [½]; Erroneous: invalid input that should be rejected [½]; e.g. 100 or "warm" [½]</li>
+      <li>(b) Normal tests: 3 distinct values well within range (e.g. 0→32°F, 25→77°F, −10→14°F) [2]; Extreme tests: −50 (accepted, −58°F), 60 (accepted, 140°F), plus boundary neighbours −51 or 61 (rejected) [2]; Erroneous: at least 2 with correct expected rejection message; one out-of-range number and one wrong type [2]</li>
+    </ul><div class="tip">💡 Always state the EXPECTED output — not just "accepted" but the actual computed value (e.g. 25°C → 77°F). Show you know what the correct answer should be.</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     WS2 — TESTING WORKSHEET
+══════════════════════════════════════════════════════ -->
+<div class="section" id="ws2">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge test-badge">WS 2</div></div>
+    <div class="lo-title"><h2>Worksheet — Testing Practice</h2><p>Designing test plans and identifying data categories</p></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Classify the Data <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. A program accepts a student's mark from 0 to 100. For each test value, state whether it is Normal, Extreme, or Erroneous data and give a brief reason.</div>
+      <table class="test-table" style="margin:.5rem 0;">
+        <tr><th class="h-shared">Test Value</th><th class="h-shared">Type (Normal/Extreme/Erroneous)</th><th class="h-shared">Reason</th></tr>
+        <tr><td>60</td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+        <tr><td>0</td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+        <tr><td>100</td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+        <tr><td>−1</td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+        <tr><td>"pass"</td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+        <tr><td>101</td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+      </table>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>60 → Normal — typical mid-range valid score [1]</li>
+      <li>0 → Extreme — lower boundary of valid range [1]</li>
+      <li>100 → Extreme — upper boundary of valid range [1]</li>
+      <li>−1 → Erroneous — just below valid range, negative mark impossible [1]</li>
+      <li>"pass" → Erroneous — wrong data type (string instead of integer) [1]</li>
+      <li>101 → Erroneous — just above valid range [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Create a Test Plan <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. A login system accepts a username (must be 5–15 characters) and a PIN (must be exactly 4 digits, 0000–9999). Design a test plan with at least 9 test cases covering all three data types. Include expected results.</div>
+      <div class="task-hint">Consider: username too short, too long, correct length; PIN with letters, too few digits, too many, correct format.</div>
+      <textarea class="answer-input code-ans" style="min-height:300px;" placeholder="Test# | Data Type   | Username Input | PIN Input | Expected Result&#10;  1   | Normal      | 'Alice'(5)    | '1234'    | Login attempted&#10;  2   | Normal      | ...            | ...       |&#10;..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Normal (3): username 5 chars + valid PIN; username 15 chars + valid PIN; typical username ~8 chars [2]</li>
+      <li>Extreme (3): username exactly 5 chars (lower boundary); username exactly 15 chars (upper boundary); PIN 0000 (lower) or 9999 (upper) [2]</li>
+      <li>Erroneous (3): username 4 chars (too short → rejected); username 16 chars (too long → rejected); PIN with letters e.g. "ab12" (wrong type → rejected); PIN 5 digits (too many → rejected) [2]</li>
+      <li>All expected results correctly stated [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — Test and Identify Bugs <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">3. A student writes this validation loop. Apply your test values and identify what happens at the boundary. Is there a bug?</div>
+      <pre style="background:#16213E;border-radius:10px;font-size:12.5px;padding:.9rem;margin:.5rem 0;color:#E0E0E0;">INPUT age
+WHILE age < 0 OR age > 120
+    OUTPUT "Invalid age. Enter 0–120."
+    INPUT age
+ENDWHILE
+OUTPUT "Age accepted: " + age</pre>
+      <div class="task-hint">Test with: 25, 0, 120, −1, 121, "old". Which values are accepted? Which are rejected? Is the logic correct?</div>
+      <textarea class="answer-input" style="min-height:180px;" placeholder="Test 25: ...accepted/rejected? why?&#10;Test 0: ...&#10;Test 120: ...&#10;Test -1: ...&#10;Test 121: ...&#10;Test 'old': ...&#10;&#10;Bug found? ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>25: 0&lt;25&lt;120 → condition FALSE → accepted ✅ [½]</li>
+      <li>0: 0 is NOT &lt;0, 0 is NOT &gt;120 → condition FALSE → accepted ✅ [½]</li>
+      <li>120: 120 NOT &lt;0, NOT &gt;120 → accepted ✅ [½]</li>
+      <li>−1: −1 &lt; 0 → condition TRUE → rejected, prompts again ✅ [½]</li>
+      <li>121: 121 &gt; 120 → condition TRUE → rejected ✅ [½]</li>
+      <li>"old": depends on language — may cause runtime error (type mismatch) rather than validation message — this is a potential bug if the language doesn't handle type checking [1]</li>
+      <li>No logic bug for numeric inputs — the boundary conditions are correctly coded with &lt; and &gt; (0 and 120 are accepted, −1 and 121 rejected) [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO4 — SYNTAX ERRORS
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo4">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge error-badge">LO 4</div>
+      <div class="lo-code-row"><span class="lo-code">12.5.3.5</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Syntax Errors</h2>
+      <p>Errors in the grammar or structure of code — detected before the program runs</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Define a syntax error precisely</li>
+    <li>Explain when and how syntax errors are detected (by the compiler/interpreter)</li>
+    <li>Identify common types of syntax errors with examples</li>
+    <li>Fix syntax errors in given code</li>
+    <li>Distinguish syntax errors from logic and runtime errors</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">🚫</span>What is a Syntax Error?</h3>
+    <p class="theory-p">A <span class="key-term red">syntax error</span> is a violation of the <strong>grammatical rules</strong> of a programming language. Just as English sentences must follow grammar rules ("I go store" is grammatically wrong), programs must follow the language's rules exactly. If they don't, the compiler or interpreter <strong>cannot understand the code</strong> and <strong>refuses to run the program at all</strong>.</p>
+    <p class="theory-p">Syntax errors are the <strong>easiest type to find</strong> because modern development environments (IDEs) highlight them automatically, often before you even try to run the code. The program simply will not execute until all syntax errors are fixed.</p>
+
+    <div class="callout info"><div class="callout-label">🔑 Detection: Before Execution</div>
+    Syntax errors are found by the <strong>compiler</strong> (compiled languages like Java, C++) or <strong>interpreter</strong> (interpreted languages like Python) during the translation phase — before any code runs. The tool reports the line number and type of error. This is why syntax errors are also called <em>compile-time errors</em>.</div>
+
+    <div class="sec-divider">Common Syntax Error Types</div>
+
+    <div class="compare-2">
+      <div class="cbox bad-box">
+        <h4>❌ Common Causes of Syntax Errors</h4>
+        <ul>
+          <li>Missing or mismatched brackets/parentheses</li>
+          <li>Misspelled keywords (e.g. <code>whlie</code> instead of <code>while</code>)</li>
+          <li>Missing closing quotes on strings</li>
+          <li>Missing END keyword (ENDIF, ENDWHILE, etc.)</li>
+          <li>Using wrong assignment symbol (= vs ←)</li>
+          <li>Calling a function that hasn't been declared</li>
+          <li>Invalid characters in variable names</li>
+        </ul>
+      </div>
+      <div class="cbox blue-box">
+        <h4>🔵 How to Fix Syntax Errors</h4>
+        <ul>
+          <li>Read the error message — it usually states line + type</li>
+          <li>Check brackets are balanced and matched</li>
+          <li>Verify all keywords are spelled correctly</li>
+          <li>Ensure every IF has an ENDIF</li>
+          <li>Check every string has an opening and closing quote</li>
+          <li>Look for missing semicolons (in C/Java)</li>
+          <li>Use an IDE that highlights errors in real time</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec-divider">Worked Examples — Spot and Fix the Syntax Error</div>
+
+    <div class="before-after">
+      <div class="ba-col ba-bad"><div class="ba-label">❌ Syntax Error</div>
+<pre class="bad"><span class="cm">// Missing ENDIF</span>
+<span class="kw">IF</span> score > <span class="num">50</span>
+    <span class="kw">THEN OUTPUT</span> <span class="str">"Pass"</span>
+    <span class="kw">ELSE OUTPUT</span> <span class="str">"Fail"</span>
+<span class="cm">// ← ENDIF missing here!</span></pre></div>
+      <div class="ba-col ba-good"><div class="ba-label">✅ Fixed</div>
+<pre class="good"><span class="kw">IF</span> score > <span class="num">50</span>
+    <span class="kw">THEN OUTPUT</span> <span class="str">"Pass"</span>
+    <span class="kw">ELSE OUTPUT</span> <span class="str">"Fail"</span>
+<span class="fix">ENDIF</span></pre></div>
+    </div>
+
+    <div class="before-after">
+      <div class="ba-col ba-bad"><div class="ba-label">❌ Misspelled Keyword</div>
+<pre class="bad"><span class="err">WHLIE</span> count > <span class="num">0</span>
+    count ← count - <span class="num">1</span>
+<span class="kw">ENDWHILE</span></pre></div>
+      <div class="ba-col ba-good"><div class="ba-label">✅ Fixed</div>
+<pre class="good"><span class="fix">WHILE</span> count > <span class="num">0</span>
+    count ← count - <span class="num">1</span>
+<span class="kw">ENDWHILE</span></pre></div>
+    </div>
+
+    <div class="before-after">
+      <div class="ba-col ba-bad"><div class="ba-label">❌ Unclosed String</div>
+<pre class="bad"><span class="kw">OUTPUT</span> <span class="err">"Hello World</span>
+name ← <span class="kw">INPUT</span></pre></div>
+      <div class="ba-col ba-good"><div class="ba-label">✅ Fixed</div>
+<pre class="good"><span class="kw">OUTPUT</span> <span class="str">"Hello World"</span>
+name ← <span class="kw">INPUT</span></pre></div>
+    </div>
+
+    <div class="before-after">
+      <div class="ba-col ba-bad"><div class="ba-label">❌ Wrong Assignment Operator</div>
+<pre class="bad">total <span class="err">==</span> <span class="num">0</span>
+count <span class="err">=</span> count + <span class="num">1</span></pre></div>
+      <div class="ba-col ba-good"><div class="ba-label">✅ Fixed (Pseudocode)</div>
+<pre class="good">total <span class="fix">←</span> <span class="num">0</span>
+count <span class="fix">←</span> count + <span class="num">1</span></pre></div>
+    </div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Syntax Errors</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>When are syntax errors detected?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'c','sx1')"><span class="opt-l">A</span>Before execution — by the compiler or interpreter during translation</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sx1')"><span class="opt-l">B</span>During execution — when the program is running</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sx1')"><span class="opt-l">C</span>After execution — when the wrong output is produced</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sx1')"><span class="opt-l">D</span>Only when the user enters invalid data</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Which of the following is a syntax error?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','sx2')"><span class="opt-l">A</span>A loop that runs one iteration too many</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sx2')"><span class="opt-l">B</span>Division by zero when the user enters 0</div>
+        <div class="mcq-opt" onclick="mc(this,'c','sx2')"><span class="opt-l">C</span>Writing <code>WHLIE</code> instead of <code>WHILE</code> — misspelled keyword</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sx2')"><span class="opt-l">D</span>Calculating the wrong average due to an incorrect formula</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>A syntax error means the program will:</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','sx3')"><span class="opt-l">A</span>Run but produce incorrect output</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sx3')"><span class="opt-l">B</span>Run but crash midway through execution</div>
+        <div class="mcq-opt" onclick="mc(this,'c','sx3')"><span class="opt-l">C</span>Not run at all — the compiler/interpreter refuses to execute it</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sx3')"><span class="opt-l">D</span>Run normally but with a warning message</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Syntax Errors</span><span class="exam-marks">9 marks</span></div>
+    <div class="exam-context">
+      Study this program which should output whether a number is positive, negative, or zero:
+<pre style="background:#1a1a2e;border-radius:8px;padding:.9rem;font-size:12.5px;margin:.4rem 0;">num ← IMPUT
+IF num > 0
+    THEN OUTPUT "Positive
+ELSE IF num < 0
+    THEN OUTPUT "Negative"
+ELSE OUTPUT "Zero"</pre></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Identify ALL THREE syntax errors in this code. For each one, state the line/area and describe the error. [3]</div>
+    <textarea class="answer-input" style="min-height:90px;" placeholder="Error 1: Line 1 — ...&#10;Error 2: Line 3 — ...&#10;Error 3: Line 6 — ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Rewrite the program with all syntax errors corrected. [3]</div>
+    <textarea class="answer-input code-ans" style="min-height:130px;" placeholder="num ← INPUT&#10;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Explain why a syntax error prevents a program from running, but a logic error does not. [3]</div>
+    <textarea class="answer-input placeholder="A syntax error prevents running because..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Error 1: <code>IMPUT</code> — misspelled keyword (should be INPUT) [1]; Error 2: Line 3 — unclosed string <code>"Positive</code> — missing closing quotation mark [1]; Error 3: missing ENDIF at the end of the IF-ELSE structure [1]</li>
+      <li>(b) num ← INPUT [½]; IF num > 0 THEN OUTPUT "Positive" ELSE IF num &lt; 0 THEN OUTPUT "Negative" ELSE OUTPUT "Zero" ENDIF [2] — must have ENDIF and all strings correctly quoted</li>
+      <li>(c) A syntax error violates the grammar/structure rules of the language [1]; the compiler/interpreter cannot translate the code into machine code because it doesn't understand what the instruction means — so the program cannot start at all [1]; a logic error is syntactically valid — the code is grammatically correct and executes fine, but the programmer's algorithm is incorrect and produces the wrong result [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO5 — LOGIC ERRORS
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo5">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge error-badge">LO 5</div>
+      <div class="lo-code-row"><span class="lo-code">12.5.3.6</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Logic Errors</h2>
+      <p>The trickiest type of error — the program runs but produces incorrect results</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Define a logic error precisely and explain why it is hardest to find</li>
+    <li>Identify logic errors in given code and trace their cause</li>
+    <li>Distinguish logic errors from syntax and runtime errors</li>
+    <li>Fix logic errors using trace tables and testing</li>
+    <li>Identify common logic error patterns: off-by-one, wrong operator, wrong formula</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">⚠️</span>What is a Logic Error?</h3>
+    <p class="theory-p">A <span class="key-term red">logic error</span> (also called a <span class="key-term red">semantic error</span>) occurs when a program is syntactically correct and runs without crashing, but produces <strong>incorrect output</strong> because the programmer's algorithm or reasoning is flawed. The program does exactly what it was told to do — but it was told to do the wrong thing.</p>
+    <p class="theory-p">Logic errors are the <strong>hardest type to find</strong> because there is no error message and the program appears to work. You can only detect them through careful testing with known expected outputs and comparison. Trace tables are the primary tool for tracking down logic errors.</p>
+
+    <div class="callout warn"><div class="callout-label">⚠️ Why Logic Errors Are Dangerous</div>
+    A program with a syntax error refuses to run — you know immediately something is wrong. A program with a logic error runs cheerfully, produces output that looks plausible, and only fails when you happen to notice the output is wrong. In safety-critical systems (aircraft, medical devices, banking), undetected logic errors can have catastrophic consequences.</div>
+
+    <div class="sec-divider">Common Logic Error Patterns</div>
+
+    <div class="error-card logic">
+      <div class="ec-type">⚠️ Off-By-One Error</div>
+      <div class="ec-def">A loop runs one iteration too many or too few</div>
+      <div class="ec-desc">Caused by using &lt; instead of ≤, starting a loop at 0 when it should start at 1, or vice versa.</div>
+    </div>
+
+    <div class="before-after">
+      <div class="ba-col ba-bad"><div class="ba-label">❌ Off-By-One Bug</div>
+<pre class="bad"><span class="cm">// Should sum 5 elements [1..5]</span>
+total ← <span class="num">0</span>
+<span class="kw">FOR</span> i ← <span class="num">1</span> <span class="kw">TO</span> <span class="err">4</span>   <span class="cm">// ← bug: misses last element</span>
+    total ← total + arr[i]
+<span class="kw">NEXT</span> i</pre></div>
+      <div class="ba-col ba-good"><div class="ba-label">✅ Fixed</div>
+<pre class="good"><span class="cm">// Correctly sums all 5 elements</span>
+total ← <span class="num">0</span>
+<span class="kw">FOR</span> i ← <span class="num">1</span> <span class="kw">TO</span> <span class="fix">5</span>   <span class="cm">// ← correct upper bound</span>
+    total ← total + arr[i]
+<span class="kw">NEXT</span> i</pre></div>
+    </div>
+
+    <div class="error-card logic">
+      <div class="ec-type">⚠️ Wrong Comparison Operator</div>
+      <div class="ec-def">Using &lt; instead of &gt;, or ≤ instead of &lt;, leading to wrong branch execution</div>
+      <div class="ec-desc">The condition evaluates to the opposite of what was intended.</div>
+    </div>
+
+    <div class="before-after">
+      <div class="ba-col ba-bad"><div class="ba-label">❌ Wrong Operator</div>
+<pre class="bad"><span class="cm">// Should find the MAXIMUM</span>
+maxVal ← arr[<span class="num">1</span>]
+<span class="kw">FOR</span> i ← <span class="num">2</span> <span class="kw">TO</span> n
+    <span class="kw">IF</span> arr[i] <span class="err"><</span> maxVal   <span class="cm">// ← wrong: finds MINIMUM</span>
+        <span class="kw">THEN</span> maxVal ← arr[i]
+    <span class="kw">ENDIF</span>
+<span class="kw">NEXT</span> i</pre></div>
+      <div class="ba-col ba-good"><div class="ba-label">✅ Fixed</div>
+<pre class="good"><span class="cm">// Correctly finds the MAXIMUM</span>
+maxVal ← arr[<span class="num">1</span>]
+<span class="kw">FOR</span> i ← <span class="num">2</span> <span class="kw">TO</span> n
+    <span class="kw">IF</span> arr[i] <span class="fix">></span> maxVal   <span class="cm">// ← correct: updates if bigger</span>
+        <span class="kw">THEN</span> maxVal ← arr[i]
+    <span class="kw">ENDIF</span>
+<span class="kw">NEXT</span> i</pre></div>
+    </div>
+
+    <div class="error-card logic">
+      <div class="ec-type">⚠️ Wrong Formula / Calculation</div>
+      <div class="ec-def">Incorrect mathematical expression — program computes the wrong thing</div>
+      <div class="ec-desc">Misremembering a formula, missing brackets causing wrong order of operations, or using the wrong variable.</div>
+    </div>
+
+    <div class="before-after">
+      <div class="ba-col ba-bad"><div class="ba-label">❌ Wrong Formula</div>
+<pre class="bad"><span class="cm">// Area of circle: should be π × r²</span>
+area ← <span class="num">3.14159</span> * <span class="err">radius</span>   <span class="cm">// ← missing ^2 (squaring)</span>
+
+<span class="cm">// Average: should be total/count</span>
+average ← <span class="err">total * count</span>      <span class="cm">// ← × instead of ÷</span></pre></div>
+      <div class="ba-col ba-good"><div class="ba-label">✅ Fixed</div>
+<pre class="good">area    ← <span class="num">3.14159</span> * <span class="fix">radius ^ 2</span>
+
+average ← <span class="fix">total / count</span></pre></div>
+    </div>
+
+    <div class="error-card logic">
+      <div class="ec-type">⚠️ Wrong Variable Used</div>
+      <div class="ec-def">Using a variable that holds the wrong value at that point in the program</div>
+      <div class="ec-desc">Caused by copy-paste errors, scope confusion, or forgetting to update a variable.</div>
+    </div>
+
+    <div class="error-card logic">
+      <div class="ec-type">⚠️ Initialisation Error</div>
+      <div class="ec-def">A variable initialised to the wrong starting value</div>
+      <div class="ec-desc">Classic example: initialising a factorial accumulator to 0 instead of 1, giving 0 for every result.</div>
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <h3><span class="icon">🔍</span>Three-Error Comparison Table</h3>
+      <table class="test-table">
+        <tr><th class="h-shared">Property</th><th class="h-normal">Syntax Error</th><th class="h-extreme">Runtime Error</th><th class="h-erroneous">Logic Error</th></tr>
+        <tr><td><strong>When detected</strong></td><td>Before execution (by compiler)</td><td>During execution (crashes)</td><td>After execution (wrong output)</td></tr>
+        <tr><td><strong>Does program run?</strong></td><td class="fail">No — refuses to start</td><td class="fail">Starts but crashes</td><td class="pass">Yes — runs to completion</td></tr>
+        <tr><td><strong>Error message?</strong></td><td class="pass">Yes — compiler reports it</td><td class="pass">Yes — crash/exception message</td><td class="fail">No — silent, no warning</td></tr>
+        <tr><td><strong>How found?</strong></td><td>IDE/compiler highlights it</td><td>Exception handler / crash report</td><td>Testing with known expected outputs</td></tr>
+        <tr><td><strong>Difficulty to fix</strong></td><td>Easiest — location given</td><td>Medium — cause must be traced</td><td>Hardest — requires careful testing &amp; tracing</td></tr>
+        <tr><td><strong>Example</strong></td><td>Missing ENDIF, typo in keyword</td><td>Division by zero, index out of bounds</td><td>Using &lt; instead of &gt;, wrong formula</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Logic Errors</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>A program should calculate 1+2+3+4+5=15 but outputs 14. This is most likely a:</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','l1')"><span class="opt-l">A</span>Syntax error — misspelled keyword</div>
+        <div class="mcq-opt" onclick="mc(this,'w','l1')"><span class="opt-l">B</span>Runtime error — program crashed</div>
+        <div class="mcq-opt" onclick="mc(this,'c','l1')"><span class="opt-l">C</span>Logic error — likely an off-by-one error in the loop bound (e.g. FOR i ← 1 TO 4)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','l1')"><span class="opt-l">D</span>Input validation error</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Why are logic errors the hardest type of error to find?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','l2')"><span class="opt-l">A</span>They cause the program to crash immediately</div>
+        <div class="mcq-opt" onclick="mc(this,'c','l2')"><span class="opt-l">B</span>The program runs and produces output without any error message — the only way to detect them is through testing with known expected results</div>
+        <div class="mcq-opt" onclick="mc(this,'w','l2')"><span class="opt-l">C</span>Modern IDEs cannot detect them</div>
+        <div class="mcq-opt" onclick="mc(this,'w','l2')"><span class="opt-l">D</span>They only appear on some computers, not others</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>A factorial function initialised as <code>result ← 0</code> always returns 0. This is an example of:</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','l3')"><span class="opt-l">A</span>A syntax error — wrong assignment</div>
+        <div class="mcq-opt" onclick="mc(this,'w','l3')"><span class="opt-l">B</span>A runtime error — division by zero</div>
+        <div class="mcq-opt" onclick="mc(this,'c','l3')"><span class="opt-l">C</span>A logic error — result should be initialised to 1 (the multiplicative identity)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','l3')"><span class="opt-l">D</span>No error — factorials can be 0</div>
+      </div>
+    </div>
+    <div class="gap-task">
+      <p class="gap-p">A <input class="gap-input" id="g_l1"> error is detected before the program runs. A <input class="gap-input" id="g_l2"> error causes the program to crash during execution. A <input class="gap-input" id="g_l3"> error produces incorrect results but no crash. Logic errors are found using <input class="gap-input" id="g_l4"> with known expected outputs. A loop running one iteration too few is called an <input class="gap-input" id="g_l5"> error.</p>
+      <div class="wordbank">Word bank: <em>syntax / runtime / logic / testing / off-by-one</em></div>
+      <button class="check-btn" onclick="checkGaps(['g_l1','g_l2','g_l3','g_l4','g_l5'],['syntax','runtime','logic','testing','off-by-one'],'fb_l1')">✓ Check Answers</button>
+      <div class="feedback" id="fb_l1"></div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 1 — Identifying Logic Errors</span><span class="exam-marks">10 marks</span></div>
+    <div class="exam-context">A student writes a program to calculate how many values in an array are above average. The array has 5 values: [40, 60, 80, 20, 50]. The mean = 50. Values above 50: 60 and 80 → expected count = 2.
+<pre style="background:#1a1a2e;border-radius:8px;padding:.9rem;font-size:12.5px;margin:.4rem 0;">DECLARE scores : ARRAY[1:5] OF INTEGER
+scores ← [40, 60, 80, 20, 50]
+total ← 0
+FOR i ← 1 TO 5
+    total ← total + scores[i]
+NEXT i
+mean ← total / 5
+aboveCount ← 0
+FOR i ← 1 TO 5
+    IF scores[i] > mean
+        THEN aboveCount ← aboveCount + 1
+    ENDIF
+NEXT i
+OUTPUT aboveCount</pre></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Trace this program manually and state what it actually outputs. Is there a logic error? [3]</div>
+    <textarea class="answer-input" placeholder="Trace:&#10;total = ...&#10;mean = ...&#10;aboveCount = ...&#10;Output = ...&#10;Logic error? ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>A student then changes line <code>IF scores[i] > mean</code> to <code>IF scores[i] >= mean</code>. State what output this produces and whether it is correct. [2]</div>
+    <textarea class="answer-input" placeholder="New output: ... Correct? ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Another program is supposed to find the MINIMUM value in an array but always returns the last element. Write down ONE type of logic error that could cause this. [1]</div>
+    <textarea class="answer-input" style="min-height:50px;" placeholder="The logic error is..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>Explain why it is important to test a program even when it runs without error messages. [2]</div>
+    <textarea class="answer-input" placeholder="..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">e</span>Describe ONE method that can be used to locate a logic error in a program. [2]</div>
+    <textarea class="answer-input" placeholder="..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) total=40+60+80+20+50=250; mean=250/5=50; scores > 50: 60✓ and 80✓, so aboveCount=2; OUTPUT = 2 [2]; No logic error — this program is correct [1]</li>
+      <li>(b) >= includes 50 itself; 40: no, 60: yes, 80: yes, 20: no, 50: yes → aboveCount=3; OUTPUT=3 [1]; Not correct for "above average" (strictly above) — using >= means "at or above average" which is different [1]</li>
+      <li>(c) Wrong comparison operator (using &gt; instead of &lt; when updating minimum) / wrong initialisation (not initialising minVal to first element) [1]</li>
+      <li>(d) The absence of error messages only means no syntax or runtime errors — a logic error produces wrong output silently; a program that passes all tests is more reliable than one only tested for crashes [2]</li>
+      <li>(e) Trace table — manually stepping through the algorithm recording variable values at each step to spot where an unexpected value appears [1+1]; OR: print/output statements added at key points to display variable values during execution; OR: systematic testing with known inputs and expected outputs</li>
+    </ul></div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 2 — Three Error Types</span><span class="exam-marks">9 marks</span></div>
+    <div class="exam-context">Three students each submit a program to calculate BMI = weight / height². Expected: weight=70, height=1.75 → BMI=22.86.</div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Student A's program has <code>bmi ← weight / hieght^2</code> — the program won't run at all. Identify the error type and explain why it prevents execution. [2]</div>
+    <textarea class="answer-input" placeholder="Error type: ... Reason: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Student B's program runs fine for most inputs but crashes when height=0. Identify the error type and explain why it only occurs at runtime. [2]</div>
+    <textarea class="answer-input" placeholder="Error type: ... Reason: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Student C's program runs and outputs 40.0 for weight=70, height=1.75. The formula used was <code>bmi ← weight / height</code> (missing the squaring). Identify the error type and explain how it would be detected. [3]</div>
+    <textarea class="answer-input" placeholder="Error type: ... How detected: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>State the key difference between a syntax error and a logic error in terms of what the programmer experiences. [2]</div>
+    <textarea class="answer-input" placeholder="Syntax: ... Logic: ..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Syntax error [1]; <code>hieght</code> is a misspelled variable name — the compiler/interpreter does not recognise it (it was never declared), preventing translation and execution [1]</li>
+      <li>(b) Runtime error [1]; when height=0 the expression height^2=0 and weight/0 is mathematically undefined — the CPU cannot perform this and raises a divide-by-zero exception during execution [1]</li>
+      <li>(c) Logic error [1]; the program runs without error messages and produces a plausible-looking number [1]; detected by testing with a known input (70, 1.75) and comparing the output (40.0) against the expected result (22.86) — the discrepancy reveals the formula error [1]</li>
+      <li>(d) Syntax error: the programmer sees an immediate error message and the program will not run [1]; logic error: the program runs normally with no error messages — the programmer only discovers it when checking output against expected results [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     WS3 — ERROR TYPES WORKSHEET
+══════════════════════════════════════════════════════ -->
+<div class="section" id="ws3">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge error-badge">WS 3</div></div>
+    <div class="lo-title"><h2>Worksheet — Error Types Practice</h2><p>Identify, classify, trace, and fix all three error types</p></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Classify Each Error <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. For each scenario, state whether it is a Syntax, Runtime, or Logic error, and briefly justify your answer.</div>
+      <table class="test-table" style="margin:.5rem 0;">
+        <tr><th class="h-shared">Scenario</th><th class="h-shared">Error Type</th><th class="h-shared">Justification</th></tr>
+        <tr><td>A program with <code>OUTPT "Hello"</code> refuses to start</td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+        <tr><td>A grade calculator correctly grades A and B but outputs "Pass" for grade F</td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+        <tr><td>A program crashes when the user enters "abc" where a number is expected</td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+        <tr><td>A loop is written as <code>FOR i ← 1 TO n-1</code> but should be <code>TO n</code></td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+        <tr><td>A missing <code>ENDIF</code> prevents the program from compiling</td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+      </table>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Row 1: Syntax — misspelled keyword OUTPT, detected by compiler before execution [1]</li>
+      <li>Row 2: Logic — program runs without crashing but produces wrong output for certain inputs [1]</li>
+      <li>Row 3: Runtime — occurs during execution when invalid data type causes a crash [1]</li>
+      <li>Row 4: Logic — off-by-one error, program runs but misses last element [1]</li>
+      <li>Row 5: Syntax — missing structural keyword, compiler cannot parse the IF block [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Find and Fix the Logic Errors <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2a. This program should calculate the sum of even numbers from 1 to 10 (expected: 2+4+6+8+10=30). Trace it, find the logic error, and fix it.</div>
+      <pre style="background:#16213E;border-radius:10px;font-size:12.5px;padding:.9rem;margin:.5rem 0;color:#E0E0E0;">total ← 0
+FOR i ← 1 TO 10
+    IF i MOD 2 = 1       ← look here
+        THEN total ← total + i
+    ENDIF
+NEXT i
+OUTPUT total</pre>
+      <textarea class="answer-input" style="min-height:120px;" placeholder="Trace: total after loop = ...&#10;Bug: ...&#10;Fix: change ... to ...&#10;Correct output: 30"></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">2b. This password checker should ACCEPT passwords of 8–16 characters. Trace with input "hello" (5 chars) and "correcthorse" (12 chars). Find and fix the logic error.</div>
+      <pre style="background:#16213E;border-radius:10px;font-size:12.5px;padding:.9rem;margin:.5rem 0;color:#E0E0E0;">length ← LEN(password)
+IF length > 8 AND length <= 16
+    THEN OUTPUT "Password accepted"
+    ELSE OUTPUT "Password rejected"
+ENDIF</pre>
+      <textarea class="answer-input" style="min-height:130px;" placeholder="Trace 'hello' (len=5): condition 5>8? ... result: ...&#10;Trace 'correcthorse' (len=12): condition 12>8? ... result: ...&#10;Bug: ...&#10;Fix: change ... to ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>2a: <code>i MOD 2 = 1</code> is true for ODD numbers — the program sums 1+3+5+7+9=25 instead of even numbers [1]; Fix: change to <code>i MOD 2 = 0</code> (even numbers have zero remainder) [1]; correct output = 30 [1]</li>
+      <li>2b: "hello" (len=5): 5&gt;8 is FALSE → correctly rejected ✓; "correcthorse" (len=12): 12&gt;8 TRUE AND 12≤16 TRUE → accepted ✓ [1]; Bug: condition uses STRICT greater than (&gt;8) so a password of exactly 8 characters would be rejected (8&gt;8 is FALSE) [1]; Fix: change <code>length > 8</code> to <code>length >= 8</code> to include the minimum boundary [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — All Three Errors in One Program <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">3. The program below contains ONE of each error type (syntax, runtime, logic). For each error: identify the line, name the error type, explain what would happen, and state the fix.</div>
+      <pre style="background:#16213E;border-radius:10px;font-size:12.5px;padding:.9rem;margin:.5rem 0;color:#E0E0E0;">// Calculates percentage and grade for a student
+score   ← INPUT
+maxMark ← INPUT
+percent ← (score / maxMark) * 100    // Line A
+IF percent >= 90 THEN grade ← "A"
+ELSE IF percent >= 70 THEN grade ← "B"
+ELSE IF percent >= 50 THEN grade ← "C"
+ELSE grade ← "F"
+                                      // Line B (something missing)
+OUTPUT "Grade: " + grade
+OUTPUT "Percentage: " + percent + "%"  // Line C
+</pre>
+      <div class="task-hint">Hints: What happens if maxMark=0? What structural keyword is missing? What would happen if the formula used + instead of / between score and maxMark?</div>
+      <textarea class="answer-input" style="min-height:200px;" placeholder="Syntax error:&#10;  Line: ...&#10;  Error: ...&#10;  What happens: ...&#10;  Fix: ...&#10;&#10;Runtime error:&#10;  Line: A&#10;  Error: ...&#10;  Fix: ...&#10;&#10;Logic error:&#10;  If we changed line A to percent ← score + maxMark * 100:&#10;  Error: ...&#10;  Fix: ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Syntax error: Line B — missing ENDIF at the end of the IF-ELSE-IF chain; the compiler cannot parse the structure and refuses to run the program [2]</li>
+      <li>Runtime error: Line A — if user enters maxMark=0, then score/maxMark=score/0 → division by zero → program crashes during execution with no output [2]; fix: validate maxMark before line A: IF maxMark = 0 THEN OUTPUT "Error: max mark cannot be 0" ELSE calculate... ENDIF [1]</li>
+      <li>Logic error: using wrong operator e.g. percent ← score + maxMark * 100 instead of (score/maxMark)*100; program runs without crashing but produces completely wrong percentage; only detected by testing with known values [2]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 4 — Complete Testing + Error Analysis <span class="diff-badge ext">Extension</span></div>
+    <div class="task">
+      <div class="task-q">4. Design a complete test plan (normal, extreme, erroneous) for a program that accepts a student's age (14–18) and enrols them in either "GCSE" (14–16) or "A-Level" (17–18). Then write the pseudocode with input validation. Finally, identify one potential runtime error and explain how to prevent it.</div>
+      <textarea class="answer-input code-ans" style="min-height:350px;" placeholder="TEST PLAN:&#10;# | Type       | Input | Expected Output&#10;1 | Normal     | 15    | 'Enrolled in GCSE'&#10;2 | Normal     | 17    | ...&#10;3 | Extreme    | 14    | ...&#10;4 | Extreme    | 18    | ...&#10;5 | Erroneous  | 10    | 'Error: age must be 14-18'&#10;...&#10;&#10;PSEUDOCODE WITH VALIDATION:&#10;age ← INPUT&#10;WHILE age < 14 OR age > 18&#10;    OUTPUT 'Invalid...'&#10;    age ← INPUT&#10;ENDWHILE&#10;IF age <= 16 THEN ...&#10;&#10;RUNTIME ERROR AND PREVENTION:&#10;..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Test plan: Normal (2): ages 15, 17 with correct course output [1]; Extreme (4): 14 (GCSE), 16 (GCSE — upper boundary), 17 (A-Level — lower boundary), 18 (A-Level) [2]; Erroneous (2): age &lt;14 e.g. 10 (rejected), age &gt;18 e.g. 25 (rejected), non-numeric e.g. "teen" (rejected) [2]</li>
+      <li>Pseudocode: input validation loop with correct conditions [1]; correct IF structure: age≤16→GCSE, else→A-Level [1]; correct ENDIF [½]</li>
+      <li>Runtime error: entering text (non-numeric) could cause type mismatch/crash [1]; prevention: type checking before using value, or try-catch block [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     TRUE / FALSE QUIZ
+══════════════════════════════════════════════════════ -->
+<div class="section" id="tf_sec">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">✅ Quiz</div></div>
+    <div class="lo-title"><h2>True / False Quiz — All Topics</h2><p>30 questions covering style, testing, and all error types</p></div>
+  </div>
+  <div class="tf-scoreboard">
+    <div class="tf-score-item"><div class="tf-num-big" id="tfScore">0</div><div class="tf-lbl">Correct</div></div>
+    <div class="tf-score-item"><div class="tf-num-big" id="tfTotal">0</div><div class="tf-lbl">Answered</div></div>
+    <div class="tf-score-item"><div class="tf-num-big" id="tfPct">0%</div><div class="tf-lbl">Accuracy</div></div>
+    <div class="tf-bar-wrap"><div class="tf-bar-bg"><div class="tf-bar" id="tfBar"></div></div></div>
+    <button class="reset-btn" onclick="buildTF()">🔀 Shuffle &amp; Reset</button>
+  </div>
+  <div id="tfContainer"></div>
+</div>
+
+</div><!-- end .page -->
+
+<script>
+// ── NAV ──
+function show(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const s=document.getElementById(id); if(s)s.classList.add('active');
+  if(btn)btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── CHECKLIST ──
+function toggleCheck(el){
+  el.classList.toggle('checked');
+}
+
+// ── MCQ ──
+function mc(el,res,grp){
+  const c=el.closest('.mcq-options');
+  if(c.querySelector('.correct')||c.querySelector('.wrong'))return;
+  if(res==='c'){el.classList.add('correct');}
+  else{
+    el.classList.add('wrong');
+    c.querySelectorAll('.mcq-opt').forEach(o=>{
+      if(o.getAttribute('onclick')&&o.getAttribute('onclick').includes("'c'"))o.classList.add('correct');
+    });
+  }
+}
+
+// ── GAP FILL ──
+function checkGaps(ids,answers,fbId){
+  let ok=0;
+  ids.forEach((id,i)=>{
+    const el=document.getElementById(id); if(!el)return;
+    const v=el.value.trim().toLowerCase().replace(/\s+/g,' ');
+    const a=answers[i].toLowerCase();
+    if(v===a){el.classList.remove('kc-wrong');el.classList.add('kc-correct');ok++;}
+    else{el.classList.remove('kc-correct');el.classList.add('kc-wrong');}
+  });
+  const fb=document.getElementById(fbId);
+  if(fb){
+    fb.style.display='block';
+    if(ok===ids.length){fb.className='feedback correct';fb.textContent='🎉 All '+ok+' correct!';}
+    else{fb.className='feedback wrong';fb.textContent=ok+'/'+ids.length+' correct. Review highlighted gaps.';}
+  }
+}
+
+// ── MARK SCHEME TOGGLE ──
+function lockMS(btn){
+  const sec=btn.closest('.exam-section,.ws-section');
+  const ms=btn.nextElementSibling;
+  if(ms.style.display==='block'){
+    ms.style.display='none';
+    btn.textContent=btn.textContent.replace('🙈','📋').replace('Hide','Show');
+    btn.style.background='';
+  } else {
+    if(sec) sec.querySelectorAll('textarea.answer-input,input.answer-line').forEach(el=>{
+      el.disabled=true; el.style.background='#f0f0f0'; el.style.color='#555';
+      el.style.cursor='not-allowed'; el.style.borderColor='#ddd';
+    });
+    ms.style.display='block';
+    btn.textContent=btn.textContent.replace('📋','🙈').replace('Show','Hide');
+    btn.style.background='#D85A30';
+  }
+}
+
+// ── TRUE/FALSE DATA ──
+const tfQ=[
+  // Style
+  {q:"Using a variable named 'x' to store a student's exam score is an example of good programming style.",ans:false,hint:"Good style requires meaningful names. 'x' gives no indication of what value is stored. A name like 'examScore' or 'studentMark' is far clearer."},
+  {q:"A magic number is a literal numeric value used directly in code without explanation of what it represents.",ans:true},
+  {q:"Comments that repeat what the code already says (e.g. '// adds 1 to i' above i ← i + 1) are considered good practice.",ans:false,hint:"Good comments explain WHY or WHAT a complex section does — not just re-state what the code already shows. Redundant comments clutter the code."},
+  {q:"Indentation is purely aesthetic — it has no effect on how readable or maintainable code is.",ans:false,hint:"Indentation is critical for readability. It visually shows the nesting structure of code, making it much easier to understand which lines belong inside which block."},
+  {q:"Modular design means breaking a program into small, single-purpose functions or procedures.",ans:true},
+  {q:"Constants should be written in UPPER_CASE to clearly distinguish them from variables.",ans:true},
+  {q:"Good programming style only matters when working in a team — solo developers don't need it.",ans:false,hint:"Good style matters even for solo developers. Code written six months ago is often as hard to understand as someone else's code. Style benefits the future self as much as colleagues."},
+  {q:"A program that uses no comments is always a sign of poor programming practice.",ans:false,hint:"Very short, simple programs with perfectly clear self-documenting code may need no comments. Comments are needed where code is non-obvious. The rule is: add comments where they add understanding."},
+  // Runtime errors
+  {q:"A runtime error is detected by the compiler before the program starts running.",ans:false,hint:"Runtime errors occur DURING execution — after the program has started. Syntax errors are detected before execution by the compiler."},
+  {q:"Division by zero is a common cause of runtime errors.",ans:true},
+  {q:"Array index out of bounds means accessing an element at an index that does not exist in the array.",ans:true},
+  {q:"A runtime error always produces an incorrect result but the program continues running.",ans:false,hint:"A runtime error causes the program to CRASH and terminate abnormally — it does not continue. A logic error is what produces wrong output while continuing to run."},
+  {q:"Input validation (checking inputs before using them) can prevent many runtime errors.",ans:true},
+  // Testing
+  {q:"Normal test data is typical, valid input that the program should accept and process correctly.",ans:true},
+  {q:"Extreme data tests the boundaries of the valid input range.",ans:true},
+  {q:"Erroneous data should be accepted by the program and processed with default values.",ans:false,hint:"Erroneous data is invalid and must be REJECTED with an appropriate error message. Accepting invalid data and processing it would produce meaningless or dangerous results."},
+  {q:"Testing only with normal data is sufficient to verify a program is correct.",ans:false,hint:"Normal testing only checks the typical path. Boundary (extreme) values often reveal off-by-one errors, and erroneous data reveals whether input validation works. All three types are needed."},
+  {q:"When testing a program accepting ages 0–120, the values 0 and 120 are extreme (boundary) test data.",ans:true},
+  {q:"Erroneous test data includes inputs of the wrong type (e.g. entering 'hello' where a number is expected).",ans:true},
+  {q:"You only need one test case per program to verify it works correctly.",ans:false,hint:"A thorough test plan needs multiple test cases covering normal inputs, boundary values, and erroneous inputs. One test case can only verify one path through the code."},
+  // Syntax errors
+  {q:"A syntax error prevents the program from running at all.",ans:true},
+  {q:"The compiler or interpreter reports syntax errors, usually with the line number.",ans:true},
+  {q:"A misspelled keyword like 'OUTPT' instead of 'OUTPUT' is a syntax error.",ans:true},
+  {q:"A syntax error can produce incorrect output while the program appears to run normally.",ans:false,hint:"That description is a logic error. A syntax error prevents the program from running — no output is produced at all."},
+  {q:"Missing a closing quotation mark on a string is a syntax error.",ans:true},
+  // Logic errors
+  {q:"A logic error produces incorrect output but the program runs without crashing.",ans:true},
+  {q:"Logic errors are typically the easiest type of error to detect.",ans:false,hint:"Logic errors are the HARDEST to find because there is no error message — the program runs and produces output. Only systematic testing with known expected results reveals them."},
+  {q:"An off-by-one error is a type of logic error where a loop runs one iteration too many or too few.",ans:true},
+  {q:"Using < instead of <= in a boundary condition is an example of a logic error.",ans:true},
+  {q:"Trace tables can be used to locate logic errors by recording variable values at each step.",ans:true},
+];
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+let tfAns=0,tfCor=0,tfShuf=[];
+
+function buildTF(){
+  tfShuf=shuffle([...tfQ]); tfAns=0; tfCor=0; updateTF();
+  const c=document.getElementById('tfContainer'); c.innerHTML='';
+  tfShuf.forEach((q,i)=>{
+    c.innerHTML+=`<div class="tf-card" id="tfc${i}">
+      <div class="tf-num">${i+1}</div>
+      <div class="tf-body">
+        <div class="tf-q">${q.q}</div>
+        <div class="tf-btns">
+          <button class="tf-btn tf-true" onclick="answerTF(${i},true)">✓ TRUE</button>
+          <button class="tf-btn tf-false" onclick="answerTF(${i},false)">✗ FALSE</button>
+        </div>
+        <div class="tf-fb" id="tffb${i}" style="display:none;"></div>
+      </div>
+    </div>`;
+  });
+}
+
+function answerTF(i,chosen){
+  const q=tfShuf[i];
+  const card=document.getElementById('tfc'+i);
+  const fb=document.getElementById('tffb'+i);
+  if(card.classList.contains('tf-done'))return;
+  card.classList.add('tf-done');
+  card.querySelectorAll('.tf-btn').forEach(b=>b.disabled=true);
+  const ok=(chosen===q.ans);
+  if(ok){
+    tfCor++;
+    card.style.borderColor='#1D9E75'; card.style.background='#F0FAF5';
+    fb.style.display='block'; fb.className='tf-fb correct';
+    fb.innerHTML='✅ Correct!';
+  } else {
+    card.style.borderColor='#C0392B'; card.style.background='#FDF0EE';
+    fb.style.display='block'; fb.className='tf-fb wrong';
+    fb.innerHTML=`❌ Incorrect — <strong>${q.ans?'TRUE':'FALSE'}</strong>.${q.hint?' <em>'+q.hint+'</em>':''}`;
+  }
+  card.querySelectorAll('.tf-btn').forEach(b=>{
+    if((b.classList.contains('tf-true')&&chosen===true)||(b.classList.contains('tf-false')&&chosen===false)){
+      b.style.opacity='1'; b.style.background=ok?'#1D9E75':'#C0392B'; b.style.color='white';
+    } else b.style.opacity='0.4';
+  });
+  tfAns++; updateTF();
+}
+
+function updateTF(){
+  document.getElementById('tfScore').textContent=tfCor;
+  document.getElementById('tfTotal').textContent=tfAns;
+  const pct=tfAns>0?Math.round((tfCor/tfAns)*100):0;
+  document.getElementById('tfPct').textContent=pct+'%';
+  document.getElementById('tfBar').style.width=(tfAns>0?(tfAns/tfShuf.length*100):0)+'%';
+  document.getElementById('tfBar').style.background=
+    pct>=80?'linear-gradient(90deg,#1D9E75,#185FA5)':
+    pct>=60?'linear-gradient(90deg,#EF9F27,#D85A30)':
+    'linear-gradient(90deg,#C0392B,#8A1A1A)';
+}
+
+document.addEventListener('DOMContentLoaded',buildTF);
+</script>
+</body>
+</html>

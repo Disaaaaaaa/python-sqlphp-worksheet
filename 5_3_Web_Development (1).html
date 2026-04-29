@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Supabase Auth -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="auth-guard.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS — Web Development · HTML · CSS · JavaScript · Databases</title>
+<style>
+:root{
+  --green:#1D9E75;--blue:#185FA5;--purple:#3C3489;--orange:#D85A30;--amber:#BA7517;
+  --font-sans:system-ui,-apple-system,sans-serif;
+  --font-mono:'Courier New',Courier,monospace;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);color:#1a1a1a;background:#f0f2f5;min-height:100vh;}
+.page{max-width:980px;margin:0 auto;padding:1rem 0.75rem 5rem;}
+
+/* ── HERO ───────────────────────────────────────── */
+.hero{background:linear-gradient(135deg,#0A2640 0%,#185FA5 45%,#6B2D8B 80%,#D85A30 100%);border-radius:22px;padding:2.8rem 2.2rem 2.2rem;margin-bottom:1.6rem;color:white;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-50px;right:-50px;width:220px;height:220px;background:rgba(255,255,255,0.05);border-radius:50%;}
+.hero::after{content:'';position:absolute;bottom:-70px;left:-40px;width:260px;height:260px;background:rgba(255,255,255,0.04);border-radius:50%;}
+.hero-inner{position:relative;z-index:1;}
+.hero-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;opacity:.7;margin-bottom:.5rem;}
+.hero h1{font-size:28px;font-weight:800;margin-bottom:.5rem;line-height:1.25;}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#7BFFD4,#A8CFFF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:14.5px;opacity:.88;max-width:620px;line-height:1.6;}
+.hero-tags{display:flex;gap:8px;margin-top:1.2rem;flex-wrap:wrap;}
+.htag{background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);border-radius:20px;padding:5px 14px;font-size:11.5px;font-weight:600;backdrop-filter:blur(4px);}
+
+/* ── NAV ────────────────────────────────────────── */
+.nav{display:flex;gap:5px;margin-bottom:1.5rem;flex-wrap:wrap;background:white;padding:10px;border-radius:var(--radius);box-shadow:0 2px 12px rgba(0,0,0,0.08);}
+.nav-btn{background:#f4f4f6;border:1.5px solid #e2e2e6;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:600;cursor:pointer;color:#555;transition:all .2s;white-space:nowrap;}
+.nav-btn:hover{background:#185FA5;color:white;border-color:#185FA5;transform:translateY(-1px);box-shadow:0 4px 12px rgba(24,95,165,.3);}
+.nav-btn.active{background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-color:transparent;box-shadow:0 4px 14px rgba(29,158,117,.35);}
+.section{display:none;}.section.active{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── LO HEADER ──────────────────────────────────── */
+.lo-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:1.6rem;padding-bottom:1.1rem;border-bottom:2.5px solid #e8e8e8;flex-wrap:wrap;}
+.lo-pill{display:flex;flex-direction:column;gap:4px;flex-shrink:0;}
+.lo-badge{background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-radius:10px;padding:7px 18px;font-size:13px;font-weight:700;box-shadow:0 3px 10px rgba(29,158,117,.3);text-align:center;}
+.lo-badge.html-badge{background:linear-gradient(135deg,#E44D26,#F16529);}
+.lo-badge.css-badge{background:linear-gradient(135deg,#264DE4,#2965F1);}
+.lo-badge.js-badge{background:linear-gradient(135deg,#F0B429,#D97706);}
+.lo-badge.db-badge{background:linear-gradient(135deg,#0A7C5A,#185FA5);}
+.lo-badge.ws-badge{background:linear-gradient(135deg,#6B2D8B,#3C3489);}
+.lo-code-row{display:flex;gap:5px;flex-wrap:wrap;}
+.lo-code{font-size:10.5px;background:#EEEDFE;color:#26215C;border-radius:7px;padding:3px 9px;font-weight:700;border:1px solid #AFA9EC;display:inline-block;}
+.lo-title{flex:1;}
+.lo-title h2{font-size:20px;font-weight:700;line-height:1.35;margin-bottom:.25rem;}
+.lo-title p{font-size:13px;color:#666;line-height:1.5;}
+
+/* ── OUTCOMES ───────────────────────────────────── */
+.outcomes-box{background:linear-gradient(135deg,#F0FAF6,#E6F4FB);border:1.5px solid #5DCAA5;border-radius:var(--radius);padding:1.2rem 1.4rem;margin-bottom:1.3rem;}
+.outcomes-box h4{font-size:11.5px;font-weight:800;color:#085041;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.7rem;}
+.outcomes-box ul{list-style:none;}
+.outcomes-box ul li{font-size:13px;color:#0C447C;padding:4px 0 4px 22px;position:relative;line-height:1.55;}
+.outcomes-box ul li::before{content:'🎯';position:absolute;left:0;font-size:11px;top:5px;}
+
+/* ── CARDS ──────────────────────────────────────── */
+.card{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:1.5rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.card h3{font-size:16px;font-weight:700;margin-bottom:1rem;color:#111;display:flex;align-items:center;gap:8px;}
+.card h3 .icon{font-size:20px;}
+
+/* ── CALLOUT BOXES ──────────────────────────────── */
+.theory-p{font-size:14px;line-height:1.85;color:#333;margin-bottom:.9rem;}
+.key-term{font-weight:700;color:#185FA5;background:#E6F1FB;padding:1px 5px;border-radius:4px;}
+.key-term.green{color:#0A7C5A;background:#E6F9F1;}
+.key-term.red{color:#C0392B;background:#FDEDEB;}
+.key-term.purple{color:#6B2D8B;background:#F3ECFD;}
+.key-term.orange{color:#D85A30;background:#FFF0DC;}
+
+.callout{border-radius:12px;padding:1rem 1.1rem;margin:.9rem 0;font-size:13.5px;line-height:1.7;}
+.callout .callout-label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;margin-bottom:.45rem;display:flex;align-items:center;gap:5px;}
+.callout.tip{background:#FFF8E6;border:1.5px solid #F5C842;}
+.callout.tip .callout-label{color:#8A6000;}
+.callout.info{background:#E6F4FB;border:1.5px solid #7ABBDD;}
+.callout.info .callout-label{color:#185FA5;}
+.callout.warn{background:#FFF0DC;border:1.5px solid #EF9F27;}
+.callout.warn .callout-label{color:#BA7517;}
+.callout.danger{background:#FDEDEB;border:1.5px solid #E8A48B;}
+.callout.danger .callout-label{color:#C0392B;}
+.callout.success{background:#EAF3DE;border:1.5px solid #7DC55A;}
+.callout.success .callout-label{color:#27500A;}
+.callout.purple{background:#F3ECFD;border:1.5px solid #C89FE8;}
+.callout.purple .callout-label{color:#6B2D8B;}
+
+/* ── CODE BLOCKS ─────────────────────────────────── */
+.code-wrap{position:relative;margin:.9rem 0;}
+.code-label{position:absolute;top:0;right:0;background:rgba(255,255,255,.12);color:rgba(255,255,255,.75);font-size:10px;font-weight:700;padding:3px 9px;border-radius:0 10px 0 8px;text-transform:uppercase;letter-spacing:.5px;font-family:var(--font-mono);}
+pre{background:#16213E;color:#E0E0E0;border-radius:12px;padding:1.2rem 1rem;font-family:var(--font-mono);font-size:12.5px;line-height:1.8;overflow-x:auto;}
+pre.bad{background:#2A0F0F;border:1.5px solid #7A2020;}
+pre.good{background:#0A1F0A;border:1.5px solid #1D7A2A;}
+.kw{color:#569CD6;}.fn{color:#DCDCAA;}.str{color:#CE9178;}.cm{color:#6A9955;font-style:italic;}.num{color:#B5CEA8;}.var{color:#9CDCFE;}.op{color:#D4D4D4;}.tag{color:#4EC9B0;}.attr{color:#9CDCFE;}.val{color:#CE9178;}.sel{color:#D7BA7D;}.prop{color:#9CDCFE;}.unit{color:#B5CEA8;}
+code{background:#f0f2f6;color:#C0392B;padding:1px 6px;border-radius:4px;font-family:var(--font-mono);font-size:12.5px;}
+code.green{color:#0A7C5A;background:#EAF6F1;}
+code.blue{color:#185FA5;background:#E6F1FB;}
+code.orange{color:#D85A30;background:#FFF0DC;}
+
+/* ── COMPARE GRID ───────────────────────────────── */
+.compare-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:.9rem 0;}
+.compare-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:.9rem 0;}
+.cbox{border-radius:12px;padding:1.1rem;}
+.cbox h4{font-size:13.5px;font-weight:700;margin-bottom:.6rem;}
+.cbox ul{list-style:none;}
+.cbox ul li{font-size:13px;padding:4px 0 4px 17px;position:relative;border-bottom:1px solid rgba(0,0,0,.06);line-height:1.5;}
+.cbox ul li:last-child{border-bottom:none;}
+.cbox ul li::before{position:absolute;left:0;font-weight:700;}
+.cbox.good-box{background:linear-gradient(135deg,#E1F5EE,#C5EEE0);border:1.5px solid #5DCAA5;}
+.cbox.good-box h4{color:#085041;}.cbox.good-box li::before{content:'✓';color:#1D9E75;}
+.cbox.bad-box{background:linear-gradient(135deg,#FDEDEB,#FAD5D0);border:1.5px solid #E8A48B;}
+.cbox.bad-box h4{color:#7A1A1A;}.cbox.bad-box li::before{content:'✗';color:#C0392B;}
+.cbox.blue-box{background:linear-gradient(135deg,#E6F1FB,#CCDEEF);border:1.5px solid #85B7EB;}
+.cbox.blue-box h4{color:#0C447C;}.cbox.blue-box li::before{content:'→';color:#185FA5;}
+.cbox.amber-box{background:linear-gradient(135deg,#FFF5E0,#FFE9B5);border:1.5px solid #F5C842;}
+.cbox.amber-box h4{color:#6A4000;}.cbox.amber-box li::before{content:'⚠';color:#BA7517;font-size:11px;}
+.cbox.purple-box{background:linear-gradient(135deg,#F3ECFD,#E5D5FA);border:1.5px solid #C89FE8;}
+.cbox.purple-box h4{color:#4B1A7A;}.cbox.purple-box li::before{content:'◆';color:#6B2D8B;font-size:9px;}
+
+/* ── BEFORE/AFTER CODE COMPARE ───────────────────── */
+.before-after{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.9rem 0;}
+.ba-col .ba-label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;padding:5px 10px;border-radius:8px 8px 0 0;text-align:center;}
+.ba-col.ba-bad .ba-label{background:#7A2020;color:white;}
+.ba-col.ba-good .ba-label{background:#1D7A2A;color:white;}
+.ba-col pre{margin:0;border-radius:0 0 10px 10px;}
+.ba-col.ba-bad pre{background:#2A0F0F;}
+.ba-col.ba-good pre{background:#0A1F0A;}
+
+/* ── MCQ ─────────────────────────────────────────── */
+.mcq-block{margin-bottom:1.4rem;}
+.mcq-q{font-size:14px;font-weight:600;margin-bottom:.75rem;line-height:1.5;}
+.qnum{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-radius:50%;width:24px;height:24px;font-size:11.5px;font-weight:700;margin-right:7px;flex-shrink:0;}
+.mcq-options{display:grid;gap:7px;}
+.mcq-opt{background:#f7f8fa;border:2px solid #e5e7eb;border-radius:10px;padding:10px 13px;font-size:13px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:9px;line-height:1.5;}
+.mcq-opt:hover{border-color:var(--blue);background:#E6F1FB;}
+.mcq-opt.correct{background:#EAF3DE;border-color:var(--green);color:#27500A;}
+.mcq-opt.wrong{background:#FDEDEB;border-color:#E8A48B;color:#4A1B0C;}
+.mcq-opt.correct::before{content:'✓';font-weight:800;color:var(--green);}
+.mcq-opt.wrong::before{content:'✗';font-weight:800;color:#C0392B;}
+.opt-l{width:23px;height:23px;border-radius:50%;background:#e2e5ea;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+
+/* ── GAP FILL ────────────────────────────────────── */
+.gap-task .gap-p{font-size:14px;line-height:2.9;margin-bottom:.5rem;}
+.gap-input{border:none;border-bottom:2.5px solid var(--blue);background:transparent;width:130px;text-align:center;font-size:13px;outline:none;color:var(--blue);font-weight:600;padding:0 4px;font-family:var(--font-mono);transition:all .2s;}
+.gap-input.kc-correct{border-color:var(--green);color:var(--green);background:#EAF3DE;border-radius:4px;}
+.gap-input.kc-wrong{border-color:#C0392B;color:#C0392B;background:#FDEDEB;border-radius:4px;}
+.wordbank{font-size:12px;color:#777;font-style:italic;background:#f4f4f6;padding:5px 10px;border-radius:7px;margin-bottom:8px;line-height:1.6;}
+
+/* ── KC SECTION ──────────────────────────────────── */
+.kc-section{background:white;border:2px solid #378ADD;border-radius:var(--radius);padding:1.4rem;margin-bottom:1.2rem;}
+.kc-header{display:flex;align-items:center;gap:9px;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:2px solid #E6F1FB;flex-wrap:wrap;}
+.kc-badge{background:linear-gradient(135deg,#378ADD,var(--blue));color:white;border-radius:9px;padding:6px 14px;font-size:13px;font-weight:700;}
+
+/* ── EXAM ────────────────────────────────────────── */
+.exam-section{background:white;border:2px solid var(--blue);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.2rem;position:relative;}
+.exam-header{display:flex;align-items:center;gap:9px;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:2px solid #e8e8e8;flex-wrap:wrap;}
+.exam-badge{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;border-radius:9px;padding:6px 14px;font-size:13px;font-weight:700;}
+.exam-marks{margin-left:auto;background:#FAEEDA;color:#633806;border-radius:9px;padding:5px 12px;font-size:13px;font-weight:700;}
+.exam-context{background:#f8f9fa;border-radius:10px;padding:.9rem 1rem;margin-bottom:.9rem;font-size:13.5px;line-height:1.7;}
+.exam-q{font-size:14px;font-weight:600;margin:11px 0 7px;line-height:1.5;}
+.exam-qnum{display:inline-flex;align-items:center;justify-content:center;background:var(--blue);color:white;border-radius:50%;width:22px;height:22px;font-size:11px;font-weight:700;margin-right:7px;}
+.answer-input{width:100%;border:1.5px solid #dce0e8;border-radius:10px;padding:9px 12px;font-size:13px;background:#fafbfc;color:#333;font-family:var(--font-sans);resize:vertical;min-height:65px;outline:none;transition:border-color .2s;}
+.answer-input:focus{border-color:var(--blue);background:white;box-shadow:0 0 0 3px rgba(24,95,165,.08);}
+.answer-input:disabled{background:#f0f0f0;color:#666;border-color:#ddd;cursor:not-allowed;}
+.answer-input.code-ans{font-family:var(--font-mono);font-size:12.5px;}
+.answer-line{width:100%;border:none;border-bottom:2px solid #dce0e8;background:transparent;padding:5px 2px;font-size:13px;color:#333;font-family:var(--font-sans);outline:none;margin-bottom:8px;}
+.answer-line:focus{border-color:var(--blue);}
+.answer-line:disabled{color:#666;border-color:#ddd;cursor:not-allowed;}
+.mark-scheme{background:#EAF3DE;border:1.5px solid #7DC55A;border-radius:11px;padding:1rem;margin-top:.8rem;display:none;}
+.mark-scheme h5{color:#1D9E75;font-size:13px;font-weight:700;margin-bottom:8px;}
+.mark-scheme ul{list-style:none;}
+.mark-scheme ul li{font-size:12.5px;color:#27500A;padding:3px 0 3px 16px;position:relative;line-height:1.65;}
+.mark-scheme ul li::before{content:'✓';position:absolute;left:0;color:var(--green);font-weight:700;}
+.show-ms-btn{background:var(--green);color:white;border:none;border-radius:9px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;margin-top:9px;transition:all .2s;}
+.show-ms-btn:hover{background:#0F6E56;transform:translateY(-1px);}
+.check-btn{background:linear-gradient(135deg,var(--green),#0F6E56);color:white;border:none;border-radius:10px;padding:10px 24px;font-size:14px;font-weight:700;cursor:pointer;margin-top:9px;box-shadow:0 4px 12px rgba(29,158,117,.3);transition:all .2s;}
+.check-btn:hover{transform:translateY(-1px);}
+.feedback{font-size:13px;margin-top:8px;padding:8px 12px;border-radius:9px;display:none;}
+.feedback.correct{background:#EAF3DE;color:#27500A;border:1px solid #7DC55A;}
+.feedback.wrong{background:#FDEDEB;color:#4A1B0C;border:1px solid #E8A48B;}
+
+/* ── WORKSHEET ───────────────────────────────────── */
+.ws-section{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:1.4rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.ws-title{font-size:15.5px;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.diff-badge{font-size:10.5px;padding:3px 10px;border-radius:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.diff-badge.easy{background:#EAF3DE;color:#27500A;}
+.diff-badge.medium{background:#FAEEDA;color:#633806;}
+.diff-badge.hard{background:#FDEDEB;color:#4A1B0C;}
+.diff-badge.ext{background:#EEEDFE;color:#26215C;}
+.task{margin-bottom:1.1rem;padding-bottom:1.1rem;border-bottom:1px dashed #e5e7eb;}
+.task:last-child{border-bottom:none;padding-bottom:0;}
+.task-q{font-size:14px;font-weight:600;margin-bottom:5px;line-height:1.5;}
+.task-hint{font-size:12px;color:#777;font-style:italic;background:#f7f8fa;padding:5px 10px;border-radius:7px;margin-bottom:7px;}
+
+/* ── TAG PILL ─────────────────────────────────────── */
+.rule-pill{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,#F3ECFD,#E8D9FA);border:1.5px solid #C89FE8;border-radius:20px;padding:5px 14px;font-size:13px;font-weight:600;color:#4B1A7A;margin:3px;}
+.rule-pill .emoji{font-size:15px;}
+.tag-pill{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,#FDEDEB,#FAD5D0);border:1.5px solid #E44D26;border-radius:20px;padding:5px 14px;font-size:13px;font-weight:600;color:#7A1A0A;margin:3px;}
+.css-pill{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,#E6F1FB,#CCDEfb);border:1.5px solid #264DE4;border-radius:20px;padding:5px 14px;font-size:13px;font-weight:600;color:#0C1A6A;margin:3px;}
+.js-pill{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,#FFF5E0,#FFE9B5);border:1.5px solid #F0B429;border-radius:20px;padding:5px 14px;font-size:13px;font-weight:600;color:#6A4000;margin:3px;}
+
+/* ── HTML TAG TABLE ──────────────────────────────── */
+table.tag-table{width:100%;border-collapse:collapse;font-size:13px;margin:.9rem 0;border-radius:12px;overflow:hidden;}
+table.tag-table th{padding:10px 13px;text-align:left;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px;background:#16213E;color:white;}
+table.tag-table td{padding:9px 13px;border-bottom:1px solid #f0f0f0;vertical-align:top;line-height:1.55;}
+table.tag-table tr:nth-child(even) td{background:#fafafa;}
+table.tag-table tr:last-child td{border-bottom:none;}
+table.tag-table td:first-child{font-family:var(--font-mono);color:#E44D26;font-weight:700;}
+
+/* ── TF QUIZ ─────────────────────────────────────── */
+.tf-scoreboard{background:linear-gradient(135deg,#E6F1FB,#D0E6F7);border:2px solid #85B7EB;border-radius:var(--radius);padding:1.2rem;margin-bottom:1.2rem;display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+.tf-score-item .tf-num-big{font-size:32px;font-weight:800;color:var(--blue);}
+.tf-score-item .tf-lbl{font-size:11px;color:#555;font-weight:600;}
+.tf-bar-wrap{flex:1;min-width:100px;}
+.tf-bar-bg{background:#d5dbe6;border-radius:10px;height:10px;overflow:hidden;}
+.tf-bar{height:10px;border-radius:10px;width:0%;transition:width .5s,background .4s;}
+.tf-card{background:white;border:2px solid #e5e7eb;border-radius:var(--radius);padding:1.1rem 1.2rem;margin-bottom:9px;display:flex;gap:12px;align-items:flex-start;transition:all .3s;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.tf-num{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;border-radius:8px;min-width:31px;height:31px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;flex-shrink:0;}
+.tf-body{flex:1;}
+.tf-q{font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:9px;line-height:1.6;}
+.tf-btns{display:flex;gap:7px;}
+.tf-btn{border:none;border-radius:9px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;}
+.tf-true{background:#EAF3DE;color:#27500A;}
+.tf-true:hover:not(:disabled){background:var(--green);color:white;transform:translateY(-1px);}
+.tf-false{background:#FDEDEB;color:#4A1B0C;}
+.tf-false:hover:not(:disabled){background:#C0392B;color:white;transform:translateY(-1px);}
+.tf-btn:disabled{cursor:not-allowed;}
+.tf-fb{font-size:13px;margin-top:7px;padding:7px 10px;border-radius:8px;line-height:1.5;}
+.tf-fb.correct{background:#EAF3DE;color:#27500A;border:1px solid #7DC55A;}
+.tf-fb.wrong{background:#FDEDEB;color:#4A1B0C;border:1px solid #E8A48B;}
+.reset-btn{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;border:none;border-radius:10px;padding:9px 22px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.reset-btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(24,95,165,.4);}
+
+/* ── STEP LIST ────────────────────────────────────── */
+.step-list{counter-reset:stp;list-style:none;margin:.9rem 0;}
+.step-list li{counter-increment:stp;padding:7px 0 7px 38px;position:relative;font-size:13.5px;line-height:1.6;border-bottom:1px solid #f0f0f0;}
+.step-list li:last-child{border-bottom:none;}
+.step-list li::before{content:counter(stp);position:absolute;left:0;top:7px;background:linear-gradient(135deg,var(--blue),var(--green));color:white;border-radius:50%;width:25px;height:25px;text-align:center;line-height:25px;font-size:11.5px;font-weight:700;}
+
+/* ── DECORATIVE SECTION DIVIDER ──────────────────── */
+.sec-divider{display:flex;align-items:center;gap:12px;margin:1.5rem 0 .5rem;color:#999;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+.sec-divider::before,.sec-divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#e0e0e0,transparent);}
+
+/* ── CHECKLIST ───────────────────────────────────── */
+.checklist{display:grid;gap:8px;margin:.9rem 0;}
+.check-item{display:flex;gap:12px;align-items:flex-start;background:white;border:1.5px solid #e5e7eb;border-radius:12px;padding:.85rem 1rem;transition:border-color .2s,background .2s;cursor:pointer;}
+.check-item:hover{border-color:#1D9E75;background:#F6FDF9;}
+.check-item.checked{border-color:#1D9E75;background:#EAF3DE;}
+.check-item .check-icon{width:24px;height:24px;border-radius:50%;border:2px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;transition:all .2s;margin-top:1px;}
+.check-item.checked .check-icon{background:#1D9E75;border-color:#1D9E75;color:white;}
+.check-item .check-text strong{display:block;font-size:13.5px;font-weight:600;color:#111;}
+.check-item .check-text span{font-size:12.5px;color:#555;line-height:1.5;}
+
+@media(max-width:650px){
+  .compare-2,.compare-3,.before-after{grid-template-columns:1fr;}
+  .hero h1{font-size:22px;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ════════════════════ HERO ════════════════════ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Computer Science · Grade 11</div>
+    <h1>Building the <em>Web</em>:<br>HTML, CSS, JavaScript &amp; Databases</h1>
+    <p>Learn to create websites with HTML, style them with CSS, connect and work with databases using script language, use algorithmic structures, and build interactive, dynamic web pages.</p>
+    <div class="hero-tags">
+      <span class="htag">🌐 11.5.3.1 Basic HTML</span>
+      <span class="htag">📝 11.5.3.2 HTML Forms</span>
+      <span class="htag">🎨 11.5.3.3 CSS Stylesheets</span>
+      <span class="htag">🗄️ 11.5.3.4–5 Databases</span>
+      <span class="htag">⚙️ 11.5.3.6–8 Script Language</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ NAV ════════════════════ -->
+<div class="nav">
+  <button class="nav-btn" onclick="window.location.href='index.html'" style="background: #185FA5; color: white; border: none;">🏠 Dashboard</button>
+  <button class="nav-btn" onclick="window.location.href='pseudocode_guide.html'" style="background: #0A4C7A; color: white; border: none;">📜 Pseudocode</button>
+  <button class="nav-btn active" onclick="show('lo1',this)">🌐 LO1 — HTML Tags</button>
+  <button class="nav-btn" onclick="show('lo2',this)">📝 LO2 — HTML Forms</button>
+  <button class="nav-btn" onclick="show('lo3',this)">🎨 LO3 — CSS</button>
+  <button class="nav-btn" onclick="show('lo4',this)">🗄️ LO4 — DB Connect</button>
+  <button class="nav-btn" onclick="show('lo5',this)">⚙️ LO5 — DB Work</button>
+  <button class="nav-btn" onclick="show('lo6',this)">🔁 LO6 — Algorithms</button>
+  <button class="nav-btn" onclick="show('lo7',this)">🖥️ LO7 — Site Design</button>
+  <button class="nav-btn" onclick="show('lo8',this)">✨ LO8 — Interactivity</button>
+  <button class="nav-btn" onclick="show('ws1',this)">📄 WS — Practice</button>
+  <button class="nav-btn" onclick="show('tf_sec',this)">✅ Quiz</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO1 — BASIC HTML TAGS
+══════════════════════════════════════════════════════ -->
+<div class="section active" id="lo1">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge html-badge">LO 1</div>
+      <div class="lo-code-row"><span class="lo-code">11.5.3.1</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Create a Site Using Basic HTML Tags</h2>
+      <p>The structure and building blocks of every web page</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Explain the purpose of HTML and describe how browsers interpret it</li>
+    <li>Write the correct HTML document structure (DOCTYPE, html, head, body)</li>
+    <li>Use heading tags h1–h6, paragraphs, and text formatting tags</li>
+    <li>Add hyperlinks, images, lists, and tables to a web page</li>
+    <li>Understand the difference between block-level and inline elements</li>
+    <li>Create a multi-page website using relative links</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">💡</span>What is HTML?</h3>
+    <p class="theory-p"><span class="key-term">HTML</span> (HyperText Markup Language) is the standard language used to create web pages. It defines the <strong>structure and content</strong> of a page using <span class="key-term">tags</span> — special keywords enclosed in angle brackets. A browser reads the HTML file and renders it visually on screen.</p>
+    <p class="theory-p">HTML is NOT a programming language — it has no logic, conditions, or loops. It is a <strong>markup language</strong>: it annotates text to give it meaning and structure.</p>
+
+    <div class="callout info"><div class="callout-label">📋 Key Concepts</div>
+    <div class="rule-pill"><span class="emoji">🏷️</span>Tags (opening &amp; closing)</div>
+    <div class="rule-pill"><span class="emoji">📦</span>Elements (tag + content)</div>
+    <div class="rule-pill"><span class="emoji">⚙️</span>Attributes (extra info inside a tag)</div>
+    <div class="rule-pill"><span class="emoji">🗂️</span>Nesting (elements inside elements)</div>
+    <div class="rule-pill"><span class="emoji">📄</span>Document structure (DOCTYPE, head, body)</div></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">📄</span>The HTML Document Structure</h3>
+    <p class="theory-p">Every valid HTML page must follow this skeleton. The <span class="key-term">&lt;!DOCTYPE html&gt;</span> declaration tells the browser which version of HTML is used. The <span class="key-term">&lt;head&gt;</span> contains invisible metadata (title, charset, links to CSS). The <span class="key-term">&lt;body&gt;</span> contains everything the user sees.</p>
+<pre><span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="val">"en"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;head&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attr">charset</span>=<span class="val">"UTF-8"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="val">"viewport"</span> <span class="attr">content</span>=<span class="val">"width=device-width, initial-scale=1.0"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;title&gt;</span>My First Web Page<span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;/head&gt;</span>
+  <span class="tag">&lt;body&gt;</span>
+    <span class="tag">&lt;h1&gt;</span>Hello, World!<span class="tag">&lt;/h1&gt;</span>
+    <span class="tag">&lt;p&gt;</span>Welcome to my first web page.<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></pre>
+    <div class="callout tip"><div class="callout-label">💡 Self-Closing Tags</div>
+    Some tags have no content and close themselves: <code>&lt;meta&gt;</code>, <code>&lt;br&gt;</code>, <code>&lt;hr&gt;</code>, <code>&lt;img&gt;</code>. These are called <strong>void elements</strong> — they don't need a closing tag.</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🏷️</span>Essential HTML Tags Reference</h3>
+    <table class="tag-table">
+      <tr><th>Tag</th><th>Purpose</th><th>Example</th></tr>
+      <tr><td>&lt;h1&gt;–&lt;h6&gt;</td><td>Headings (h1 = largest, h6 = smallest)</td><td><code>&lt;h1&gt;Main Title&lt;/h1&gt;</code></td></tr>
+      <tr><td>&lt;p&gt;</td><td>Paragraph of text</td><td><code>&lt;p&gt;This is a paragraph.&lt;/p&gt;</code></td></tr>
+      <tr><td>&lt;a&gt;</td><td>Hyperlink — href attribute holds the URL</td><td><code>&lt;a href="page2.html"&gt;Click&lt;/a&gt;</code></td></tr>
+      <tr><td>&lt;img&gt;</td><td>Display an image — src and alt attributes required</td><td><code>&lt;img src="photo.jpg" alt="A photo"&gt;</code></td></tr>
+      <tr><td>&lt;ul&gt; / &lt;ol&gt;</td><td>Unordered (bullet) / Ordered (numbered) list</td><td><code>&lt;ul&gt;&lt;li&gt;Item&lt;/li&gt;&lt;/ul&gt;</code></td></tr>
+      <tr><td>&lt;li&gt;</td><td>List item — used inside &lt;ul&gt; or &lt;ol&gt;</td><td><code>&lt;li&gt;First item&lt;/li&gt;</code></td></tr>
+      <tr><td>&lt;table&gt;</td><td>Creates a table</td><td><code>&lt;table&gt;...&lt;/table&gt;</code></td></tr>
+      <tr><td>&lt;tr&gt;</td><td>Table row</td><td><code>&lt;tr&gt;...&lt;/tr&gt;</code></td></tr>
+      <tr><td>&lt;th&gt;</td><td>Table header cell (bold by default)</td><td><code>&lt;th&gt;Name&lt;/th&gt;</code></td></tr>
+      <tr><td>&lt;td&gt;</td><td>Table data cell</td><td><code>&lt;td&gt;Alice&lt;/td&gt;</code></td></tr>
+      <tr><td>&lt;div&gt;</td><td>Generic block container (for grouping)</td><td><code>&lt;div class="section"&gt;...&lt;/div&gt;</code></td></tr>
+      <tr><td>&lt;span&gt;</td><td>Generic inline container (for styling text)</td><td><code>&lt;span style="color:red"&gt;...&lt;/span&gt;</code></td></tr>
+      <tr><td>&lt;strong&gt;</td><td>Bold / important text</td><td><code>&lt;strong&gt;Important!&lt;/strong&gt;</code></td></tr>
+      <tr><td>&lt;em&gt;</td><td>Italic / emphasised text</td><td><code>&lt;em&gt;Emphasised&lt;/em&gt;</code></td></tr>
+      <tr><td>&lt;br&gt;</td><td>Line break (self-closing)</td><td><code>Line 1&lt;br&gt;Line 2</code></td></tr>
+      <tr><td>&lt;hr&gt;</td><td>Horizontal rule / divider line</td><td><code>&lt;hr&gt;</code></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🔗</span>Links and Images in Detail</h3>
+    <p class="theory-p">The <span class="key-term">&lt;a&gt;</span> tag creates hyperlinks. The <code>href</code> attribute specifies the destination. Use <strong>relative paths</strong> (like <code>about.html</code>) for pages on the same site, and <strong>absolute URLs</strong> (like <code>https://...</code>) for external sites. Add <code>target="_blank"</code> to open in a new tab.</p>
+<pre><span class="cm">&lt;!-- Relative link (same website) --&gt;</span>
+<span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"about.html"</span><span class="tag">&gt;</span>About Us<span class="tag">&lt;/a&gt;</span>
+
+<span class="cm">&lt;!-- External link (opens in new tab) --&gt;</span>
+<span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"https://www.example.com"</span> <span class="attr">target</span>=<span class="val">"_blank"</span><span class="tag">&gt;</span>Visit Example<span class="tag">&lt;/a&gt;</span>
+
+<span class="cm">&lt;!-- Image with alt text (required for accessibility) --&gt;</span>
+<span class="tag">&lt;img</span> <span class="attr">src</span>=<span class="val">"images/logo.png"</span> <span class="attr">alt</span>=<span class="val">"Company logo"</span> <span class="attr">width</span>=<span class="val">"200"</span><span class="tag">&gt;</span></pre>
+    <div class="callout warn"><div class="callout-label">⚠️ Always Include Alt Text</div>
+    The <code>alt</code> attribute on <code>&lt;img&gt;</code> is essential: it describes the image for screen readers (accessibility) and appears if the image fails to load. Never leave it empty unless the image is purely decorative.</div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Basic HTML</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>Which HTML tag creates the largest heading?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','h1')"><span class="opt-l">A</span><code>&lt;heading&gt;</code></div>
+        <div class="mcq-opt" onclick="mc(this,'c','h1')"><span class="opt-l">B</span><code>&lt;h1&gt;</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','h1')"><span class="opt-l">C</span><code>&lt;h6&gt;</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','h1')"><span class="opt-l">D</span><code>&lt;title&gt;</code></div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>What is the purpose of the <code>alt</code> attribute in an <code>&lt;img&gt;</code> tag?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','h2')"><span class="opt-l">A</span>It sets the image width</div>
+        <div class="mcq-opt" onclick="mc(this,'w','h2')"><span class="opt-l">B</span>It links the image to another page</div>
+        <div class="mcq-opt" onclick="mc(this,'c','h2')"><span class="opt-l">C</span>It provides alternative text for accessibility and if the image fails to load</div>
+        <div class="mcq-opt" onclick="mc(this,'w','h2')"><span class="opt-l">D</span>It specifies the image file format</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>Which section of an HTML document contains content the user sees in the browser?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','h3')"><span class="opt-l">A</span><code>&lt;head&gt;</code></div>
+        <div class="mcq-opt" onclick="mc(this,'c','h3')"><span class="opt-l">B</span><code>&lt;body&gt;</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','h3')"><span class="opt-l">C</span><code>&lt;meta&gt;</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','h3')"><span class="opt-l">D</span><code>&lt;title&gt;</code></div>
+      </div>
+    </div>
+    <div class="gap-task">
+      <p class="gap-p">The <input class="gap-input" id="g_h1"> tag declares the HTML version. The <input class="gap-input" id="g_h2"> tag is used for hyperlinks. Images are added with the <input class="gap-input" id="g_h3"> tag. The <input class="gap-input" id="g_h4"> attribute of a link specifies the destination. A self-closing tag with no content is called a <input class="gap-input" id="g_h5"> element.</p>
+      <div class="wordbank">Word bank: <em>&lt;!DOCTYPE&gt; / &lt;a&gt; / &lt;img&gt; / href / void</em></div>
+      <button class="check-btn" onclick="checkGaps(['g_h1','g_h2','g_h3','g_h4','g_h5'],['<!doctype>','<a>','<img>','href','void'],'fb_h1')">✓ Check Answers</button>
+      <div class="feedback" id="fb_h1"></div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Basic HTML Structure</span><span class="exam-marks">8 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Write the HTML code to create a web page with the title "My School", a main heading "Welcome to CS Class", and a paragraph "Learning HTML is fun!". [3]</div>
+    <textarea class="answer-input code-ans" style="min-height:160px;" placeholder="&lt;!DOCTYPE html&gt;&#10;&lt;html lang=&quot;en&quot;&gt;&#10;  &lt;head&gt;...&#10;  &lt;body&gt;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Describe TWO differences between the &lt;head&gt; and &lt;body&gt; sections of an HTML document. [2]</div>
+    <textarea class="answer-input" placeholder="1. ...&#10;2. ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Write the HTML to create an ordered list of three favourite programming languages. [2]</div>
+    <textarea class="answer-input code-ans" style="min-height:100px;" placeholder="&lt;ol&gt;&#10;  &lt;li&gt;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>Explain why the alt attribute should always be included in an img tag. [1]</div>
+    <textarea class="answer-input" placeholder="The alt attribute..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Correct DOCTYPE and html tag [½]; head section with correct title tag "My School" [1]; body section with h1 "Welcome to CS Class" [½]; p tag "Learning HTML is fun!" [½]; correct nesting and closing tags [½]</li>
+      <li>(b) Any two: head contains metadata / body contains visible content [1]; head holds the title shown on browser tab / body holds headings, paragraphs, images shown on page [1]; head links to stylesheets / body contains the page layout [1]</li>
+      <li>(c) &lt;ol&gt; tag [½]; three &lt;li&gt; items inside [½]; correct &lt;/ol&gt; closing [½] — accept any three valid language names</li>
+      <li>(d) Provides alternative text for screen readers (accessibility) [½] and displays if the image fails to load [½]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO2 — HTML FORMS
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo2">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge html-badge">LO 2</div>
+      <div class="lo-code-row"><span class="lo-code">11.5.3.2</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Create Forms for Data Entry Using HTML Tags</h2>
+      <p>Collecting user input through interactive HTML forms</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Understand the purpose of HTML forms and how they submit data</li>
+    <li>Use the &lt;form&gt;, &lt;input&gt;, &lt;label&gt;, &lt;select&gt;, and &lt;textarea&gt; tags</li>
+    <li>Apply different input types: text, password, email, number, radio, checkbox, submit</li>
+    <li>Use the action and method attributes of a form</li>
+    <li>Add validation attributes: required, min, max, maxlength, pattern</li>
+    <li>Associate labels with inputs using the for and id attributes</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">📝</span>What is an HTML Form?</h3>
+    <p class="theory-p">An HTML <span class="key-term">&lt;form&gt;</span> is a container that groups input elements to collect data from the user. When submitted, the form sends data to a server for processing. The <span class="key-term">action</span> attribute specifies where data is sent (the server script URL), and the <span class="key-term">method</span> attribute specifies how: <code>GET</code> (appends data to URL, visible) or <code>POST</code> (sends in request body, more secure — use for passwords and sensitive data).</p>
+<pre><span class="tag">&lt;form</span> <span class="attr">action</span>=<span class="val">"process.php"</span> <span class="attr">method</span>=<span class="val">"POST"</span><span class="tag">&gt;</span>
+  <span class="cm">&lt;!-- form inputs go here --&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"submit"</span> <span class="attr">value</span>=<span class="val">"Submit"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/form&gt;</span></pre>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🔤</span>Input Types Reference</h3>
+    <table class="tag-table">
+      <tr><th>Type</th><th>Description</th><th>Example</th></tr>
+      <tr><td>text</td><td>Single-line text box</td><td><code>&lt;input type="text" name="username"&gt;</code></td></tr>
+      <tr><td>password</td><td>Text box — input shown as dots</td><td><code>&lt;input type="password" name="pwd"&gt;</code></td></tr>
+      <tr><td>email</td><td>Validates email format (must contain @)</td><td><code>&lt;input type="email" name="email"&gt;</code></td></tr>
+      <tr><td>number</td><td>Numeric input with up/down arrows</td><td><code>&lt;input type="number" min="0" max="100"&gt;</code></td></tr>
+      <tr><td>radio</td><td>Choose ONE option from a group</td><td><code>&lt;input type="radio" name="gender" value="M"&gt;</code></td></tr>
+      <tr><td>checkbox</td><td>Tick one or more options independently</td><td><code>&lt;input type="checkbox" name="terms"&gt;</code></td></tr>
+      <tr><td>date</td><td>Date picker</td><td><code>&lt;input type="date" name="dob"&gt;</code></td></tr>
+      <tr><td>file</td><td>File upload button</td><td><code>&lt;input type="file" name="photo"&gt;</code></td></tr>
+      <tr><td>hidden</td><td>Invisible field — sends data without user seeing it</td><td><code>&lt;input type="hidden" name="id" value="42"&gt;</code></td></tr>
+      <tr><td>submit</td><td>Button that submits the form</td><td><code>&lt;input type="submit" value="Send"&gt;</code></td></tr>
+      <tr><td>reset</td><td>Clears all fields back to default</td><td><code>&lt;input type="reset" value="Clear"&gt;</code></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🏷️</span>Labels, Textarea, and Select</h3>
+    <p class="theory-p">Always pair inputs with <span class="key-term">&lt;label&gt;</span> tags. Link them using matching <code>for</code> (on label) and <code>id</code> (on input). This improves accessibility and means clicking the label focuses the input. Use <span class="key-term">&lt;textarea&gt;</span> for multi-line text, and <span class="key-term">&lt;select&gt;</span> for drop-down lists.</p>
+<pre><span class="cm">&lt;!-- Label linked to input by matching id/for --&gt;</span>
+<span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"fname"</span><span class="tag">&gt;</span>First Name:<span class="tag">&lt;/label&gt;</span>
+<span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"text"</span> <span class="attr">id</span>=<span class="val">"fname"</span> <span class="attr">name</span>=<span class="val">"firstName"</span> <span class="attr">required</span><span class="tag">&gt;</span>
+
+<span class="cm">&lt;!-- Multi-line text area --&gt;</span>
+<span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"msg"</span><span class="tag">&gt;</span>Message:<span class="tag">&lt;/label&gt;</span>
+<span class="tag">&lt;textarea</span> <span class="attr">id</span>=<span class="val">"msg"</span> <span class="attr">name</span>=<span class="val">"message"</span> <span class="attr">rows</span>=<span class="val">"5"</span> <span class="attr">cols</span>=<span class="val">"40"</span><span class="tag">&gt;&lt;/textarea&gt;</span>
+
+<span class="cm">&lt;!-- Drop-down list --&gt;</span>
+<span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"grade"</span><span class="tag">&gt;</span>Grade:<span class="tag">&lt;/label&gt;</span>
+<span class="tag">&lt;select</span> <span class="attr">id</span>=<span class="val">"grade"</span> <span class="attr">name</span>=<span class="val">"grade"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;option</span> <span class="attr">value</span>=<span class="val">"11"</span><span class="tag">&gt;</span>Grade 11<span class="tag">&lt;/option&gt;</span>
+  <span class="tag">&lt;option</span> <span class="attr">value</span>=<span class="val">"12"</span><span class="tag">&gt;</span>Grade 12<span class="tag">&lt;/option&gt;</span>
+<span class="tag">&lt;/select&gt;</span></pre>
+
+    <div class="callout success"><div class="callout-label">✅ Validation Attributes</div>
+    <strong>required</strong> — field must be filled before submitting<br>
+    <strong>minlength / maxlength</strong> — min/max number of characters<br>
+    <strong>min / max</strong> — for number and date inputs<br>
+    <strong>pattern</strong> — a regular expression the value must match<br>
+    <strong>placeholder</strong> — hint text shown inside the field before typing</div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — HTML Forms</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>Which input type should be used to collect a password?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','f1')"><span class="opt-l">A</span><code>type="text"</code></div>
+        <div class="mcq-opt" onclick="mc(this,'c','f1')"><span class="opt-l">B</span><code>type="password"</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','f1')"><span class="opt-l">C</span><code>type="hidden"</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','f1')"><span class="opt-l">D</span><code>type="email"</code></div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>What is the difference between GET and POST form methods?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','f2')"><span class="opt-l">A</span>GET is faster; POST is slower</div>
+        <div class="mcq-opt" onclick="mc(this,'c','f2')"><span class="opt-l">B</span>GET appends data to the URL (visible); POST sends data in the request body (more secure)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','f2')"><span class="opt-l">C</span>GET is for files; POST is for text</div>
+        <div class="mcq-opt" onclick="mc(this,'w','f2')"><span class="opt-l">D</span>There is no difference — they work identically</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>Which input type allows the user to select ONLY ONE option from a group?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','f3')"><span class="opt-l">A</span>checkbox</div>
+        <div class="mcq-opt" onclick="mc(this,'c','f3')"><span class="opt-l">B</span>radio</div>
+        <div class="mcq-opt" onclick="mc(this,'w','f3')"><span class="opt-l">C</span>select</div>
+        <div class="mcq-opt" onclick="mc(this,'w','f3')"><span class="opt-l">D</span>text</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Registration Form</span><span class="exam-marks">10 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Write the HTML code for a student registration form with: full name (text), email, age (number, min 10 max 20), gender (radio: Male/Female), and a submit button. [5]</div>
+    <textarea class="answer-input code-ans" style="min-height:240px;" placeholder="&lt;form action=&quot;register.php&quot; method=&quot;POST&quot;&gt;&#10;  &lt;label for=&quot;name&quot;&gt;Full Name:&lt;/label&gt;&#10;  &lt;input type=&quot;text&quot; id=&quot;name&quot; name=&quot;fullName&quot; required&gt;&#10;  ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Explain why the method="POST" attribute is preferred over GET for a registration form. [2]</div>
+    <textarea class="answer-input" placeholder="POST is preferred because..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>State THREE HTML validation attributes and explain what each does. [3]</div>
+    <textarea class="answer-input" placeholder="1. required — ...&#10;2. maxlength — ...&#10;3. min — ..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) &lt;form&gt; with action and method="POST" [1]; name input with type="text" and label [1]; email input with type="email" [1]; age input with type="number" min="10" max="20" [1]; radio buttons with same name attribute for gender group [1]; submit button [½] — award max 5</li>
+      <li>(b) POST does not append form data to the URL [1]; keeps sensitive information (name, email) hidden from the address bar and browser history [1]</li>
+      <li>(c) Any three: required — field must be filled before submission [1]; maxlength/minlength — limits number of characters entered [1]; min/max — limits numeric or date range [1]; pattern — data must match a regular expression [1]; placeholder — shows hint text inside the field [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO3 — CSS STYLESHEET
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo3">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge css-badge">LO 3</div>
+      <div class="lo-code-row"><span class="lo-code">11.5.3.3</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Use the CSS Stylesheet When Creating a Site</h2>
+      <p>Controlling the visual appearance and layout of web pages with CSS</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Explain what CSS is and why it is separated from HTML</li>
+    <li>Link an external CSS file to an HTML page using &lt;link&gt;</li>
+    <li>Write CSS rules using selectors, properties, and values</li>
+    <li>Apply element, class, and ID selectors correctly</li>
+    <li>Use common CSS properties: color, background, font, margin, padding, border</li>
+    <li>Understand the CSS box model (content, padding, border, margin)</li>
+    <li>Apply basic layouts using display, flexbox, or grid</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">🎨</span>What is CSS?</h3>
+    <p class="theory-p"><span class="key-term">CSS</span> (Cascading Style Sheets) controls the <strong>appearance</strong> of HTML elements — colours, fonts, spacing, layout, and more. Separating style from structure (HTML) is a key principle: one CSS file can style an entire website, and changing the design means editing one file rather than every HTML page.</p>
+
+    <div class="compare-2">
+      <div class="cbox good-box"><h4>✅ External CSS (Best Practice)</h4><ul>
+        <li>CSS in a separate <code>.css</code> file</li>
+        <li>Linked via &lt;link&gt; in the &lt;head&gt;</li>
+        <li>One file styles the whole website</li>
+        <li>Change design in one place</li>
+      </ul></div>
+      <div class="cbox bad-box"><h4>❌ Inline CSS (Avoid)</h4><ul>
+        <li>Style written in the tag itself</li>
+        <li><code>style="color:red"</code> attribute</li>
+        <li>Repeats in every element</li>
+        <li>Hard to maintain and update</li>
+      </ul></div>
+    </div>
+
+<pre><span class="cm">&lt;!-- Link external CSS in the &lt;head&gt; section --&gt;</span>
+<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"styles.css"</span><span class="tag">&gt;</span></pre>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">📐</span>CSS Syntax and Selectors</h3>
+    <p class="theory-p">A CSS <span class="key-term">rule</span> has two parts: a <strong>selector</strong> (which element to style) and a <strong>declaration block</strong> (what to change). Each declaration is a <strong>property: value</strong> pair ended with a semicolon.</p>
+<pre><span class="cm">/* Selector { property: value; } */</span>
+
+<span class="cm">/* Element selector — styles ALL &lt;p&gt; tags */</span>
+<span class="sel">p</span> {
+    <span class="prop">color</span>: <span class="val">#333333</span>;
+    <span class="prop">font-size</span>: <span class="unit">16px</span>;
+    <span class="prop">line-height</span>: <span class="unit">1.6</span>;
+}
+
+<span class="cm">/* Class selector — styles elements with class="highlight" */</span>
+<span class="sel">.highlight</span> {
+    <span class="prop">background-color</span>: <span class="val">yellow</span>;
+    <span class="prop">font-weight</span>: <span class="val">bold</span>;
+}
+
+<span class="cm">/* ID selector — styles the ONE element with id="header" */</span>
+<span class="sel">#header</span> {
+    <span class="prop">background-color</span>: <span class="val">#185FA5</span>;
+    <span class="prop">color</span>: <span class="val">white</span>;
+    <span class="prop">padding</span>: <span class="unit">20px</span>;
+}</pre>
+
+    <div class="callout tip"><div class="callout-label">💡 Selector Priority</div>
+    ID selectors (<code>#id</code>) are more specific than class selectors (<code>.class</code>), which are more specific than element selectors (<code>p</code>). More specific rules override less specific ones. This is called <strong>CSS specificity</strong>.</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">📦</span>The CSS Box Model</h3>
+    <p class="theory-p">Every HTML element is a rectangular box with four layers: <span class="key-term">content</span> (the text/image), <span class="key-term">padding</span> (space inside the border), <span class="key-term">border</span> (the outline), and <span class="key-term">margin</span> (space outside the border, pushing other elements away).</p>
+<pre><span class="sel">.box</span> {
+    <span class="cm">/* Content size */</span>
+    <span class="prop">width</span>: <span class="unit">300px</span>;
+    <span class="prop">height</span>: <span class="unit">150px</span>;
+
+    <span class="cm">/* Padding — inside border */</span>
+    <span class="prop">padding</span>: <span class="unit">20px</span>;          <span class="cm">/* all 4 sides */</span>
+    <span class="prop">padding-top</span>: <span class="unit">10px</span>;    <span class="cm">/* individual side */</span>
+
+    <span class="cm">/* Border */</span>
+    <span class="prop">border</span>: <span class="unit">2px</span> <span class="val">solid</span> <span class="val">#333</span>;
+    <span class="prop">border-radius</span>: <span class="unit">8px</span>;    <span class="cm">/* rounded corners */</span>
+
+    <span class="cm">/* Margin — outside border, pushes others away */</span>
+    <span class="prop">margin</span>: <span class="unit">10px</span> <span class="val">auto</span>;     <span class="cm">/* centre horizontally */</span>
+}</pre>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🎨</span>Common CSS Properties</h3>
+    <table class="tag-table">
+      <tr><th>Property</th><th>What it controls</th><th>Example value</th></tr>
+      <tr><td>color</td><td>Text colour</td><td><code>#FF0000</code> or <code>red</code></td></tr>
+      <tr><td>background-color</td><td>Element background colour</td><td><code>#E6F1FB</code></td></tr>
+      <tr><td>font-family</td><td>Typeface</td><td><code>Arial, sans-serif</code></td></tr>
+      <tr><td>font-size</td><td>Text size</td><td><code>18px</code> or <code>1.2em</code></td></tr>
+      <tr><td>font-weight</td><td>Bold / normal</td><td><code>bold</code> or <code>700</code></td></tr>
+      <tr><td>text-align</td><td>Horizontal alignment</td><td><code>center</code> / <code>left</code> / <code>right</code></td></tr>
+      <tr><td>margin</td><td>Space outside the element</td><td><code>10px</code> / <code>auto</code></td></tr>
+      <tr><td>padding</td><td>Space inside the border</td><td><code>15px 20px</code> (top/bottom left/right)</td></tr>
+      <tr><td>border</td><td>Element border line</td><td><code>1px solid black</code></td></tr>
+      <tr><td>width / height</td><td>Element dimensions</td><td><code>100%</code> / <code>300px</code></td></tr>
+      <tr><td>display</td><td>Layout mode</td><td><code>block</code> / <code>inline</code> / <code>flex</code></td></tr>
+      <tr><td>text-decoration</td><td>Underline, overline, none</td><td><code>none</code> (removes underline from links)</td></tr>
+    </table>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — CSS</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>Which CSS selector styles ALL elements with class="menu"?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','c1')"><span class="opt-l">A</span><code>#menu { }</code></div>
+        <div class="mcq-opt" onclick="mc(this,'c','c1')"><span class="opt-l">B</span><code>.menu { }</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','c1')"><span class="opt-l">C</span><code>menu { }</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','c1')"><span class="opt-l">D</span><code>*menu { }</code></div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>In the CSS box model, which layer is BETWEEN the content and the border?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','c2')"><span class="opt-l">A</span>Margin</div>
+        <div class="mcq-opt" onclick="mc(this,'c','c2')"><span class="opt-l">B</span>Padding</div>
+        <div class="mcq-opt" onclick="mc(this,'w','c2')"><span class="opt-l">C</span>Outline</div>
+        <div class="mcq-opt" onclick="mc(this,'w','c2')"><span class="opt-l">D</span>Spacing</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>What is the main advantage of using an EXTERNAL CSS file rather than inline styles?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','c3')"><span class="opt-l">A</span>External CSS makes pages load faster in all cases</div>
+        <div class="mcq-opt" onclick="mc(this,'c','c3')"><span class="opt-l">B</span>One CSS file can style an entire website — change the design in one place</div>
+        <div class="mcq-opt" onclick="mc(this,'w','c3')"><span class="opt-l">C</span>Inline styles are not supported by modern browsers</div>
+        <div class="mcq-opt" onclick="mc(this,'w','c3')"><span class="opt-l">D</span>External CSS is required for HTML5 to work</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO4 — SCRIPT LANGUAGE TO CONNECT A DATABASE
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo4">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge db-badge">LO 4</div>
+      <div class="lo-code-row"><span class="lo-code">11.5.3.4</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Use Script Language to Connect a Database</h2>
+      <p>Establishing a connection between a web application and a database server</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Explain the role of a server-side script language (e.g. PHP) in web applications</li>
+    <li>Describe the three-tier architecture: client, server, database</li>
+    <li>Write code to establish a database connection using connection parameters</li>
+    <li>Handle and report connection errors correctly</li>
+    <li>Understand why database credentials should never appear in client-side HTML</li>
+    <li>Close database connections appropriately</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">🏗️</span>Three-Tier Web Architecture</h3>
+    <p class="theory-p">Modern web applications use a <span class="key-term">three-tier architecture</span>. The <strong>client tier</strong> is the browser (HTML/CSS/JS). The <strong>application tier</strong> is the web server running a <span class="key-term">server-side script language</span> such as PHP, Python, or Node.js. The <strong>data tier</strong> is the database (e.g. MySQL, PostgreSQL). The server-side script is the bridge between the HTML front end and the database back end.</p>
+
+    <div class="callout info"><div class="callout-label">📋 How a Database-Driven Page Works</div>
+    1. User visits a page in their browser<br>
+    2. Browser sends a request to the web server<br>
+    3. Server runs a PHP/Python script<br>
+    4. Script connects to the database and runs a query<br>
+    5. Database returns the result<br>
+    6. Script builds an HTML page with the data<br>
+    7. Browser receives and displays the HTML page</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🔌</span>Connecting to a Database (PHP/MySQLi Example)</h3>
+    <p class="theory-p">To connect, you need four pieces of information: the <span class="key-term">hostname</span> (usually <code>localhost</code>), the <span class="key-term">username</span>, the <span class="key-term">password</span>, and the <span class="key-term">database name</span>. These are called <strong>connection parameters</strong> or <strong>credentials</strong>.</p>
+<pre><span class="kw">&lt;?php</span>
+<span class="cm">// Connection parameters</span>
+<span class="var">$host</span>     = <span class="str">"localhost"</span>;
+<span class="var">$username</span> = <span class="str">"root"</span>;
+<span class="var">$password</span> = <span class="str">"securepassword"</span>;
+<span class="var">$database</span> = <span class="str">"school_db"</span>;
+
+<span class="cm">// Create the connection</span>
+<span class="var">$conn</span> = <span class="fn">mysqli_connect</span>(<span class="var">$host</span>, <span class="var">$username</span>, <span class="var">$password</span>, <span class="var">$database</span>);
+
+<span class="cm">// Check if connection succeeded</span>
+<span class="kw">if</span> (!<span class="var">$conn</span>) {
+    <span class="fn">die</span>(<span class="str">"Connection failed: "</span> . <span class="fn">mysqli_connect_error</span>());
+}
+
+<span class="fn">echo</span> <span class="str">"Connected successfully!"</span>;
+
+<span class="cm">// Always close the connection when done</span>
+<span class="fn">mysqli_close</span>(<span class="var">$conn</span>);
+<span class="kw">?&gt;</span></pre>
+    <div class="callout danger"><div class="callout-label">🔒 Security: Never Expose Credentials</div>
+    Database credentials (username and password) must ONLY exist in server-side scripts, never in HTML or JavaScript files that the browser can read. Anyone who can view the page source could steal the credentials. Store them in a separate config file on the server.</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🐍</span>Connecting with Python (Alternative)</h3>
+<pre><span class="kw">import</span> mysql.connector
+
+<span class="cm"># Establish connection</span>
+<span class="var">conn</span> = mysql.connector.<span class="fn">connect</span>(
+    host=<span class="str">"localhost"</span>,
+    user=<span class="str">"root"</span>,
+    password=<span class="str">"securepassword"</span>,
+    database=<span class="str">"school_db"</span>
+)
+
+<span class="kw">if</span> <span class="var">conn</span>.<span class="fn">is_connected</span>():
+    <span class="fn">print</span>(<span class="str">"Connected successfully!"</span>)
+
+<span class="cm"># Always close when done</span>
+<span class="var">conn</span>.<span class="fn">close</span>()</pre>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Database Connection</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>In a three-tier web architecture, what is the role of the APPLICATION tier?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','d1')"><span class="opt-l">A</span>It stores all the data in tables</div>
+        <div class="mcq-opt" onclick="mc(this,'w','d1')"><span class="opt-l">B</span>It displays the web page to the user</div>
+        <div class="mcq-opt" onclick="mc(this,'c','d1')"><span class="opt-l">C</span>It runs server-side scripts that bridge the browser and the database</div>
+        <div class="mcq-opt" onclick="mc(this,'w','d1')"><span class="opt-l">D</span>It sends HTTP requests to the server</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Which of the following is NOT a required connection parameter for a database?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','d2')"><span class="opt-l">A</span>Hostname</div>
+        <div class="mcq-opt" onclick="mc(this,'w','d2')"><span class="opt-l">B</span>Database name</div>
+        <div class="mcq-opt" onclick="mc(this,'c','d2')"><span class="opt-l">C</span>Table name</div>
+        <div class="mcq-opt" onclick="mc(this,'w','d2')"><span class="opt-l">D</span>Password</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Database Connection</span><span class="exam-marks">6 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Describe the three tiers of a web application and the role of each. [3]</div>
+    <textarea class="answer-input" placeholder="Tier 1 (Client): ...&#10;Tier 2 (Application): ...&#10;Tier 3 (Data): ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>A student writes database login credentials in a JavaScript file that the browser can download. Explain why this is a serious security risk. [2]</div>
+    <textarea class="answer-input" placeholder="This is a security risk because..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>State ONE reason why you should always close a database connection at the end of a script. [1]</div>
+    <textarea class="answer-input" placeholder="Closing the connection..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Client (browser): displays the HTML page and user interface [1]; Application (web server): runs server-side scripts that process requests and query the database [1]; Data (database server): stores all data in structured tables, responds to queries [1]</li>
+      <li>(b) JavaScript files are downloaded and readable by anyone using the browser [1]; an attacker could read the username and password and gain unauthorized access to the entire database [1]</li>
+      <li>(c) Any one: frees database resources for other connections [1]; prevents running out of connection pool slots [1]; prevents data corruption if script exits unexpectedly [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO5 — SCRIPT LANGUAGE TO WORK WITH DATABASES
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo5">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge db-badge">LO 5</div>
+      <div class="lo-code-row"><span class="lo-code">11.5.3.5</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Use Script Language to Work with Databases</h2>
+      <p>Executing SQL queries — SELECT, INSERT, UPDATE, DELETE — from a script</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Write and execute SELECT queries to retrieve data from a database</li>
+    <li>Loop through query results and display them in an HTML table</li>
+    <li>Write INSERT statements to add new records from a form</li>
+    <li>Write UPDATE and DELETE statements to modify existing records</li>
+    <li>Explain what SQL injection is and how parameterised queries prevent it</li>
+    <li>Integrate form input with database operations safely</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">🔍</span>SELECT — Reading Data from a Database</h3>
+    <p class="theory-p">The most common database operation is reading data. A <span class="key-term">SELECT</span> query retrieves rows from a table. After executing the query, we loop through the result set and build an HTML table to display the data.</p>
+<pre><span class="kw">&lt;?php</span>
+<span class="cm">// Assume $conn is already created (see LO4)</span>
+
+<span class="cm">// Write and execute a SELECT query</span>
+<span class="var">$sql</span>    = <span class="str">"SELECT id, name, grade FROM students ORDER BY name"</span>;
+<span class="var">$result</span> = <span class="fn">mysqli_query</span>(<span class="var">$conn</span>, <span class="var">$sql</span>);
+
+<span class="cm">// Check if any rows were returned</span>
+<span class="kw">if</span> (<span class="fn">mysqli_num_rows</span>(<span class="var">$result</span>) > <span class="num">0</span>) {
+    <span class="fn">echo</span> <span class="str">"&lt;table border='1'&gt;"</span>;
+    <span class="fn">echo</span> <span class="str">"&lt;tr&gt;&lt;th&gt;ID&lt;/th&gt;&lt;th&gt;Name&lt;/th&gt;&lt;th&gt;Grade&lt;/th&gt;&lt;/tr&gt;"</span>;
+
+    <span class="cm">// Loop through each row</span>
+    <span class="kw">while</span> (<span class="var">$row</span> = <span class="fn">mysqli_fetch_assoc</span>(<span class="var">$result</span>)) {
+        <span class="fn">echo</span> <span class="str">"&lt;tr&gt;"</span>;
+        <span class="fn">echo</span> <span class="str">"&lt;td&gt;"</span> . <span class="var">$row</span>[<span class="str">"id"</span>]    . <span class="str">"&lt;/td&gt;"</span>;
+        <span class="fn">echo</span> <span class="str">"&lt;td&gt;"</span> . <span class="var">$row</span>[<span class="str">"name"</span>]  . <span class="str">"&lt;/td&gt;"</span>;
+        <span class="fn">echo</span> <span class="str">"&lt;td&gt;"</span> . <span class="var">$row</span>[<span class="str">"grade"</span>] . <span class="str">"&lt;/td&gt;"</span>;
+        <span class="fn">echo</span> <span class="str">"&lt;/tr&gt;"</span>;
+    }
+    <span class="fn">echo</span> <span class="str">"&lt;/table&gt;"</span>;
+} <span class="kw">else</span> {
+    <span class="fn">echo</span> <span class="str">"No students found."</span>;
+}
+<span class="kw">?&gt;</span></pre>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">➕</span>INSERT — Adding New Records</h3>
+<pre><span class="kw">&lt;?php</span>
+<span class="cm">// Safe INSERT using parameterised query (prevents SQL injection)</span>
+<span class="var">$name</span>  = <span class="var">$_POST</span>[<span class="str">"name"</span>];
+<span class="var">$grade</span> = <span class="var">$_POST</span>[<span class="str">"grade"</span>];
+
+<span class="cm">// Prepare the statement with placeholders (? marks)</span>
+<span class="var">$stmt</span> = <span class="fn">mysqli_prepare</span>(<span class="var">$conn</span>, <span class="str">"INSERT INTO students (name, grade) VALUES (?, ?)"</span>);
+
+<span class="cm">// Bind actual values to the placeholders</span>
+<span class="fn">mysqli_stmt_bind_param</span>(<span class="var">$stmt</span>, <span class="str">"si"</span>, <span class="var">$name</span>, <span class="var">$grade</span>); <span class="cm">// s=string, i=integer</span>
+
+<span class="cm">// Execute and check success</span>
+<span class="kw">if</span> (<span class="fn">mysqli_stmt_execute</span>(<span class="var">$stmt</span>)) {
+    <span class="fn">echo</span> <span class="str">"New student added successfully."</span>;
+} <span class="kw">else</span> {
+    <span class="fn">echo</span> <span class="str">"Error: "</span> . <span class="fn">mysqli_error</span>(<span class="var">$conn</span>);
+}
+<span class="kw">?&gt;</span></pre>
+
+    <div class="callout danger"><div class="callout-label">🔴 SQL Injection — A Critical Security Threat</div>
+    <strong>SQL injection</strong> is when an attacker enters SQL code as form input, tricking the server into running malicious commands. For example, entering <code>' OR '1'='1</code> as a username can bypass a login check. <strong>Always use parameterised (prepared) statements</strong> — they treat user input as data, never as code.</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">✏️</span>UPDATE and DELETE</h3>
+<pre><span class="kw">&lt;?php</span>
+<span class="cm">// UPDATE — modify an existing record</span>
+<span class="var">$stmt</span> = <span class="fn">mysqli_prepare</span>(<span class="var">$conn</span>, <span class="str">"UPDATE students SET grade=? WHERE id=?"</span>);
+<span class="fn">mysqli_stmt_bind_param</span>(<span class="var">$stmt</span>, <span class="str">"ii"</span>, <span class="var">$newGrade</span>, <span class="var">$studentId</span>);
+<span class="fn">mysqli_stmt_execute</span>(<span class="var">$stmt</span>);
+
+<span class="cm">// DELETE — remove a record</span>
+<span class="var">$stmt</span> = <span class="fn">mysqli_prepare</span>(<span class="var">$conn</span>, <span class="str">"DELETE FROM students WHERE id=?"</span>);
+<span class="fn">mysqli_stmt_bind_param</span>(<span class="var">$stmt</span>, <span class="str">"i"</span>, <span class="var">$studentId</span>);
+<span class="fn">mysqli_stmt_execute</span>(<span class="var">$stmt</span>);
+
+<span class="fn">echo</span> <span class="str">"Record updated/deleted."</span>;
+<span class="kw">?&gt;</span></pre>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Working with Databases</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>What is SQL injection and how do parameterised queries prevent it?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','q1')"><span class="opt-l">A</span>SQL injection is a slow query; parameterised queries make queries faster</div>
+        <div class="mcq-opt" onclick="mc(this,'c','q1')"><span class="opt-l">B</span>SQL injection is when user input is treated as SQL code; parameterised queries treat input as data, never code</div>
+        <div class="mcq-opt" onclick="mc(this,'w','q1')"><span class="opt-l">C</span>SQL injection corrupts data; parameterised queries validate the data types</div>
+        <div class="mcq-opt" onclick="mc(this,'w','q1')"><span class="opt-l">D</span>SQL injection crashes the database; parameterised queries limit query length</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Which SQL statement adds new rows to a database table?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','q2')"><span class="opt-l">A</span>SELECT</div>
+        <div class="mcq-opt" onclick="mc(this,'w','q2')"><span class="opt-l">B</span>UPDATE</div>
+        <div class="mcq-opt" onclick="mc(this,'c','q2')"><span class="opt-l">C</span>INSERT</div>
+        <div class="mcq-opt" onclick="mc(this,'w','q2')"><span class="opt-l">D</span>CREATE</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO6 — ALGORITHMIC STRUCTURES IN SCRIPT LANGUAGE
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo6">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge js-badge">LO 6</div>
+      <div class="lo-code-row"><span class="lo-code">11.5.3.6</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Use Various Algorithmic Structures in Script Language</h2>
+      <p>Applying selection, iteration, and functions within web scripts</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Write conditional statements (if, else if, else, switch) in JavaScript/PHP</li>
+    <li>Use for, while, and do-while loops to repeat operations</li>
+    <li>Define and call functions with parameters and return values</li>
+    <li>Use arrays to store and process collections of data</li>
+    <li>Apply algorithmic structures to real web tasks (form validation, data processing)</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">🔀</span>Selection — Conditionals</h3>
+    <p class="theory-p">Use <span class="key-term">if/else</span> to make decisions based on conditions. Use <span class="key-term">switch</span> when testing one variable against many fixed values.</p>
+<pre><span class="cm">// JavaScript — if / else if / else</span>
+<span class="kw">let</span> <span class="var">score</span> = <span class="num">75</span>;
+<span class="kw">let</span> <span class="var">grade</span>;
+
+<span class="kw">if</span> (<span class="var">score</span> >= <span class="num">90</span>) {
+    <span class="var">grade</span> = <span class="str">"A"</span>;
+} <span class="kw">else if</span> (<span class="var">score</span> >= <span class="num">70</span>) {
+    <span class="var">grade</span> = <span class="str">"B"</span>;
+} <span class="kw">else if</span> (<span class="var">score</span> >= <span class="num">50</span>) {
+    <span class="var">grade</span> = <span class="str">"C"</span>;
+} <span class="kw">else</span> {
+    <span class="var">grade</span> = <span class="str">"F"</span>;
+}
+<span class="var">console</span>.<span class="fn">log</span>(<span class="str">"Grade: "</span> + <span class="var">grade</span>); <span class="cm">// Grade: B</span>
+
+<span class="cm">// Switch — useful for fixed choices</span>
+<span class="kw">switch</span> (<span class="var">day</span>) {
+    <span class="kw">case</span> <span class="str">"Monday"</span>:
+        <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Start of the week"</span>); <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="str">"Friday"</span>:
+        <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"End of the week"</span>); <span class="kw">break</span>;
+    <span class="kw">default</span>:
+        <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Midweek"</span>);
+}</pre>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🔁</span>Iteration — Loops</h3>
+<pre><span class="cm">// FOR loop — when you know how many times</span>
+<span class="kw">for</span> (<span class="kw">let</span> <span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> < <span class="num">5</span>; <span class="var">i</span>++) {
+    <span class="var">console</span>.<span class="fn">log</span>(<span class="str">"Iteration: "</span> + <span class="var">i</span>);
+}
+
+<span class="cm">// WHILE loop — when condition controls repetition</span>
+<span class="kw">let</span> <span class="var">count</span> = <span class="num">0</span>;
+<span class="kw">while</span> (<span class="var">count</span> < <span class="num">10</span>) {
+    <span class="var">count</span>++;
+}
+
+<span class="cm">// FOR...OF loop — iterate over array elements</span>
+<span class="kw">const</span> <span class="var">names</span> = [<span class="str">"Alice"</span>, <span class="str">"Bob"</span>, <span class="str">"Carol"</span>];
+<span class="kw">for</span> (<span class="kw">const</span> <span class="var">name</span> <span class="kw">of</span> <span class="var">names</span>) {
+    <span class="var">document</span>.<span class="fn">write</span>(<span class="str">"&lt;p&gt;"</span> + <span class="var">name</span> + <span class="str">"&lt;/p&gt;"</span>);
+}
+
+<span class="cm">// PHP — foreach loop for database results / arrays</span>
+<span class="var">$students</span> = [<span class="str">"Alice"</span>, <span class="str">"Bob"</span>, <span class="str">"Carol"</span>];
+<span class="kw">foreach</span> (<span class="var">$students</span> <span class="kw">as</span> <span class="var">$student</span>) {
+    <span class="fn">echo</span> <span class="str">"&lt;li&gt;"</span> . <span class="var">$student</span> . <span class="str">"&lt;/li&gt;"</span>;
+}</pre>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🧩</span>Functions</h3>
+    <p class="theory-p"><span class="key-term">Functions</span> group reusable code into named blocks. They accept <strong>parameters</strong> (input) and can <strong>return</strong> a value (output). Defining a function once and calling it many times avoids repetition and improves maintainability.</p>
+<pre><span class="cm">// JavaScript function definition</span>
+<span class="kw">function</span> <span class="fn">calculateGrade</span>(<span class="var">score</span>) {
+    <span class="kw">if</span> (<span class="var">score</span> >= <span class="num">90</span>) <span class="kw">return</span> <span class="str">"A"</span>;
+    <span class="kw">if</span> (<span class="var">score</span> >= <span class="num">70</span>) <span class="kw">return</span> <span class="str">"B"</span>;
+    <span class="kw">if</span> (<span class="var">score</span> >= <span class="num">50</span>) <span class="kw">return</span> <span class="str">"C"</span>;
+    <span class="kw">return</span> <span class="str">"F"</span>;
+}
+
+<span class="cm">// Calling the function</span>
+<span class="kw">let</span> <span class="var">result</span> = <span class="fn">calculateGrade</span>(<span class="num">82</span>);
+<span class="var">console</span>.<span class="fn">log</span>(<span class="var">result</span>); <span class="cm">// B</span>
+
+<span class="cm">// Function with multiple parameters</span>
+<span class="kw">function</span> <span class="fn">isEligible</span>(<span class="var">age</span>, <span class="var">hasID</span>) {
+    <span class="kw">return</span> <span class="var">age</span> >= <span class="num">18</span> &amp;&amp; <span class="var">hasID</span> === <span class="kw">true</span>;
+}</pre>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Algorithmic Structures</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>Which loop structure is BEST when the number of iterations is known in advance?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'c','a1')"><span class="opt-l">A</span>for loop</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a1')"><span class="opt-l">B</span>while loop</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a1')"><span class="opt-l">C</span>do-while loop</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a1')"><span class="opt-l">D</span>if statement</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>What does a function RETURN statement do?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','a2')"><span class="opt-l">A</span>It displays a value to the user</div>
+        <div class="mcq-opt" onclick="mc(this,'c','a2')"><span class="opt-l">B</span>It sends a value back to the code that called the function</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a2')"><span class="opt-l">C</span>It stops the loop from running</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a2')"><span class="opt-l">D</span>It calls another function</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO7 — SCRIPT LANGUAGE IN SITE DESIGN
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo7">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge js-badge">LO 7</div>
+      <div class="lo-code-row"><span class="lo-code">11.5.3.7</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Use Script Language in Site Design</h2>
+      <p>Applying JavaScript to dynamically control the appearance and structure of a page</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Use JavaScript to access and manipulate HTML elements via the DOM</li>
+    <li>Dynamically show, hide, add, or remove page elements</li>
+    <li>Change CSS styles and classes using JavaScript</li>
+    <li>Create dynamic navigation menus and tabbed interfaces</li>
+    <li>Validate form input before submission using JavaScript</li>
+    <li>Generate HTML content dynamically using innerHTML</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">🌳</span>The DOM — Document Object Model</h3>
+    <p class="theory-p">When a browser loads an HTML page, it creates a tree of objects representing every element — this is the <span class="key-term">DOM</span> (Document Object Model). JavaScript can access and modify this tree: changing text, altering styles, adding/removing elements — all without reloading the page.</p>
+
+    <div class="callout info"><div class="callout-label">📋 Key DOM Methods</div>
+    <code>document.getElementById("id")</code> — find an element by its id<br>
+    <code>document.querySelector(".class")</code> — find first matching element<br>
+    <code>document.querySelectorAll("tag")</code> — find all matching elements<br>
+    <code>element.innerHTML</code> — get/set the HTML inside an element<br>
+    <code>element.textContent</code> — get/set the plain text inside an element<br>
+    <code>element.style.property</code> — change a CSS property directly<br>
+    <code>element.classList.add/remove/toggle</code> — manipulate CSS classes</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🖥️</span>Dynamic Page Design with JavaScript</h3>
+<pre><span class="cm">// Change text content dynamically</span>
+<span class="kw">function</span> <span class="fn">updateTitle</span>() {
+    <span class="kw">let</span> <span class="var">heading</span> = <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"pageTitle"</span>);
+    <span class="var">heading</span>.<span class="var">textContent</span> = <span class="str">"Welcome, Logged In User!"</span>;
+}
+
+<span class="cm">// Show/hide a navigation menu</span>
+<span class="kw">function</span> <span class="fn">toggleMenu</span>() {
+    <span class="kw">let</span> <span class="var">menu</span> = <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"navMenu"</span>);
+    <span class="kw">if</span> (<span class="var">menu</span>.<span class="var">style</span>.<span class="var">display</span> === <span class="str">"none"</span>) {
+        <span class="var">menu</span>.<span class="var">style</span>.<span class="var">display</span> = <span class="str">"block"</span>;
+    } <span class="kw">else</span> {
+        <span class="var">menu</span>.<span class="var">style</span>.<span class="var">display</span> = <span class="str">"none"</span>;
+    }
+}
+
+<span class="cm">// Add a CSS class to highlight an element</span>
+<span class="kw">function</span> <span class="fn">highlightCard</span>(<span class="var">cardId</span>) {
+    <span class="kw">let</span> <span class="var">card</span> = <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="var">cardId</span>);
+    <span class="var">card</span>.<span class="var">classList</span>.<span class="fn">toggle</span>(<span class="str">"highlighted"</span>);
+}
+
+<span class="cm">// Dynamically generate a list from an array</span>
+<span class="kw">function</span> <span class="fn">buildList</span>(<span class="var">items</span>) {
+    <span class="kw">let</span> <span class="var">html</span> = <span class="str">"&lt;ul&gt;"</span>;
+    <span class="kw">for</span> (<span class="kw">const</span> <span class="var">item</span> <span class="kw">of</span> <span class="var">items</span>) {
+        <span class="var">html</span> += <span class="str">"&lt;li&gt;"</span> + <span class="var">item</span> + <span class="str">"&lt;/li&gt;"</span>;
+    }
+    <span class="var">html</span> += <span class="str">"&lt;/ul&gt;"</span>;
+    <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"output"</span>).<span class="var">innerHTML</span> = <span class="var">html</span>;
+}</pre>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">✅</span>Client-Side Form Validation</h3>
+    <p class="theory-p">JavaScript can validate form inputs <em>before</em> they are sent to the server, providing instant feedback to the user. This improves the user experience and reduces unnecessary server load, but it is NOT a replacement for server-side validation (users can disable JavaScript).</p>
+<pre><span class="kw">function</span> <span class="fn">validateForm</span>() {
+    <span class="kw">let</span> <span class="var">name</span>  = <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"name"</span>).<span class="var">value</span>;
+    <span class="kw">let</span> <span class="var">email</span> = <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"email"</span>).<span class="var">value</span>;
+    <span class="kw">let</span> <span class="var">age</span>   = <span class="fn">parseInt</span>(<span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"age"</span>).<span class="var">value</span>);
+
+    <span class="kw">if</span> (<span class="var">name</span>.<span class="var">length</span> === <span class="num">0</span>) {
+        <span class="fn">alert</span>(<span class="str">"Name is required!"</span>);
+        <span class="kw">return false</span>;
+    }
+    <span class="kw">if</span> (!<span class="var">email</span>.<span class="fn">includes</span>(<span class="str">"@"</span>)) {
+        <span class="fn">alert</span>(<span class="str">"Please enter a valid email address."</span>);
+        <span class="kw">return false</span>;
+    }
+    <span class="kw">if</span> (<span class="var">age</span> < <span class="num">10</span> || <span class="var">age</span> > <span class="num">20</span>) {
+        <span class="fn">alert</span>(<span class="str">"Age must be between 10 and 20."</span>);
+        <span class="kw">return false</span>;
+    }
+    <span class="kw">return true</span>; <span class="cm">// allow form to submit</span>
+}</pre>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Script in Site Design</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>What is the DOM?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','sd1')"><span class="opt-l">A</span>A database query language</div>
+        <div class="mcq-opt" onclick="mc(this,'c','sd1')"><span class="opt-l">B</span>A tree of objects representing every HTML element, which JavaScript can access and modify</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sd1')"><span class="opt-l">C</span>A CSS property for layout</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sd1')"><span class="opt-l">D</span>A method for connecting to a database</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Why is client-side JavaScript validation NOT sufficient on its own?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','sd2')"><span class="opt-l">A</span>JavaScript is too slow for validation</div>
+        <div class="mcq-opt" onclick="mc(this,'c','sd2')"><span class="opt-l">B</span>Users can disable JavaScript in their browser and bypass all client-side checks</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sd2')"><span class="opt-l">C</span>JavaScript validation requires an internet connection</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sd2')"><span class="opt-l">D</span>JavaScript can only validate numbers, not text</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO8 — SCRIPT LANGUAGE FOR INTERACTIVITY
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo8">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge js-badge">LO 8</div>
+      <div class="lo-code-row"><span class="lo-code">11.5.3.8</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>Use Script Language to Provide Interactivity</h2>
+      <p>Responding to user events to create dynamic, interactive web pages</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Understand what an event is and how event listeners work</li>
+    <li>Use onclick, onmouseover, onkeyup, and other event handlers</li>
+    <li>Use addEventListener() to attach events without inline HTML</li>
+    <li>Create image galleries, accordions, and interactive menus</li>
+    <li>Use timers (setTimeout, setInterval) for timed effects</li>
+    <li>Build a complete interactive feature combining HTML, CSS, and JavaScript</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">⚡</span>Events and Event Listeners</h3>
+    <p class="theory-p">An <span class="key-term">event</span> is something that happens in the browser — a click, a key press, a page load, a mouse hover. JavaScript uses <span class="key-term">event listeners</span> to wait for events and run code in response. This is the foundation of all web interactivity.</p>
+
+    <table class="tag-table">
+      <tr><th>Event</th><th>Triggered when...</th><th>Common use</th></tr>
+      <tr><td>click</td><td>User clicks an element</td><td>Buttons, links, toggles</td></tr>
+      <tr><td>mouseover</td><td>Mouse moves over an element</td><td>Hover effects, tooltips</td></tr>
+      <tr><td>mouseout</td><td>Mouse leaves an element</td><td>Remove hover effects</td></tr>
+      <tr><td>keyup</td><td>User releases a key</td><td>Live search, input validation</td></tr>
+      <tr><td>change</td><td>Input value changes (select, checkbox)</td><td>Dynamic form updates</td></tr>
+      <tr><td>submit</td><td>Form is submitted</td><td>Validate before sending</td></tr>
+      <tr><td>load</td><td>Page finishes loading</td><td>Initialise elements</td></tr>
+      <tr><td>DOMContentLoaded</td><td>HTML is parsed (faster than load)</td><td>Set up interactive elements</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🎮</span>Adding Interactivity — Examples</h3>
+<pre><span class="cm">// Method 1: HTML attribute (simple but less recommended)</span>
+<span class="cm">// &lt;button onclick="greet()"&gt;Say Hello&lt;/button&gt;</span>
+<span class="kw">function</span> <span class="fn">greet</span>() {
+    <span class="fn">alert</span>(<span class="str">"Hello, welcome to the site!"</span>);
+}
+
+<span class="cm">// Method 2: addEventListener (preferred — keeps JS separate from HTML)</span>
+<span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"myBtn"</span>)
+        .<span class="fn">addEventListener</span>(<span class="str">"click"</span>, <span class="kw">function</span>() {
+    <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"message"</span>).<span class="var">textContent</span> = <span class="str">"Button clicked!"</span>;
+});
+
+<span class="cm">// Live search: filter list as user types</span>
+<span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"searchBox"</span>)
+        .<span class="fn">addEventListener</span>(<span class="str">"keyup"</span>, <span class="kw">function</span>() {
+    <span class="kw">let</span> <span class="var">query</span> = <span class="kw">this</span>.<span class="var">value</span>.<span class="fn">toLowerCase</span>();
+    <span class="kw">let</span> <span class="var">items</span> = <span class="var">document</span>.<span class="fn">querySelectorAll</span>(<span class="str">".list-item"</span>);
+    <span class="var">items</span>.<span class="fn">forEach</span>(<span class="kw">function</span>(<span class="var">item</span>) {
+        <span class="kw">if</span> (<span class="var">item</span>.<span class="var">textContent</span>.<span class="fn">toLowerCase</span>().<span class="fn">includes</span>(<span class="var">query</span>)) {
+            <span class="var">item</span>.<span class="var">style</span>.<span class="var">display</span> = <span class="str">"block"</span>;
+        } <span class="kw">else</span> {
+            <span class="var">item</span>.<span class="var">style</span>.<span class="var">display</span> = <span class="str">"none"</span>;
+        }
+    });
+});
+
+<span class="cm">// Timer — auto-rotate an image gallery every 3 seconds</span>
+<span class="kw">let</span> <span class="var">current</span> = <span class="num">0</span>;
+<span class="kw">const</span> <span class="var">images</span> = [<span class="str">"img1.jpg"</span>, <span class="str">"img2.jpg"</span>, <span class="str">"img3.jpg"</span>];
+<span class="fn">setInterval</span>(<span class="kw">function</span>() {
+    <span class="var">current</span> = (<span class="var">current</span> + <span class="num">1</span>) % <span class="var">images</span>.<span class="var">length</span>;
+    <span class="var">document</span>.<span class="fn">getElementById</span>(<span class="str">"gallery"</span>).<span class="var">src</span> = <span class="var">images</span>[<span class="var">current</span>];
+}, <span class="num">3000</span>);</pre>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🗂️</span>Interactive Design Patterns</h3>
+    <div class="compare-3">
+      <div class="cbox blue-box"><h4>🎛️ Tab Interface</h4><ul>
+        <li>Multiple content panels</li>
+        <li>Click tab → show panel, hide others</li>
+        <li>Active tab gets a highlight class</li>
+        <li>Uses classList and display toggling</li>
+      </ul></div>
+      <div class="cbox amber-box"><h4>☰ Accordion Menu</h4><ul>
+        <li>Collapsible sections</li>
+        <li>Click header → toggle body height</li>
+        <li>Common in FAQs and navigation</li>
+        <li>Uses classList.toggle()</li>
+      </ul></div>
+      <div class="cbox purple-box"><h4>🖼️ Image Gallery</h4><ul>
+        <li>Thumbnail grid + large preview</li>
+        <li>Click thumbnail → update src</li>
+        <li>Auto-play with setInterval</li>
+        <li>Keyboard navigation with keyup</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Interactivity</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>Which JavaScript method is the PREFERRED way to attach an event to an element (keeping JS separate from HTML)?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','i1')"><span class="opt-l">A</span>Using the onclick HTML attribute directly in the tag</div>
+        <div class="mcq-opt" onclick="mc(this,'c','i1')"><span class="opt-l">B</span>Using addEventListener() in a script file</div>
+        <div class="mcq-opt" onclick="mc(this,'w','i1')"><span class="opt-l">C</span>Embedding JavaScript directly inside CSS</div>
+        <div class="mcq-opt" onclick="mc(this,'w','i1')"><span class="opt-l">D</span>Using the href attribute of an anchor tag</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>What does setInterval() do?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','i2')"><span class="opt-l">A</span>Runs a function once after a specified delay</div>
+        <div class="mcq-opt" onclick="mc(this,'c','i2')"><span class="opt-l">B</span>Runs a function repeatedly at a fixed time interval</div>
+        <div class="mcq-opt" onclick="mc(this,'w','i2')"><span class="opt-l">C</span>Pauses script execution for a specified time</div>
+        <div class="mcq-opt" onclick="mc(this,'w','i2')"><span class="opt-l">D</span>Sets the CSS transition speed</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>Which event fires when a user releases a key on the keyboard?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','i3')"><span class="opt-l">A</span>click</div>
+        <div class="mcq-opt" onclick="mc(this,'w','i3')"><span class="opt-l">B</span>change</div>
+        <div class="mcq-opt" onclick="mc(this,'c','i3')"><span class="opt-l">C</span>keyup</div>
+        <div class="mcq-opt" onclick="mc(this,'w','i3')"><span class="opt-l">D</span>load</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Interactive Web Page</span><span class="exam-marks">9 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Describe what an event listener is and give TWO examples of events that can be listened for. [3]</div>
+    <textarea class="answer-input" placeholder="An event listener is..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Write the JavaScript code to change the text of an element with id="status" to "Logged In" when a button with id="loginBtn" is clicked. [3]</div>
+    <textarea class="answer-input code-ans" style="min-height:100px;" placeholder="document.getElementById('loginBtn')..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Explain the difference between setTimeout() and setInterval(). [2]</div>
+    <textarea class="answer-input" placeholder="setTimeout runs...&#10;setInterval runs..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>State ONE reason why addEventListener() is preferred over the onclick HTML attribute. [1]</div>
+    <textarea class="answer-input" placeholder="addEventListener is preferred because..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) An event listener is a function that waits for a specific event to occur on an element [1]; then executes a callback function in response [1]; examples (any two): click, keyup, mouseover, change, submit, load, DOMContentLoaded [1]</li>
+      <li>(b) document.getElementById("loginBtn") [½]; .addEventListener("click", function() { [½]; document.getElementById("status").textContent = "Logged In"; [1]; }); [½] — accept equivalent correct syntax</li>
+      <li>(c) setTimeout runs a function ONCE after a specified delay in milliseconds [1]; setInterval runs a function repeatedly at a fixed interval, continuing until stopped [1]</li>
+      <li>(d) Any one: keeps JavaScript separate from HTML (separation of concerns) [1]; allows multiple event listeners on the same element [1]; makes the code easier to maintain [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     WS1 — PRACTICE WORKSHEET
+══════════════════════════════════════════════════════ -->
+<div class="section" id="ws1">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge ws-badge">WS 1</div></div>
+    <div class="lo-title"><h2>Worksheet — Web Development Practice</h2><p>Apply all eight learning objectives through structured tasks</p></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — HTML Page Structure <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1a. Write the complete HTML skeleton (DOCTYPE, html, head with title, body) for a page titled "Student Portal".</div>
+      <textarea class="answer-input code-ans" style="min-height:150px;" placeholder="&lt;!DOCTYPE html&gt;&#10;&lt;html lang=&quot;en&quot;&gt;..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">1b. Add to the body: an h1 "Student Portal", a navigation with three links (Home, Courses, Contact), and an image with proper alt text.</div>
+      <textarea class="answer-input code-ans" style="min-height:140px;" placeholder="&lt;nav&gt;&#10;  &lt;a href=&quot;index.html&quot;&gt;Home&lt;/a&gt; ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Correct DOCTYPE [½]; &lt;html&gt; with lang attribute [½]; &lt;head&gt; with &lt;title&gt;Student Portal&lt;/title&gt; [1]; &lt;body&gt; with correct closing tags [½]</li>
+      <li>(b) &lt;h1&gt;Student Portal&lt;/h1&gt; [½]; &lt;nav&gt; or appropriate container with three &lt;a&gt; tags linking to .html pages [1]; &lt;img&gt; with src attribute [½] and non-empty alt attribute [½]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Form Design <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. Design a "Course Enrolment" form. It must collect: student name (text, required), email (email type, required), course choice (select: Math, CS, Physics), year (radio: 11 or 12), agree to terms (checkbox), and a submit button. Use labels for all fields.</div>
+      <textarea class="answer-input code-ans" style="min-height:300px;" placeholder="&lt;form action=&quot;enrol.php&quot; method=&quot;POST&quot;&gt;..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>&lt;form&gt; with correct action and method="POST" [1]</li>
+      <li>Name: &lt;label&gt; with matching for/id + &lt;input type="text" required&gt; [1]</li>
+      <li>Email: &lt;input type="email" required&gt; [1]</li>
+      <li>Course: &lt;select&gt; with three &lt;option&gt; elements [1]</li>
+      <li>Year: two radio inputs with SAME name attribute, different values [1]</li>
+      <li>Terms checkbox: &lt;input type="checkbox"&gt; with label [1]</li>
+      <li>Submit button [½]; all labels linked to inputs via for/id [½]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — CSS Styling <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">3. Write CSS rules that: (a) style all h1 elements to be dark blue (#0A2640), centred, and 32px; (b) create a class "card" with white background, 15px padding, 10px border-radius, and a light grey border; (c) style links to remove underline and colour them #185FA5, turning dark navy on hover.</div>
+      <textarea class="answer-input code-ans" style="min-height:200px;" placeholder="h1 {&#10;  color: #0A2640;&#10;  ...&#10;}&#10;.card { ...&#10;}&#10;a { ...&#10;}&#10;a:hover { ...&#10;}"></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) h1 { color: #0A2640; text-align: center; font-size: 32px; } — 1 mark per correct property up to [2]</li>
+      <li>(b) .card { background-color: white; padding: 15px; border-radius: 10px; border: 1px solid #ccc; } [2]</li>
+      <li>(c) a { text-decoration: none; color: #185FA5; } [1]; a:hover { color: #0A2640; } [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 4 — JavaScript Interactivity <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">4. Write JavaScript for a "like counter" feature. There is a button (id="likeBtn") and a paragraph (id="likeCount") showing "0 likes". Each click should increment a counter variable and update the paragraph text. The button should change colour to red after being clicked.</div>
+      <div class="task-hint">Declare a counter variable outside the function. Use addEventListener. Change style.backgroundColor or classList.</div>
+      <textarea class="answer-input code-ans" style="min-height:160px;" placeholder="let count = 0;&#10;document.getElementById('likeBtn').addEventListener('click', function() {&#10;  ...&#10;});"></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>let count = 0; declared outside (in outer scope) [1]</li>
+      <li>addEventListener("click", ...) used correctly [1]</li>
+      <li>count++ or count = count + 1 inside handler [1]</li>
+      <li>document.getElementById("likeCount").textContent = count + " likes"; [1]</li>
+      <li>button colour changed: this.style.backgroundColor = "red" or classList.add("liked") [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 5 — Extended: Full Stack Page <span class="diff-badge ext">Extended</span></div>
+    <div class="task">
+      <div class="task-q">5. Plan a complete data-driven web page that lets a teacher add student names to a database and then view all students in a table on the page. Describe: (a) the HTML form needed [2]; (b) the PHP script actions when the form is submitted [3]; (c) how the page retrieves and displays all students [3]; (d) one security measure you would apply [2].</div>
+      <textarea class="answer-input" style="min-height:260px;" placeholder="(a) The HTML form...&#10;(b) The PHP script...&#10;(c) To display students...&#10;(d) Security measure..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Form with method="POST" [½]; text input for student name with label [½]; submit button [½]; action pointing to server-side PHP script [½]</li>
+      <li>(b) Receive the posted name from $_POST [1]; use a parameterised prepared statement to INSERT the name into the students table [1]; redirect or show success message [1]</li>
+      <li>(c) Execute SELECT * FROM students [1]; loop through results with mysqli_fetch_assoc [1]; output each row as a table row in HTML [1]</li>
+      <li>(d) Any one with explanation: parameterised queries prevent SQL injection [2]; server-side validation of input (not empty, correct type) [2]; not storing credentials in HTML [2]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     TRUE / FALSE QUIZ SECTION
+══════════════════════════════════════════════════════ -->
+<div class="section" id="tf_sec">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">Quiz</div></div>
+    <div class="lo-title"><h2>True / False Quiz — Web Development</h2><p>Test your knowledge across all eight learning objectives</p></div>
+  </div>
+
+  <div class="tf-scoreboard">
+    <div class="tf-score-item"><div class="tf-num-big" id="tfScore">0</div><div class="tf-lbl">Correct</div></div>
+    <div class="tf-score-item"><div class="tf-num-big" id="tfTotal">0</div><div class="tf-lbl">Answered</div></div>
+    <div class="tf-score-item"><div class="tf-num-big" id="tfPct">0%</div><div class="tf-lbl">Accuracy</div></div>
+    <div class="tf-bar-wrap"><div class="tf-bar-bg"><div class="tf-bar" id="tfBar"></div></div><div style="font-size:11px;color:#777;margin-top:5px;">Progress</div></div>
+    <button class="reset-btn" onclick="buildTF()">🔄 Restart Quiz</button>
+  </div>
+  <div id="tfContainer"></div>
+</div>
+
+</div><!-- .page -->
+
+<script>
+// ── NAV ──
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── MCQ ──
+function mc(el, correctness, group) {
+  const opts = el.closest('.mcq-options').querySelectorAll('.mcq-opt');
+  opts.forEach(o => o.style.pointerEvents = 'none');
+  if (correctness === 'c') {
+    el.classList.add('correct');
+  } else {
+    el.classList.add('wrong');
+    opts.forEach(o => {
+      if (o.onclick && o.onclick.toString().includes("'c'")) o.classList.add('correct');
+    });
+  }
+}
+
+// ── GAP FILL ──
+function checkGaps(ids, answers, fbId) {
+  let correct = 0;
+  ids.forEach((id, i) => {
+    const el = document.getElementById(id);
+    const userVal = el.value.trim().toLowerCase().replace(/\s+/g, '');
+    const ans = answers[i].toLowerCase().replace(/\s+/g, '');
+    el.classList.remove('kc-correct', 'kc-wrong');
+    if (userVal === ans) {
+      el.classList.add('kc-correct');
+      correct++;
+    } else {
+      el.classList.add('kc-wrong');
+      el.placeholder = answers[i];
+    }
+  });
+  const fb = document.getElementById(fbId);
+  fb.style.display = 'block';
+  if (correct === ids.length) {
+    fb.className = 'feedback correct';
+    fb.textContent = `✅ All ${correct} correct!`;
+  } else {
+    fb.className = 'feedback wrong';
+    fb.textContent = `❌ ${correct} / ${ids.length} correct. Check the highlighted fields.`;
+  }
+}
+
+// ── MARK SCHEME ──
+function lockMS(btn) {
+  const ms = btn.nextElementSibling;
+  if (ms.style.display === 'block') {
+    ms.style.display = 'none';
+    btn.textContent = btn.textContent.replace('🙈','📋').replace('Hide','Show');
+    btn.style.background = '';
+  } else {
+    const tas = btn.closest('.exam-section').querySelectorAll('textarea');
+    tas.forEach(t => t.disabled = true);
+    ms.style.display = 'block';
+    btn.textContent = btn.textContent.replace('📋','🙈').replace('Show','Hide');
+    btn.style.background = '#D85A30';
+  }
+}
+
+// ── CHECKLIST ──
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+}
+
+// ── TRUE/FALSE DATA ──
+const tfQ = [
+  // HTML basics
+  {q:"HTML is a programming language with conditions and loops.", ans:false, hint:"HTML is a markup language — it defines structure and content, not logic. JavaScript is the programming language of the web."},
+  {q:"The &lt;!DOCTYPE html&gt; declaration tells the browser which version of HTML is being used.", ans:true},
+  {q:"The &lt;head&gt; section contains everything the user sees in the browser window.", ans:false, hint:"The &lt;head&gt; contains invisible metadata (title, charset, CSS links). The &lt;body&gt; contains the visible content."},
+  {q:"The alt attribute in an &lt;img&gt; tag provides alternative text for screen readers and if the image fails to load.", ans:true},
+  {q:"An unordered list uses the &lt;ol&gt; tag.", ans:false, hint:"&lt;ul&gt; is the unordered (bullet) list. &lt;ol&gt; is the ordered (numbered) list."},
+  {q:"The &lt;a&gt; tag's href attribute specifies the destination of a hyperlink.", ans:true},
+  // Forms
+  {q:"The type='password' input shows the characters the user types in plain text.", ans:false, hint:"type='password' hides the characters (shows dots or asterisks). type='text' shows characters in plain text."},
+  {q:"Using method='POST' on a form sends data in the URL where it is visible in the address bar.", ans:false, hint:"GET appends data to the URL (visible). POST sends it in the request body (not visible in the address bar) — POST is more secure for sensitive data."},
+  {q:"The 'required' attribute on an input field prevents the form from submitting if that field is empty.", ans:true},
+  {q:"Labels should be linked to inputs using the 'for' attribute (on label) and matching 'id' attribute (on input).", ans:true},
+  {q:"A &lt;select&gt; element creates a multi-line text entry area.", ans:false, hint:"&lt;select&gt; creates a drop-down list. &lt;textarea&gt; creates a multi-line text entry area."},
+  // CSS
+  {q:"An ID selector in CSS is written with a dot, like .myId { }", ans:false, hint:"ID selectors use a # symbol: #myId { }. Class selectors use a dot: .myClass { }"},
+  {q:"External CSS stylesheets are linked to an HTML page using the &lt;link&gt; tag in the &lt;head&gt; section.", ans:true},
+  {q:"In the CSS box model, margin is the space INSIDE the border, between the border and the content.", ans:false, hint:"Padding is the space inside the border (between content and border). Margin is the space outside the border, pushing other elements away."},
+  {q:"A class selector can be applied to multiple elements on a page, but an ID selector should be used only once.", ans:true},
+  // Database connection
+  {q:"Database credentials (username and password) should be stored in a JavaScript file so the browser can access them.", ans:false, hint:"Credentials must ONLY exist in server-side scripts (PHP, Python) that users cannot download. Storing them in JavaScript exposes them to anyone who views the page source."},
+  {q:"In a three-tier web architecture, the application tier runs server-side scripts that connect the browser to the database.", ans:true},
+  {q:"The four connection parameters required to connect to a database are: hostname, username, password, and database name.", ans:true},
+  // Database operations
+  {q:"SQL injection is when an attacker types SQL code as form input to manipulate the database.", ans:true},
+  {q:"Parameterised (prepared) statements prevent SQL injection by treating user input as data, not code.", ans:true},
+  {q:"The SELECT statement is used to add new rows to a database table.", ans:false, hint:"INSERT adds new rows. SELECT retrieves/reads rows. UPDATE modifies existing rows. DELETE removes rows."},
+  // Algorithms / script
+  {q:"A 'for' loop is best when you know exactly how many times the loop should repeat.", ans:true},
+  {q:"A function's return statement sends a value back to the code that called the function.", ans:true},
+  {q:"In JavaScript, a 'while' loop always executes its body at least once before checking the condition.", ans:false, hint:"A regular 'while' loop checks the condition BEFORE executing the body — so if the condition is false initially, the body never runs. A 'do-while' loop executes at least once."},
+  // JS / DOM / interactivity
+  {q:"The DOM is a tree of objects representing every HTML element that JavaScript can access and modify.", ans:true},
+  {q:"Client-side JavaScript form validation is sufficient on its own because it always runs before the form is submitted.", ans:false, hint:"Users can disable JavaScript in their browser and bypass all client-side validation. Server-side validation is always required as a fallback."},
+  {q:"The 'keyup' event fires when the user releases a keyboard key.", ans:true},
+  {q:"addEventListener() is preferred over inline onclick attributes because it keeps JavaScript separate from HTML.", ans:true},
+  {q:"setInterval() runs a function exactly once after a specified delay.", ans:false, hint:"setTimeout() runs once after a delay. setInterval() runs repeatedly at a fixed interval until stopped with clearInterval()."},
+  {q:"Using document.getElementById('id').innerHTML = '...' allows you to dynamically change the HTML content of an element.", ans:true},
+];
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+let tfAns=0, tfCor=0, tfShuf=[];
+
+function buildTF(){
+  tfShuf=shuffle([...tfQ]); tfAns=0; tfCor=0; updateTF();
+  const c=document.getElementById('tfContainer'); c.innerHTML='';
+  tfShuf.forEach((q,i)=>{
+    c.innerHTML+=`<div class="tf-card" id="tfc${i}">
+      <div class="tf-num">${i+1}</div>
+      <div class="tf-body">
+        <div class="tf-q">${q.q}</div>
+        <div class="tf-btns">
+          <button class="tf-btn tf-true" onclick="answerTF(${i},true)">✓ TRUE</button>
+          <button class="tf-btn tf-false" onclick="answerTF(${i},false)">✗ FALSE</button>
+        </div>
+        <div class="tf-fb" id="tffb${i}" style="display:none;"></div>
+      </div>
+    </div>`;
+  });
+}
+
+function answerTF(i, chosen){
+  const q=tfShuf[i];
+  const card=document.getElementById('tfc'+i);
+  const fb=document.getElementById('tffb'+i);
+  if(card.classList.contains('tf-done'))return;
+  card.classList.add('tf-done');
+  card.querySelectorAll('.tf-btn').forEach(b=>b.disabled=true);
+  const ok=(chosen===q.ans);
+  if(ok){
+    tfCor++;
+    card.style.borderColor='#1D9E75'; card.style.background='#F0FAF5';
+    fb.style.display='block'; fb.className='tf-fb correct';
+    fb.innerHTML='✅ Correct!';
+  } else {
+    card.style.borderColor='#C0392B'; card.style.background='#FDF0EE';
+    fb.style.display='block'; fb.className='tf-fb wrong';
+    fb.innerHTML=`❌ Incorrect — <strong>${q.ans?'TRUE':'FALSE'}</strong>.${q.hint?' <em>'+q.hint+'</em>':''}`;
+  }
+  card.querySelectorAll('.tf-btn').forEach(b=>{
+    if((b.classList.contains('tf-true')&&chosen===true)||(b.classList.contains('tf-false')&&chosen===false)){
+      b.style.opacity='1'; b.style.background=ok?'#1D9E75':'#C0392B'; b.style.color='white';
+    } else b.style.opacity='0.4';
+  });
+  tfAns++; updateTF();
+}
+
+function updateTF(){
+  document.getElementById('tfScore').textContent=tfCor;
+  document.getElementById('tfTotal').textContent=tfAns;
+  const pct=tfAns>0?Math.round((tfCor/tfAns)*100):0;
+  document.getElementById('tfPct').textContent=pct+'%';
+  document.getElementById('tfBar').style.width=(tfAns>0?(tfAns/tfShuf.length*100):0)+'%';
+  document.getElementById('tfBar').style.background=
+    pct>=80?'linear-gradient(90deg,#1D9E75,#185FA5)':
+    pct>=60?'linear-gradient(90deg,#EF9F27,#D85A30)':
+    'linear-gradient(90deg,#C0392B,#8A1A1A)';
+}
+
+document.addEventListener('DOMContentLoaded', buildTF);
+</script>
+</body>
+</html>

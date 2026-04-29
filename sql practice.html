@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Supabase Auth -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="auth-guard.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Practice — 40 Tasks</title>
+<style>
+:root{
+  --green:#1D9E75;--blue:#185FA5;--purple:#3C3489;--orange:#D85A30;
+  --font-sans:system-ui,-apple-system,sans-serif;
+  --font-mono:'Courier New',Courier,monospace;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);color:#1a1a1a;background:#f0f2f5;min-height:100vh;}
+.page{max-width:960px;margin:0 auto;padding:1rem 0.75rem 5rem;}
+
+.hero{background:linear-gradient(135deg,#0A2640 0%,#185FA5 50%,#3C3489 100%);border-radius:22px;padding:2.4rem 2rem 2rem;margin-bottom:1.4rem;color:white;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:rgba(255,255,255,0.05);border-radius:50%;}
+.hero-inner{position:relative;z-index:1;}
+.hero-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;opacity:.65;margin-bottom:.4rem;}
+.hero h1{font-size:26px;font-weight:800;margin-bottom:.4rem;line-height:1.25;}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#7BFFD4,#A8CFFF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:14px;opacity:.85;max-width:600px;line-height:1.6;}
+.hero-tags{display:flex;gap:8px;margin-top:1.1rem;flex-wrap:wrap;}
+.htag{background:rgba(255,255,255,0.13);border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:4px 13px;font-size:11px;font-weight:600;}
+
+/* API KEY BAR */
+.api-key-bar{margin-top:1.3rem;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:.9rem 1.1rem;}
+.api-key-label{font-size:11px;font-weight:700;opacity:.75;margin-bottom:.45rem;letter-spacing:.5px;}
+.api-key-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.api-key-row input{flex:1;min-width:200px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);border-radius:8px;padding:7px 11px;color:white;font-size:13px;font-family:var(--font-mono);outline:none;transition:border-color .2s;}
+.api-key-row input::placeholder{color:rgba(255,255,255,0.4);}
+.api-key-row input:focus{border-color:rgba(255,255,255,0.6);background:rgba(255,255,255,0.15);}
+.api-key-toggle{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px;transition:background .2s;color:white;}
+.api-key-toggle:hover{background:rgba(255,255,255,0.22);}
+.api-key-status{font-size:11.5px;font-weight:600;opacity:.75;white-space:nowrap;}
+.api-key-status.ready{color:#7BFFD4;opacity:1;}
+
+/* SCOREBOARD */
+.scoreboard{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.4rem;}
+.score-card{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:1rem;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.05);}
+.score-card .sc-val{font-size:26px;font-weight:800;color:#111;line-height:1;}
+.score-card .sc-lab{font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:4px;}
+.score-card.total .sc-val{color:var(--blue);}
+.score-card.correct .sc-val{color:var(--green);}
+.score-card.wrong .sc-val{color:var(--orange);}
+.score-card.pct .sc-val{color:var(--purple);}
+
+/* FILTER NAV */
+.filter-nav{display:flex;gap:6px;margin-bottom:1.4rem;flex-wrap:wrap;background:white;padding:10px;border-radius:var(--radius);box-shadow:0 2px 10px rgba(0,0,0,.07);}
+.fnav-btn{background:#f4f4f6;border:1.5px solid #e2e2e6;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;color:#555;transition:all .2s;white-space:nowrap;}
+.fnav-btn:hover{background:var(--blue);color:white;border-color:var(--blue);}
+.fnav-btn.active{background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-color:transparent;}
+
+/* CATEGORY LABEL */
+.cat-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#888;padding:.5rem 0 .3rem;margin-top:.5rem;}
+
+/* TASK CARD */
+.task-card{background:white;border:1.5px solid #e5e7eb;border-radius:var(--radius);padding:1.4rem 1.5rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:border-color .2s;}
+.task-card.checked-ok{border-color:var(--green);background:#F5FCF8;}
+.task-card.checked-wrong{border-color:#C0392B;background:#FEF5F3;}
+.task-card.checking{border-color:#BA7517;background:#FFFBF0;}
+
+.task-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:.85rem;}
+.task-num{min-width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--blue));color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.task-meta{flex:1;}
+.task-q{font-size:14px;font-weight:600;line-height:1.6;color:#111;}
+.task-q code{background:#f0f2f6;color:#C0392B;padding:1px 6px;border-radius:4px;font-family:var(--font-mono);font-size:12.5px;}
+.diff-pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 9px;border-radius:9px;margin-left:6px;vertical-align:middle;text-transform:uppercase;letter-spacing:.4px;}
+.diff-pill.easy{background:#EAF3DE;color:#27500A;}
+.diff-pill.medium{background:#FAEEDA;color:#633806;}
+.diff-pill.hard{background:#FDEDEB;color:#4A1B0C;}
+.diff-pill.ext{background:#EEEDFE;color:#26215C;}
+
+/* DB CONTEXT */
+.db-ctx{background:#f8f9fb;border:1px solid #e5e7eb;border-radius:10px;padding:.75rem 1rem;margin-bottom:.85rem;font-size:12.5px;font-family:var(--font-mono);color:#333;line-height:1.7;overflow-x:auto;}
+.db-ctx .ctx-label{font-family:var(--font-sans);font-size:10.5px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.3rem;}
+
+/* ANSWER INPUT */
+.ans-wrap{position:relative;}
+textarea.sql-input{width:100%;border:1.5px solid #dce0e8;border-radius:10px;padding:9px 12px;font-size:13px;background:#fafbfc;color:#1a1a1a;font-family:var(--font-mono);resize:vertical;min-height:70px;outline:none;transition:border-color .2s;line-height:1.7;}
+textarea.sql-input:focus{border-color:var(--blue);background:white;box-shadow:0 0 0 3px rgba(24,95,165,.08);}
+textarea.sql-input:disabled{background:#f0f0f0;color:#666;border-color:#ddd;cursor:not-allowed;}
+textarea.sql-input.ok{border-color:var(--green);}
+textarea.sql-input.bad{border-color:#C0392B;}
+
+/* CHECK BUTTON */
+.check-btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--green),#0F6E56);color:white;border:none;border-radius:10px;padding:9px 20px;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:8px;box-shadow:0 4px 12px rgba(29,158,117,.25);transition:all .2s;}
+.check-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(29,158,117,.3);}
+.check-btn:disabled{background:#aaa;cursor:not-allowed;transform:none;box-shadow:none;}
+.check-btn .spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;display:none;}
+.check-btn.loading .spinner{display:block;}
+.check-btn.loading .btn-text{display:none;}
+
+/* FEEDBACK */
+.feedback{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.7;display:none;}
+.feedback.show{display:block;}
+.feedback.ok{background:#EAF3DE;border:1.5px solid #7DC55A;color:#1D4F0A;}
+.feedback.bad{background:#FDEDEB;border:1.5px solid #E8A48B;color:#4A1B0C;}
+.feedback.checking{background:#FFF8E6;border:1.5px solid #F5C842;color:#633806;}
+.feedback-icon{font-size:16px;margin-right:6px;}
+
+/* MODEL ANSWER */
+.model-ans{margin-top:10px;background:#16213E;color:#E0E0E0;border-radius:10px;padding:.9rem 1rem;font-family:var(--font-mono);font-size:12.5px;line-height:1.7;display:none;}
+.model-ans.show{display:block;}
+.model-ans .ma-label{font-family:var(--font-sans);font-size:10px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.4rem;}
+.kw{color:#569CD6;}.str{color:#CE9178;}.cm{color:#6A9955;font-style:italic;}.num{color:#B5CEA8;}.fn{color:#DCDCAA;}
+
+/* PROGRESS BAR */
+.progress-wrap{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:.9rem 1.2rem;margin-bottom:1.4rem;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+.progress-top{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:#666;margin-bottom:.5rem;}
+.progress-bar-bg{background:#eee;border-radius:10px;height:8px;overflow:hidden;}
+.progress-bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--green),var(--blue));width:0%;transition:width .4s ease;}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.task-card{animation:fadeIn .25s ease;}
+
+/* TABLE */
+.db-table{border-collapse:collapse;font-size:12px;margin:.5rem 0;width:100%;}
+.db-table th{background:#1a1a2e;color:white;padding:6px 10px;text-align:left;font-weight:600;}
+.db-table td{padding:5px 10px;border-bottom:1px solid #eee;}
+.db-table tr:nth-child(even) td{background:#f8f8f8;}
+
+/* ATTEMPT TRACKER */
+.attempt-bar{display:flex;align-items:center;gap:7px;margin-bottom:.8rem;}
+.attempt-dot{width:11px;height:11px;border-radius:50%;background:#e2e5ea;border:1.5px solid #d0d3d8;transition:all .25s;}
+.attempt-dot.used-wrong{background:#E8A48B;border-color:#C0392B;}
+.attempt-dot.used-ok{background:#5DCAA5;border-color:var(--green);}
+.attempt-label{font-size:11px;color:#888;font-weight:600;}
+
+/* HINT BADGE */
+.hint-badge{display:inline-block;font-size:10px;font-weight:700;background:#FFF8E6;border:1px solid #F5C842;color:#633806;border-radius:7px;padding:2px 8px;margin-bottom:6px;}
+
+@media(max-width:600px){
+  .scoreboard{grid-template-columns:repeat(2,1fr);}
+  .score-card .sc-val{font-size:20px;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <a href="index.html" style="position: absolute; top: 20px; left: 20px; background: rgba(255,255,255,0.2); color: white; text-decoration: none; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); z-index: 10;">🏠 Dashboard</a>
+    <div class="hero-inner">
+      <div class="hero-eyebrow">CS — SQL Query Language</div>
+      <h1>SQL Practice — <em>40 Tasks</em></h1>
+      <p>Write SQL statements for each task. Click <strong>Check with AI</strong> to get instant, detailed feedback powered by OpenAI GPT-4o.</p>
+      <div class="hero-tags">
+        <span class="htag">DDL</span>
+        <span class="htag">DML — Single Table</span>
+        <span class="htag">JOINs</span>
+        <span class="htag">Data Dictionary</span>
+        <span class="htag">GPT-4o Checking</span>
+      </div>
+      <div class="api-key-bar">
+        <div class="api-key-label">🔑 AI Connection Status</div>
+        <div class="api-key-row">
+          <div class="api-key-status ready" id="key-status">✓ API key configured — ready to check</div>
+          <button class="api-key-toggle" onclick="testConnection()" id="test-btn">🔗 Test Connection</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCOREBOARD -->
+  <div class="scoreboard">
+    <div class="score-card total"><div class="sc-val" id="sc-total">0</div><div class="sc-lab">Checked</div></div>
+    <div class="score-card correct"><div class="sc-val" id="sc-correct">0</div><div class="sc-lab">Correct</div></div>
+    <div class="score-card wrong"><div class="sc-val" id="sc-wrong">0</div><div class="sc-lab">Incorrect</div></div>
+    <div class="score-card pct"><div class="sc-val" id="sc-pct">—</div><div class="sc-lab">Score</div></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span>Progress</span>
+      <span id="prog-txt">0 / 40 tasks checked</span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-bar"></div></div>
+  </div>
+
+  <!-- FILTER NAV -->
+  <div class="filter-nav">
+    <button class="fnav-btn active" onclick="filterCat('all',this)">All 40</button>
+    <button class="fnav-btn" onclick="filterCat('ddl',this)">DDL (1–10)</button>
+    <button class="fnav-btn" onclick="filterCat('dml',this)">DML Single Table (11–20)</button>
+    <button class="fnav-btn" onclick="filterCat('join',this)">JOINs (21–32)</button>
+    <button class="fnav-btn" onclick="filterCat('dict',this)">Data Dictionary (33–40)</button>
+  </div>
+
+  <!-- TASKS CONTAINER -->
+  <div id="tasks-container"></div>
+
+</div>
+
+<script>
+const TASKS = [
+  // ─── DDL 1–10 ───────────────────────────────────────────────────────────────
+  {
+    id:1, cat:'ddl', diff:'easy',
+    q:'Write a SQL statement to create a table called <code>Products</code> with the following columns: <code>productID</code> (integer, primary key), <code>productName</code> (text up to 80 characters, required), <code>price</code> (decimal with up to 8 digits and 2 decimal places).',
+    context: null,
+    model:`CREATE TABLE Products (
+    productID INTEGER PRIMARY KEY,
+    productName VARCHAR(80) NOT NULL,
+    price DECIMAL(8,2)
+);`
+  },
+  {
+    id:2, cat:'ddl', diff:'easy',
+    q:'Write the SQL to create a table called <code>Teachers</code> with: <code>teacherID</code> (integer, primary key), <code>firstName</code> (up to 30 chars, required), <code>lastName</code> (up to 30 chars, required), <code>subject</code> (up to 50 chars), <code>salary</code> (decimal 7,2), <code>startDate</code> (date).',
+    context: null,
+    model:`CREATE TABLE Teachers (
+    teacherID INTEGER PRIMARY KEY,
+    firstName VARCHAR(30) NOT NULL,
+    lastName VARCHAR(30) NOT NULL,
+    subject VARCHAR(50),
+    salary DECIMAL(7,2),
+    startDate DATE
+);`
+  },
+  {
+    id:3, cat:'ddl', diff:'medium',
+    q:'Create a table called <code>Enrolments</code> with: <code>enrolmentID</code> (integer, primary key), <code>studentID</code> (integer, foreign key referencing Students), <code>courseID</code> (integer, foreign key referencing Courses), <code>enrolDate</code> (date, required).',
+    context: null,
+    model:`CREATE TABLE Enrolments (
+    enrolmentID INTEGER PRIMARY KEY,
+    studentID INTEGER,
+    courseID INTEGER,
+    enrolDate DATE NOT NULL,
+    FOREIGN KEY (studentID) REFERENCES Students(studentID),
+    FOREIGN KEY (courseID) REFERENCES Courses(courseID)
+);`
+  },
+  {
+    id:4, cat:'ddl', diff:'easy',
+    q:'Add a column <code>stockQuantity</code> (INTEGER, default 0) to the existing <code>Products</code> table.',
+    context: null,
+    model:`ALTER TABLE Products ADD stockQuantity INTEGER DEFAULT 0;`
+  },
+  {
+    id:5, cat:'ddl', diff:'easy',
+    q:'Change the <code>price</code> column in the <code>Products</code> table so that it stores up to 10 digits with 2 decimal places (was DECIMAL(8,2)).',
+    context: null,
+    model:`ALTER TABLE Products MODIFY price DECIMAL(10,2);`
+  },
+  {
+    id:6, cat:'ddl', diff:'easy',
+    q:'Remove the <code>salary</code> column from the <code>Teachers</code> table.',
+    context: null,
+    model:`ALTER TABLE Teachers DROP COLUMN salary;`
+  },
+  {
+    id:7, cat:'ddl', diff:'easy',
+    q:'Add a UNIQUE constraint to the <code>productName</code> column in the <code>Products</code> table.',
+    context: null,
+    model:`ALTER TABLE Products ADD UNIQUE (productName);`
+  },
+  {
+    id:8, cat:'ddl', diff:'medium',
+    q:'Write the SQL to completely remove the <code>Enrolments</code> table from the database (including all data).',
+    context: null,
+    model:`DROP TABLE Enrolments;`
+  },
+  {
+    id:9, cat:'ddl', diff:'hard',
+    q:'Create a table called <code>Books</code> with: <code>isbn</code> (fixed 13 chars, primary key), <code>title</code> (up to 100 chars, required), <code>author</code> (up to 60 chars), <code>publicationYear</code> (integer), <code>price</code> (DECIMAL 6,2), <code>isAvailable</code> (boolean, default TRUE).',
+    context: null,
+    model:`CREATE TABLE Books (
+    isbn CHAR(13) PRIMARY KEY,
+    title VARCHAR(100) NOT NULL,
+    author VARCHAR(60),
+    publicationYear INTEGER,
+    price DECIMAL(6,2),
+    isAvailable BOOLEAN DEFAULT TRUE
+);`
+  },
+  {
+    id:10, cat:'ddl', diff:'hard',
+    q:'The <code>Customers</code> table exists with columns: <code>customerID</code>, <code>email</code>, <code>name</code>. Write a single ALTER TABLE statement to add a NOT NULL constraint and rename the <code>email</code> column to <code>emailAddress</code> with type VARCHAR(100) NOT NULL. (Use CHANGE in MySQL syntax.)',
+    context: null,
+    model:`ALTER TABLE Customers CHANGE email emailAddress VARCHAR(100) NOT NULL;`
+  },
+
+  // ─── DML Single Table 11–20 ────────────────────────────────────────────────
+  {
+    id:11, cat:'dml', diff:'easy',
+    q:'Select all columns from the <code>Students</code> table.',
+    context:`-- Students table columns:
+-- studentID, firstName, lastName, grade, score, city, isEnrolled`,
+    model:`SELECT * FROM Students;`
+  },
+  {
+    id:12, cat:'dml', diff:'easy',
+    q:'Select only <code>firstName</code>, <code>lastName</code>, and <code>score</code> from the <code>Students</code> table.',
+    context:`-- Students(studentID, firstName, lastName, grade, score, city, isEnrolled)`,
+    model:`SELECT firstName, lastName, score FROM Students;`
+  },
+  {
+    id:13, cat:'dml', diff:'easy',
+    q:'Select all students who are in grade 11.',
+    context:`-- Students(studentID, firstName, lastName, grade, score, city, isEnrolled)`,
+    model:`SELECT * FROM Students WHERE grade = 11;`
+  },
+  {
+    id:14, cat:'dml', diff:'easy',
+    q:'Select all students whose score is greater than or equal to 80, sorted by score from highest to lowest.',
+    context:`-- Students(studentID, firstName, lastName, grade, score, city, isEnrolled)`,
+    model:`SELECT * FROM Students WHERE score >= 80 ORDER BY score DESC;`
+  },
+  {
+    id:15, cat:'dml', diff:'medium',
+    q:'Select the first and last name of all students whose first name starts with the letter "A".',
+    context:`-- Students(studentID, firstName, lastName, grade, score, city, isEnrolled)`,
+    model:`SELECT firstName, lastName FROM Students WHERE firstName LIKE 'A%';`
+  },
+  {
+    id:16, cat:'dml', diff:'medium',
+    q:'Find the highest score among grade 12 students only.',
+    context:`-- Students(studentID, firstName, lastName, grade, score, city, isEnrolled)`,
+    model:`SELECT MAX(score) FROM Students WHERE grade = 12;`
+  },
+  {
+    id:17, cat:'dml', diff:'medium',
+    q:'Insert a new student into <code>Students</code>: ID=10, firstName="Zaid", lastName="Mukhanov", grade=11, score=91, city="Almaty", isEnrolled=TRUE.',
+    context:`-- Students(studentID, firstName, lastName, grade, score, city, isEnrolled)`,
+    model:`INSERT INTO Students (studentID, firstName, lastName, grade, score, city, isEnrolled)
+VALUES (10, 'Zaid', 'Mukhanov', 11, 91, 'Almaty', TRUE);`
+  },
+  {
+    id:18, cat:'dml', diff:'medium',
+    q:'Update the city of the student with <code>studentID = 5</code> to "Shymkent".',
+    context:`-- Students(studentID, firstName, lastName, grade, score, city, isEnrolled)`,
+    model:`UPDATE Students SET city = 'Shymkent' WHERE studentID = 5;`
+  },
+  {
+    id:19, cat:'dml', diff:'medium',
+    q:'Delete all students from the <code>Students</code> table who are not enrolled (isEnrolled = FALSE).',
+    context:`-- Students(studentID, firstName, lastName, grade, score, city, isEnrolled)`,
+    model:`DELETE FROM Students WHERE isEnrolled = FALSE;`
+  },
+  {
+    id:20, cat:'dml', diff:'hard',
+    q:'Select the average score of all students from Almaty or Astana (use the IN operator), and label the result as <code>avgScore</code>.',
+    context:`-- Students(studentID, firstName, lastName, grade, score, city, isEnrolled)`,
+    model:`SELECT AVG(score) AS avgScore FROM Students WHERE city IN ('Almaty', 'Astana');`
+  },
+  {
+    id:21, cat:'dml', diff:'hard',
+    q:'Count how many students have a score between 60 and 80 (inclusive).',
+    context:`-- Students(studentID, firstName, lastName, grade, score, city, isEnrolled)`,
+    model:`SELECT COUNT(*) FROM Students WHERE score BETWEEN 60 AND 80;`
+  },
+  {
+    id:22, cat:'dml', diff:'hard',
+    q:'Select all students who are in grade 11 AND have a score above 85.',
+    context:`-- Students(studentID, firstName, lastName, grade, score, city, isEnrolled)`,
+    model:`SELECT * FROM Students WHERE grade = 11 AND score > 85;`
+  },
+
+  // ─── JOINs 23–32 ───────────────────────────────────────────────────────────
+  {
+    id:23, cat:'join', diff:'easy',
+    q:'Write an INNER JOIN query to list every student\'s <code>firstName</code>, <code>lastName</code>, and the <code>courseName</code> they are enrolled in.',
+    context:`-- Students(studentID, firstName, lastName, grade)
+-- Enrolments(enrolmentID, studentID, courseID, enrolDate)
+-- Courses(courseID, courseName, credits)`,
+    model:`SELECT Students.firstName, Students.lastName, Courses.courseName
+FROM Enrolments
+INNER JOIN Students ON Enrolments.studentID = Students.studentID
+INNER JOIN Courses ON Enrolments.courseID = Courses.courseID;`
+  },
+  {
+    id:24, cat:'join', diff:'easy',
+    q:'Rewrite the previous JOIN query using table aliases: <code>s</code> for Students, <code>e</code> for Enrolments, <code>c</code> for Courses.',
+    context:`-- Students(studentID, firstName, lastName, grade)
+-- Enrolments(enrolmentID, studentID, courseID, enrolDate)
+-- Courses(courseID, courseName, credits)`,
+    model:`SELECT s.firstName, s.lastName, c.courseName
+FROM Enrolments e
+INNER JOIN Students s ON e.studentID = s.studentID
+INNER JOIN Courses c ON e.courseID = c.courseID;`
+  },
+  {
+    id:25, cat:'join', diff:'medium',
+    q:'List the <code>firstName</code>, <code>lastName</code> and <code>courseName</code> for students enrolled in grade 11 only. Use aliases.',
+    context:`-- Students(studentID, firstName, lastName, grade)
+-- Enrolments(enrolmentID, studentID, courseID, enrolDate)
+-- Courses(courseID, courseName, credits)`,
+    model:`SELECT s.firstName, s.lastName, c.courseName
+FROM Enrolments e
+INNER JOIN Students s ON e.studentID = s.studentID
+INNER JOIN Courses c ON e.courseID = c.courseID
+WHERE s.grade = 11;`
+  },
+  {
+    id:26, cat:'join', diff:'medium',
+    q:'List all student first names and course names, sorted by course name alphabetically (A–Z).',
+    context:`-- Students(studentID, firstName, lastName, grade)
+-- Enrolments(enrolmentID, studentID, courseID, enrolDate)
+-- Courses(courseID, courseName, credits)`,
+    model:`SELECT s.firstName, c.courseName
+FROM Enrolments e
+INNER JOIN Students s ON e.studentID = s.studentID
+INNER JOIN Courses c ON e.courseID = c.courseID
+ORDER BY c.courseName ASC;`
+  },
+  {
+    id:27, cat:'join', diff:'medium',
+    q:'Show the <code>firstName</code>, <code>lastName</code>, and <code>enrolDate</code> for students enrolled in the course with <code>courseID = 101</code>.',
+    context:`-- Students(studentID, firstName, lastName, grade)
+-- Enrolments(enrolmentID, studentID, courseID, enrolDate)`,
+    model:`SELECT s.firstName, s.lastName, e.enrolDate
+FROM Enrolments e
+INNER JOIN Students s ON e.studentID = s.studentID
+WHERE e.courseID = 101;`
+  },
+  {
+    id:28, cat:'join', diff:'medium',
+    q:'Count the number of enrolments per course. Show <code>courseName</code> and the count, labelled <code>totalEnrolled</code>.',
+    context:`-- Enrolments(enrolmentID, studentID, courseID, enrolDate)
+-- Courses(courseID, courseName, credits)`,
+    model:`SELECT c.courseName, COUNT(*) AS totalEnrolled
+FROM Enrolments e
+INNER JOIN Courses c ON e.courseID = c.courseID
+GROUP BY c.courseName;`
+  },
+  {
+    id:29, cat:'join', diff:'hard',
+    q:'Write a LEFT JOIN query to show all students and their enrolled courses. Students with NO enrolments should still appear (course columns will be NULL).',
+    context:`-- Students(studentID, firstName, lastName, grade)
+-- Enrolments(enrolmentID, studentID, courseID, enrolDate)
+-- Courses(courseID, courseName, credits)`,
+    model:`SELECT s.firstName, s.lastName, c.courseName
+FROM Students s
+LEFT JOIN Enrolments e ON s.studentID = e.studentID
+LEFT JOIN Courses c ON e.courseID = c.courseID;`
+  },
+  {
+    id:30, cat:'join', diff:'hard',
+    q:'Find all students who are NOT enrolled in any course (use LEFT JOIN and check for NULL).',
+    context:`-- Students(studentID, firstName, lastName, grade)
+-- Enrolments(enrolmentID, studentID, courseID, enrolDate)`,
+    model:`SELECT s.firstName, s.lastName
+FROM Students s
+LEFT JOIN Enrolments e ON s.studentID = e.studentID
+WHERE e.studentID IS NULL;`
+  },
+  {
+    id:31, cat:'join', diff:'hard',
+    q:'List each course name alongside the total credits and the number of students enrolled, ordered by total credits descending.',
+    context:`-- Enrolments(enrolmentID, studentID, courseID, enrolDate)
+-- Courses(courseID, courseName, credits)`,
+    model:`SELECT c.courseName, c.credits, COUNT(e.studentID) AS totalEnrolled
+FROM Courses c
+LEFT JOIN Enrolments e ON c.courseID = e.courseID
+GROUP BY c.courseName, c.credits
+ORDER BY c.credits DESC;`
+  },
+  {
+    id:32, cat:'join', diff:'ext',
+    q:'Write a query that shows each student\'s full name and the total number of courses they are enrolled in. Label the count <code>courseCount</code>. Include students with zero enrolments.',
+    context:`-- Students(studentID, firstName, lastName, grade)
+-- Enrolments(enrolmentID, studentID, courseID, enrolDate)`,
+    model:`SELECT s.firstName, s.lastName, COUNT(e.courseID) AS courseCount
+FROM Students s
+LEFT JOIN Enrolments e ON s.studentID = e.studentID
+GROUP BY s.studentID, s.firstName, s.lastName;`
+  },
+
+  // ─── Data Dictionary 33–40 ─────────────────────────────────────────────────
+  {
+    id:33, cat:'dict', diff:'easy',
+    q:'Explain in 1–2 sentences what a <strong>data dictionary</strong> is and what kind of information it contains. (Write in plain English — this is a short-answer task.)',
+    context: null,
+    model:`A data dictionary (also called a system catalogue) is a repository of metadata that describes the structure of a database — it stores information about table names, column names, data types, constraints (such as PRIMARY KEY, NOT NULL, UNIQUE), and relationships between tables. It does NOT contain the actual business data; rather, it describes how the data is organised.`
+  },
+  {
+    id:34, cat:'dict', diff:'easy',
+    q:'Give TWO examples of metadata that would be stored in a data dictionary for a column called <code>studentID</code>.',
+    context: null,
+    model:`1. Data type — INTEGER (the type of value stored in the column).
+2. Constraint — PRIMARY KEY (the rule that values must be unique and not null).
+Other valid examples: column name, maximum length, whether NULL is allowed, default value, which table it belongs to.`
+  },
+  {
+    id:35, cat:'dict', diff:'easy',
+    q:'State whether the following is TRUE or FALSE, and explain why: <em>"A data dictionary stores the actual student records such as names and scores."</em>',
+    context: null,
+    model:`FALSE. A data dictionary stores METADATA — descriptions of the database structure (table names, column types, constraints, relationships). The actual student records (names, scores, etc.) are stored in the database tables themselves.`
+  },
+  {
+    id:36, cat:'dict', diff:'medium',
+    q:'Create a simple data dictionary table (as text or a drawn table) for the <code>Courses</code> table. Include the columns: Field Name, Data Type, Constraint/Rule, Description.',
+    context:`-- Courses(courseID, courseName, credits)
+-- courseID: integer, primary key
+-- courseName: text up to 80 chars, required
+-- credits: integer`,
+    model:`Field Name   | Data Type    | Constraint      | Description
+-------------|--------------|-----------------|-----------------------------
+courseID     | INTEGER      | PRIMARY KEY     | Unique identifier for course
+courseName   | VARCHAR(80)  | NOT NULL        | Name of the course
+credits      | INTEGER      | —               | Number of credit hours`
+  },
+  {
+    id:37, cat:'dict', diff:'medium',
+    q:'Explain ONE way in which the DBMS uses the data dictionary when a user runs a SELECT query.',
+    context: null,
+    model:`When a SELECT query is executed, the DBMS checks the data dictionary to verify that the table and column names referenced in the query actually exist. It also uses the dictionary to understand column data types so it can validate comparisons (e.g. checking that a WHERE clause compares a text column to a text value, not a number). This is called query validation or parsing.`
+  },
+  {
+    id:38, cat:'dict', diff:'medium',
+    q:'Describe what happens to the data dictionary when the following DDL command is run: <code>ALTER TABLE Students ADD email VARCHAR(100);</code>',
+    context: null,
+    model:`The DBMS automatically updates the data dictionary to record the new column: it adds an entry for "email" under the Students table with data type VARCHAR(100), maximum length 100, and no constraints (unless specified). From that point on, any query that references Students.email is validated against this new entry. The data dictionary is always kept in sync with DDL changes by the DBMS.`
+  },
+  {
+    id:39, cat:'dict', diff:'hard',
+    q:'Explain why a data dictionary is important for database security. Give ONE specific example.',
+    context: null,
+    model:`The data dictionary stores access control metadata — it records which users or roles have permission to read, write, or modify each table or column. When a user tries to run a query, the DBMS checks the data dictionary to confirm that the user has the required privileges before executing it. For example, if a student user account only has SELECT permission on the Courses table (recorded in the dictionary), the DBMS will reject any UPDATE or DELETE command from that user on that table.`
+  },
+  {
+    id:40, cat:'dict', diff:'ext',
+    q:'A school database has four tables: Students, Teachers, Courses, Enrolments. Describe what a complete data dictionary entry for the <code>studentID</code> foreign key in the <code>Enrolments</code> table would record.',
+    context: null,
+    model:`A complete data dictionary entry for Enrolments.studentID (FK) would record:
+- Field/column name: studentID
+- Table: Enrolments
+- Data type: INTEGER
+- Constraint: FOREIGN KEY
+- References: Students(studentID) — the parent table and column
+- ON DELETE / ON UPDATE behaviour (e.g. CASCADE, RESTRICT, SET NULL)
+- Whether NULL is allowed (usually NOT NULL for a FK used in joins)
+- Description: Links each enrolment record back to the student who is enrolled`
+  }
+];
+
+// ── State ──────────────────────────────────────────────────────────────────
+let checkedTotal=0, checkedCorrect=0, checkedWrong=0;
+const attempts={}; // attempts[id] = number of wrong attempts so far
+
+// ── API Key helpers ────────────────────────────────────────────────────────
+const K1='sk-proj-ObiF7yxjDoUZgSEh2nx-EApa0mkKGu-Ovc2nS8J';
+const K2='HUjX8frmfm1INL_vWu_RO6kup4yP9rAb3evT3BlbkFJOC13mMcLhwhw5I7VaOcjb49gJpBuacZEoUXl29SDkkzWzqkyW1E7HPtxDe1bqd98gFRLuGWq4A';
+const OPENAI_KEY=K1+K2;
+function getKey(){return OPENAI_KEY;}
+
+async function testConnection(){
+  const btn=document.getElementById('test-btn');
+  const status=document.getElementById('key-status');
+  btn.disabled=true;
+  btn.textContent='⏳ Testing...';
+  try{
+    const resp=await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+OPENAI_KEY},
+      body:JSON.stringify({model:'gpt-4o-mini',messages:[{role:'user',content:'Say OK'}],max_tokens:5})
+    });
+    const data=await resp.json();
+    if(data.error) throw new Error(data.error.message);
+    status.textContent='✓ Connection successful!';
+    status.className='api-key-status ready';
+  }catch(e){
+    status.textContent='❌ Connection failed: '+(e.message||'Error');
+    status.className='api-key-status';
+  }finally{
+    btn.disabled=false;
+    btn.textContent='🔗 Test Connection';
+  }
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────
+function renderTasks(filter){
+  const container=document.getElementById('tasks-container');
+  container.innerHTML='';
+  const cats={ddl:'DDL — Data Definition Language',dml:'DML — Single Table Operations',join:'Multi-Table SELECT — JOINs',dict:'Data Dictionary'};
+  const shown=filter==='all'?TASKS:TASKS.filter(t=>t.cat===filter);
+  let lastCat='';
+  shown.forEach(t=>{
+    if(t.cat!==lastCat){
+      const lbl=document.createElement('div');
+      lbl.className='cat-label';
+      lbl.textContent=cats[t.cat];
+      container.appendChild(lbl);
+      lastCat=t.cat;
+    }
+    container.appendChild(buildCard(t));
+  });
+}
+
+function buildCard(t){
+  const card=document.createElement('div');
+  card.className='task-card';
+  card.id='card-'+t.id;
+
+  const diffMap={easy:'Easy',medium:'Medium',hard:'Hard',ext:'Extension'};
+  const qHTML=t.q;
+  const ctxHTML=t.context?`<div class="db-ctx"><div class="ctx-label">Context</div>${escHtml(t.context)}</div>`:'';
+  const placeholder=t.cat==='dict'?'Type your answer here...':'Write your SQL statement here...';
+
+  card.innerHTML=`
+    <div class="task-top">
+      <div class="task-num">${t.id}</div>
+      <div class="task-meta">
+        <div class="task-q">${qHTML} <span class="diff-pill ${t.diff}">${diffMap[t.diff]}</span></div>
+      </div>
+    </div>
+    ${ctxHTML}
+    <div class="attempt-bar" id="atb-${t.id}">
+      <div class="attempt-dot" id="dot-${t.id}-1"></div>
+      <div class="attempt-dot" id="dot-${t.id}-2"></div>
+      <div class="attempt-dot" id="dot-${t.id}-3"></div>
+      <div class="attempt-dot" id="dot-${t.id}-4"></div>
+      <span class="attempt-label" id="atl-${t.id}">Attempts remaining: 3 hints, then answer revealed</span>
+    </div>
+    <div class="ans-wrap">
+      <textarea class="sql-input" id="ans-${t.id}" rows="4" placeholder="${placeholder}"></textarea>
+    </div>
+    <button class="check-btn" id="btn-${t.id}" onclick="checkAnswer(${t.id})">
+      <div class="spinner"></div>
+      <span class="btn-text">✦ Check with AI</span>
+    </button>
+    <div class="feedback" id="fb-${t.id}"></div>
+    <div class="model-ans" id="ma-${t.id}">
+      <div class="ma-label">Model Answer — revealed after 3 wrong attempts</div>
+      <div id="ma-text-${t.id}"></div>
+    </div>
+  `;
+  return card;
+}
+
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+
+// ── AI Check ───────────────────────────────────────────────────────────────
+async function checkAnswer(id){
+  const task=TASKS.find(t=>t.id===id);
+  const input=document.getElementById('ans-'+id);
+  const btn=document.getElementById('btn-'+id);
+  const fb=document.getElementById('fb-'+id);
+  const ma=document.getElementById('ma-'+id);
+  const maText=document.getElementById('ma-text-'+id);
+  const card=document.getElementById('card-'+id);
+
+  const userAns=input.value.trim();
+  if(!userAns){
+    fb.className='feedback show bad';
+    fb.innerHTML='<span class="feedback-icon">⚠</span> Please write an answer before checking.';
+    fb.style.display='block';
+    return;
+  }
+
+  const apiKey=getKey();
+  if(!apiKey||!apiKey.startsWith('sk-')){
+    fb.className='feedback show bad';
+    fb.innerHTML='<span class="feedback-icon">🔑</span> Please enter your OpenAI API key at the top of the page first.';
+    fb.style.display='block';
+    return;
+  }
+
+  if(attempts[id]===undefined) attempts[id]=0;
+  const wrongSoFar=attempts[id];
+  const revealAnswer=wrongSoFar>=3; // 4th attempt onwards: show answer
+
+  btn.classList.add('loading');
+  btn.disabled=true;
+  input.disabled=true;
+  card.classList.remove('checked-ok','checked-wrong');
+  card.classList.add('checking');
+  fb.className='feedback show checking';
+  fb.innerHTML='<span class="feedback-icon">⏳</span> Checking your answer…';
+  fb.style.display='block';
+
+  const hintInstruction=revealAnswer
+    ? `The student has had ${wrongSoFar} wrong attempts. They still haven't got it right. In your feedback, STILL do not reveal the full answer, but give a very direct and specific correction — point to the exact missing keyword, clause, or structural error so they are one small edit away from the solution.`
+    : wrongSoFar===0
+      ? `Give feedback that identifies the type of error WITHOUT giving away the solution. Give a conceptual hint only — what area of SQL to focus on.`
+      : wrongSoFar===1
+        ? `This is their ${wrongSoFar+1}nd attempt. Give a more specific hint — name the exact SQL keyword or clause they are missing or misusing, but do NOT write the corrected query.`
+        : `This is their ${wrongSoFar+1}rd attempt. Give a very direct hint — describe exactly what needs to change (e.g. "You need a WHERE clause after SET in UPDATE") without writing the full solution.`;
+
+  const prompt=`You are an expert SQL teacher checking a student's answer. Be encouraging but precise.
+
+TASK: ${task.q.replace(/<[^>]+>/g,'')}
+${task.context?'CONTEXT:\n'+task.context:''}
+
+MODEL ANSWER (do not reveal this to the student directly):
+${task.model}
+
+STUDENT'S ANSWER:
+${userAns}
+
+IMPORTANT INSTRUCTION: ${hintInstruction}
+
+Evaluate the student's answer. Return ONLY a JSON object (no markdown, no explanation outside JSON) with:
+{
+  "correct": true or false,
+  "hint": "Your feedback/hint as described above — 2-3 sentences max. DO NOT write the full corrected SQL. Focus on guiding the student to fix it themselves.",
+  "hintLevel": ${wrongSoFar+1}
+}
+
+For SQL tasks: minor differences in whitespace, capitalisation of keywords, or equivalent syntax are ACCEPTABLE — mark as correct. For short-answer/description tasks, check conceptual understanding, not word-for-word match. If correct, set hint to a short congratulatory sentence.`;
+
+  try{
+    const resp=await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
+      body:JSON.stringify({
+        model:'gpt-4o',
+        max_tokens:400,
+        response_format:{type:'json_object'},
+        messages:[
+          {role:'system',content:'You are an expert SQL teacher. Always respond with valid JSON only.'},
+          {role:'user',content:prompt}
+        ]
+      })
+    });
+    const data=await resp.json();
+    if(data.error){throw new Error(data.error.message||'OpenAI error');}
+    const raw=data.choices[0].message.content||'';
+    let result;
+    try{
+      const clean=raw.replace(/```json|```/g,'').trim();
+      result=JSON.parse(clean);
+    }catch{
+      result={correct:false,hint:raw.substring(0,300),hintLevel:wrongSoFar+1};
+    }
+
+    const wasAlreadyCorrect=card.dataset.correct==='true';
+    card.classList.remove('checking');
+
+    if(result.correct){
+      saveProgress('sql', id, true, input.value);
+      card.dataset.correct='true';
+      card.classList.add('checked-ok');
+      input.classList.remove('bad');
+      input.classList.add('ok');
+      fb.className='feedback show ok';
+      // Mark the current dot as correct
+      const dotEl=document.getElementById(`dot-${id}-${wrongSoFar+1}`);
+      if(dotEl) dotEl.classList.add('used-ok');
+      const atlEl=document.getElementById('atl-'+id);
+      if(atlEl) atlEl.textContent=wrongSoFar===0?'✓ Correct on first try!': `✓ Correct after ${wrongSoFar+1} attempt${wrongSoFar>0?'s':''}!`;
+      fb.innerHTML=`<span class="feedback-icon">✅</span> <strong>Correct!</strong> — ${result.hint}`;
+      if(!wasAlreadyCorrect){checkedCorrect++;checkedTotal++;updateScore();}
+      btn.innerHTML='<span class="btn-text">✓ Correct!</span>';
+      btn.disabled=true;
+      input.disabled=true;
+    } else {
+      saveProgress('sql', id, false, input.value);
+      attempts[id]=(attempts[id]||0)+1;
+      const newWrong=attempts[id];
+      card.classList.add('checked-wrong');
+      input.classList.remove('ok');
+      input.classList.add('bad');
+
+      // Mark dot as wrong
+      const dotEl=document.getElementById(`dot-${id}-${newWrong}`);
+      if(dotEl) dotEl.classList.add('used-wrong');
+
+      const atlEl=document.getElementById('atl-'+id);
+      const remaining=Math.max(0,3-newWrong);
+      if(newWrong<3){
+        atlEl.textContent=`Attempt ${newWrong} of 3 — ${remaining} hint${remaining!==1?'s':''} left before answer revealed`;
+      } else {
+        atlEl.textContent=`Attempt ${newWrong} — answer now visible below`;
+      }
+
+      const hintLabels=['💡 Hint (Attempt 1)','💡 Hint (Attempt 2)','⚠️ Hint (Attempt 3 — last before answer)','🔍 Direct correction (attempt '+newWrong+')'];
+      const labelIdx=Math.min(newWrong-1,3);
+      fb.className='feedback show bad';
+      fb.innerHTML=`<div class="hint-badge">${hintLabels[labelIdx]}</div><br>${result.hint}`;
+
+      if(!wasAlreadyCorrect&&newWrong===1){checkedWrong++;checkedTotal++;updateScore();}
+
+      // Reveal model answer only after 3 wrong attempts
+      if(newWrong>=3){
+        maText.textContent=task.model;
+        ma.classList.add('show');
+      }
+
+      input.disabled=false;
+      btn.classList.remove('loading');
+      btn.disabled=false;
+      btn.innerHTML=`<span class="btn-text">↩ Try Again (Attempt ${newWrong+1})</span>`;
+      return;
+    }
+
+  }catch(e){
+    card.classList.remove('checking');
+    fb.className='feedback show bad';
+    fb.innerHTML='<span class="feedback-icon">⚠</span> Error: '+(e.message||'Could not reach OpenAI. Check your API key and try again.');
+    btn.classList.remove('loading');
+    btn.disabled=false;
+    input.disabled=false;
+  }
+
+  btn.classList.remove('loading');
+}
+
+async function loadSavedSolutions(){
+  // Wait for auth
+  let retry=0;
+  while((!window.sb || !window.user) && retry < 25){
+    await new Promise(r=>setTimeout(r,200));
+    retry++;
+  }
+  if(!window.user) return;
+
+  try {
+    const { data, error } = await window.sb
+      .from('task_progress')
+      .select('*')
+      .eq('user_id', window.user.id)
+      .eq('practice_type', 'sql');
+    
+    if (error) throw error;
+
+    data.forEach(p => {
+      const card = document.getElementById('card-' + p.task_id);
+      const input = document.getElementById('input-' + p.task_id);
+      if (input && p.solution) {
+        input.value = p.solution;
+        if (p.status) {
+           card.dataset.correct = 'true';
+           card.classList.add('checked-ok');
+           input.classList.add('ok');
+           input.disabled = true;
+           const btn = card.querySelector('.btn-check');
+           if (btn) {
+              btn.disabled = true;
+              btn.innerHTML = '<span class="btn-text">✓ Correct!</span>';
+           }
+        }
+      }
+    });
+
+    // Update global score counters
+    const correctCount = data.filter(p => p.status).length;
+    checkedCorrect = correctCount;
+    // For checkedTotal, we could strictly count all rows or just unique tasks
+    const uniqueChecked = new Set(data.map(p => p.task_id)).size;
+    checkedTotal = uniqueChecked; 
+    // This is approximate but helps UI
+    updateScore();
+
+  } catch(e) {
+    console.error("Failed to load solutions:", e);
+  }
+}
+
+function updateScore(){
+  document.getElementById('sc-total').textContent=checkedTotal;
+  document.getElementById('sc-correct').textContent=checkedCorrect;
+  document.getElementById('sc-wrong').textContent=checkedWrong;
+  const pct=checkedTotal>0?Math.round((checkedCorrect/checkedTotal)*100):null;
+  document.getElementById('sc-pct').textContent=pct!==null?pct+'%':'—';
+  document.getElementById('prog-txt').textContent=checkedTotal+' / 40 tasks checked';
+  document.getElementById('prog-bar').style.width=(checkedTotal/40*100)+'%';
+}
+
+function filterCat(cat,btn){
+  document.querySelectorAll('.fnav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTasks(cat);
+  loadSavedSolutions(); // Reload solutions after re-rendering
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+renderTasks('all');
+loadSavedSolutions();
+</script>
+</body>
+</html>

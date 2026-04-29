@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Supabase Auth -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="auth-guard.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS — Mobile App Development | Grade 11</title>
+<style>
+:root{
+  --green:#1D9E75;--blue:#185FA5;--purple:#3C3489;--orange:#D85A30;--amber:#BA7517;
+  --teal:#0891B2;--pink:#9D174D;--indigo:#4338CA;
+  --font-sans:system-ui,-apple-system,sans-serif;
+  --font-mono:'Courier New',Courier,monospace;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);color:#1a1a1a;background:#f0f2f5;min-height:100vh;}
+.page{max-width:980px;margin:0 auto;padding:1rem 0.75rem 5rem;}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,#0A1628 0%,#1a3a6e 30%,#0891B2 65%,#1D9E75 100%);border-radius:22px;padding:2.8rem 2.2rem 2.2rem;margin-bottom:1.6rem;color:white;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:260px;height:260px;background:rgba(255,255,255,0.05);border-radius:50%;}
+.hero::after{content:'';position:absolute;bottom:-80px;left:-40px;width:300px;height:300px;background:rgba(255,255,255,0.03);border-radius:50%;}
+.hero-phone{position:absolute;right:2rem;top:50%;transform:translateY(-50%);opacity:.18;font-size:110px;z-index:0;}
+.hero-inner{position:relative;z-index:1;}
+.hero-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;opacity:.7;margin-bottom:.6rem;}
+.hero h1{font-size:28px;font-weight:800;margin-bottom:.5rem;line-height:1.25;}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#7BFFD4,#93C5FD);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:14.5px;opacity:.88;max-width:600px;line-height:1.6;}
+.hero-tags{display:flex;gap:7px;margin-top:1.2rem;flex-wrap:wrap;}
+.htag{background:rgba(255,255,255,0.13);border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:5px 13px;font-size:11px;font-weight:600;backdrop-filter:blur(4px);}
+
+/* ── NAV ── */
+.nav{display:flex;gap:5px;margin-bottom:1.5rem;flex-wrap:wrap;background:white;padding:10px;border-radius:var(--r);box-shadow:0 2px 14px rgba(0,0,0,0.08);}
+.nav-btn{background:#f4f4f6;border:1.5px solid #e2e2e6;border-radius:9px;padding:8px 12px;font-size:11.5px;font-weight:600;cursor:pointer;color:#555;transition:all .2s;white-space:nowrap;}
+.nav-btn:hover{background:var(--blue);color:white;border-color:var(--blue);transform:translateY(-1px);box-shadow:0 4px 12px rgba(24,95,165,.28);}
+.nav-btn.active{background:linear-gradient(135deg,var(--teal),var(--blue));color:white;border-color:transparent;box-shadow:0 4px 14px rgba(8,145,178,.35);}
+.section{display:none;}.section.active{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── LO HEADER ── */
+.lo-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:1.6rem;padding-bottom:1.1rem;border-bottom:2.5px solid #e8e8e8;flex-wrap:wrap;}
+.lo-pill{flex-shrink:0;display:flex;flex-direction:column;gap:4px;}
+.lo-badge{color:white;border-radius:10px;padding:7px 16px;font-size:13px;font-weight:700;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.2);}
+.lo-badge.b1{background:linear-gradient(135deg,#0891B2,#185FA5);}
+.lo-badge.b2{background:linear-gradient(135deg,#4338CA,#3C3489);}
+.lo-badge.b3{background:linear-gradient(135deg,#1D9E75,#0891B2);}
+.lo-badge.b4{background:linear-gradient(135deg,#D85A30,#BA7517);}
+.lo-badge.b5{background:linear-gradient(135deg,#9D174D,#4338CA);}
+.lo-badge.b6{background:linear-gradient(135deg,#1D9E75,#185FA5);}
+.lo-code{font-size:10px;background:#EEEDFE;color:#26215C;border-radius:6px;padding:2px 8px;font-weight:700;border:1px solid #AFA9EC;display:inline-block;}
+.lo-title{flex:1;}.lo-title h2{font-size:19px;font-weight:700;line-height:1.35;margin-bottom:.2rem;}
+.lo-title p{font-size:13px;color:#666;line-height:1.5;}
+
+/* ── OUTCOMES ── */
+.outcomes-box{background:linear-gradient(135deg,#F0FAF6,#E6F4FB);border:1.5px solid #5DCAA5;border-radius:var(--r);padding:1.2rem 1.4rem;margin-bottom:1.2rem;}
+.outcomes-box h4{font-size:11.5px;font-weight:800;color:#085041;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.7rem;}
+.outcomes-box ul{list-style:none;}
+.outcomes-box ul li{font-size:13px;color:#0C447C;padding:4px 0 4px 22px;position:relative;line-height:1.55;}
+.outcomes-box ul li::before{content:'🎯';position:absolute;left:0;font-size:11px;top:4px;}
+
+/* ── CARDS ── */
+.card{background:white;border:1px solid #e5e7eb;border-radius:var(--r);padding:1.5rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.card h3{font-size:16px;font-weight:700;margin-bottom:1rem;color:#111;display:flex;align-items:center;gap:8px;}
+.card h3 .ic{font-size:20px;}
+.theory-p{font-size:14px;line-height:1.85;color:#333;margin-bottom:.9rem;}
+.key-term{font-weight:700;color:var(--blue);background:#E6F1FB;padding:1px 5px;border-radius:4px;}
+.key-term.g{color:#085041;background:#E6F9F1;}
+.key-term.o{color:#7A2A00;background:#FFF0DC;}
+.key-term.p{color:#26215C;background:#EEEDFE;}
+
+/* ── CALLOUTS ── */
+.callout{border-radius:11px;padding:1rem 1.1rem;margin:.9rem 0;font-size:13.5px;line-height:1.7;}
+.callout .cl{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;margin-bottom:.45rem;display:flex;align-items:center;gap:5px;}
+.tip{background:#FFF8E6;border:1.5px solid #F5C842;}.tip .cl{color:#8A6000;}
+.info{background:#E6F4FB;border:1.5px solid #7ABBDD;}.info .cl{color:var(--blue);}
+.warn{background:#FFF0DC;border:1.5px solid #EF9F27;}.warn .cl{color:var(--amber);}
+.success{background:#EAF3DE;border:1.5px solid #7DC55A;}.success .cl{color:#27500A;}
+.purple-c{background:#F3ECFD;border:1.5px solid #C89FE8;}.purple-c .cl{color:#4B1A7A;}
+.teal-c{background:#E0F7FA;border:1.5px solid #80DEEA;}.teal-c .cl{color:#006064;}
+
+/* ── CODE ── */
+.code-wrap{position:relative;margin:.9rem 0;}
+.lang-label{position:absolute;top:0;right:0;background:rgba(255,255,255,.1);color:rgba(255,255,255,.6);font-size:10px;font-weight:700;padding:3px 9px;border-radius:0 10px 0 8px;text-transform:uppercase;font-family:var(--font-mono);}
+pre{background:#16213E;color:#E0E0E0;border-radius:11px;padding:1.2rem;font-family:var(--font-mono);font-size:12.5px;line-height:1.8;overflow-x:auto;}
+.kw{color:#569CD6;}.fn{color:#DCDCAA;}.str{color:#CE9178;}.cm{color:#6A9955;font-style:italic;}.num{color:#B5CEA8;}.var{color:#9CDCFE;}.tag{color:#4EC9B0;}.attr{color:#9CDCFE;}.val{color:#CE9178;}.ev{color:#FFCC00;}.prop{color:#9CDCFE;}.hi{background:rgba(255,220,0,.15);border-radius:3px;}
+code{background:#f0f2f6;color:#C0392B;padding:1px 6px;border-radius:4px;font-family:var(--font-mono);font-size:12.5px;}
+code.g{color:#085041;background:#EAF6F1;}
+
+/* ── PHONE MOCKUP ── */
+.phone-row{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;margin:.9rem 0;}
+.phone-frame{flex-shrink:0;width:180px;background:#1a1a2e;border-radius:24px;padding:10px;border:3px solid #333;box-shadow:0 8px 32px rgba(0,0,0,.35);}
+.phone-screen{background:#f8f9fa;border-radius:16px;overflow:hidden;min-height:260px;}
+.phone-notch{background:#1a1a2e;height:20px;border-radius:0 0 10px 10px;margin:0 auto 6px;width:60px;}
+.phone-body{padding:6px;}
+.ph-label{font-size:9px;color:#888;text-align:center;margin-top:8px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.phone-desc{flex:1;min-width:200px;}
+
+/* ── COMPONENT GRID ── */
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:.9rem 0;}
+.comp-card{background:white;border:2px solid #e5e7eb;border-radius:12px;padding:.9rem;text-align:center;transition:all .2s;cursor:default;}
+.comp-card:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 6px 18px rgba(8,145,178,.15);}
+.comp-icon{font-size:28px;margin-bottom:.4rem;}
+.comp-name{font-size:12.5px;font-weight:700;color:#111;margin-bottom:.2rem;}
+.comp-desc{font-size:11px;color:#666;line-height:1.4;}
+
+/* ── PROPERTY TABLE ── */
+table.prop-table{width:100%;border-collapse:collapse;font-size:12.5px;margin:.9rem 0;border-radius:11px;overflow:hidden;}
+table.prop-table th{background:linear-gradient(90deg,var(--teal),var(--blue));color:white;padding:9px 12px;text-align:left;font-weight:700;font-size:11.5px;}
+table.prop-table td{padding:8px 12px;border-bottom:1px solid #f0f0f0;vertical-align:top;line-height:1.55;}
+table.prop-table tr:nth-child(even) td{background:#fafbfc;}
+table.prop-table tr:last-child td{border-bottom:none;}
+table.prop-table .prop-name{font-family:var(--font-mono);color:var(--blue);font-weight:600;}
+table.prop-table .prop-val{font-family:var(--font-mono);color:var(--orange);font-size:11.5px;}
+
+/* ── COMPARE ── */
+.compare-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:.9rem 0;}
+.compare-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:.9rem 0;}
+.cbox{border-radius:12px;padding:1.1rem;}
+.cbox h4{font-size:13.5px;font-weight:700;margin-bottom:.6rem;}
+.cbox ul{list-style:none;}
+.cbox ul li{font-size:13px;padding:4px 0 4px 16px;position:relative;border-bottom:1px solid rgba(0,0,0,.06);line-height:1.5;}
+.cbox ul li:last-child{border-bottom:none;}
+.cbox ul li::before{position:absolute;left:0;font-weight:700;}
+.teal-box{background:linear-gradient(135deg,#E0F7FA,#B2EBF2);border:1.5px solid #80DEEA;}
+.teal-box h4{color:#006064;}.teal-box li::before{content:'✓';color:var(--teal);}
+.blue-box{background:linear-gradient(135deg,#E6F1FB,#CCDEEF);border:1.5px solid #85B7EB;}
+.blue-box h4{color:#0C447C;}.blue-box li::before{content:'→';color:var(--blue);}
+.purple-box{background:linear-gradient(135deg,#F3ECFD,#E5D5FA);border:1.5px solid #C89FE8;}
+.purple-box h4{color:#26215C;}.purple-box li::before{content:'◆';color:var(--indigo);font-size:9px;}
+.green-box{background:linear-gradient(135deg,#E1F5EE,#C5EEE0);border:1.5px solid #5DCAA5;}
+.green-box h4{color:#085041;}.green-box li::before{content:'✓';color:var(--green);}
+
+/* ── STEP FLOW ── */
+.step-flow{display:grid;gap:8px;margin:.9rem 0;}
+.step-item{display:flex;gap:12px;align-items:flex-start;background:white;border:1.5px solid #e5e7eb;border-radius:11px;padding:.85rem 1rem;transition:border-color .2s;}
+.step-item:hover{border-color:var(--teal);}
+.step-num{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.step-text strong{display:block;font-size:13.5px;font-weight:600;color:#111;}
+.step-text span{font-size:12.5px;color:#555;line-height:1.5;}
+
+/* ── SENSOR CARD ── */
+.sensor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:.9rem 0;}
+.sensor-card{border-radius:12px;padding:1rem;border:2px solid;}
+.sensor-card.s1{background:#E0F7FA;border-color:#80DEEA;}
+.sensor-card.s2{background:#F3ECFD;border-color:#C89FE8;}
+.sensor-card.s3{background:#FFF0DC;border-color:#EF9F27;}
+.sensor-card.s4{background:#EAF3DE;border-color:#7DC55A;}
+.sensor-card.s5{background:#FBE9F6;border-color:#E090C6;}
+.sensor-card.s6{background:#E6F1FB;border-color:#85B7EB;}
+.sensor-icon{font-size:26px;margin-bottom:.4rem;}
+.sensor-name{font-size:13.5px;font-weight:700;color:#111;margin-bottom:.3rem;}
+.sensor-desc{font-size:12px;color:#555;line-height:1.5;}
+.sensor-api{font-size:11px;font-family:var(--font-mono);color:var(--blue);background:#E6F1FB;padding:2px 7px;border-radius:5px;display:inline-block;margin-top:.4rem;}
+
+/* ── PUBLISH STEPS ── */
+.pub-track{position:relative;padding-left:30px;margin:.9rem 0;}
+.pub-track::before{content:'';position:absolute;left:11px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--teal),var(--blue),var(--indigo));}
+.pub-step{position:relative;margin-bottom:1rem;}
+.pub-step::before{content:'';position:absolute;left:-22px;top:8px;width:14px;height:14px;border-radius:50%;background:white;border:3px solid var(--teal);z-index:1;}
+.pub-step h4{font-size:13.5px;font-weight:700;color:#111;margin-bottom:.3rem;}
+.pub-step p{font-size:13px;color:#555;line-height:1.6;}
+.pub-step .store-badge{display:inline-flex;align-items:center;gap:6px;background:#111;color:white;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:600;margin:.4rem .3rem 0 0;}
+.pub-step .store-badge.google{background:linear-gradient(135deg,#34A853,#0F9D58);}
+.pub-step .store-badge.apple{background:linear-gradient(135deg,#555,#111);}
+
+/* ── MCQ ── */
+.mcq-block{margin-bottom:1.4rem;}
+.mcq-q{font-size:14px;font-weight:600;margin-bottom:.75rem;line-height:1.5;}
+.qnum{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;border-radius:50%;width:24px;height:24px;font-size:11.5px;font-weight:700;margin-right:7px;}
+.mcq-options{display:grid;gap:7px;}
+.mcq-opt{background:#f7f8fa;border:2px solid #e5e7eb;border-radius:10px;padding:10px 13px;font-size:13px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:9px;line-height:1.5;}
+.mcq-opt:hover{border-color:var(--teal);background:#E0F7FA;}
+.mcq-opt.correct{background:#EAF3DE;border-color:var(--green);color:#27500A;}
+.mcq-opt.wrong{background:#FDEDEB;border-color:#E8A48B;color:#4A1B0C;}
+.mcq-opt.correct::before{content:'✓';font-weight:800;color:var(--green);}
+.mcq-opt.wrong::before{content:'✗';font-weight:800;color:#C0392B;}
+.opt-l{width:23px;height:23px;border-radius:50%;background:#e2e5ea;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+
+/* ── GAP FILL ── */
+.gap-p{font-size:14px;line-height:2.9;margin-bottom:.5rem;}
+.gap-input{border:none;border-bottom:2.5px solid var(--teal);background:transparent;width:130px;text-align:center;font-size:13px;outline:none;color:var(--teal);font-weight:600;padding:0 4px;font-family:var(--font-mono);}
+.gap-input.kc-correct{border-color:var(--green);color:var(--green);background:#EAF3DE;border-radius:4px;}
+.gap-input.kc-wrong{border-color:#C0392B;color:#C0392B;background:#FDEDEB;border-radius:4px;}
+.wordbank{font-size:12px;color:#777;font-style:italic;background:#f4f4f6;padding:5px 10px;border-radius:7px;margin-bottom:8px;line-height:1.6;}
+
+/* ── KC ── */
+.kc-section{background:white;border:2px solid var(--teal);border-radius:var(--r);padding:1.4rem;margin-bottom:1.2rem;}
+.kc-header{display:flex;align-items:center;gap:9px;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:2px solid #E0F7FA;flex-wrap:wrap;}
+.kc-badge{background:linear-gradient(135deg,var(--teal),var(--blue));color:white;border-radius:9px;padding:6px 14px;font-size:13px;font-weight:700;}
+
+/* ── EXAM ── */
+.exam-section{background:white;border:2px solid var(--blue);border-radius:var(--r);padding:1.5rem;margin-bottom:1.2rem;}
+.exam-header{display:flex;align-items:center;gap:9px;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:2px solid #e8e8e8;flex-wrap:wrap;}
+.exam-badge{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;border-radius:9px;padding:6px 14px;font-size:13px;font-weight:700;}
+.exam-marks{margin-left:auto;background:#FAEEDA;color:#633806;border-radius:9px;padding:5px 12px;font-size:13px;font-weight:700;}
+.exam-context{background:#f8f9fa;border-radius:10px;padding:.9rem 1rem;margin-bottom:.9rem;font-size:13.5px;line-height:1.7;}
+.exam-q{font-size:14px;font-weight:600;margin:11px 0 7px;line-height:1.5;}
+.exam-qnum{display:inline-flex;align-items:center;justify-content:center;background:var(--blue);color:white;border-radius:50%;width:22px;height:22px;font-size:11px;font-weight:700;margin-right:7px;}
+.answer-input{width:100%;border:1.5px solid #dce0e8;border-radius:10px;padding:9px 12px;font-size:13px;background:#fafbfc;color:#333;font-family:var(--font-sans);resize:vertical;min-height:65px;outline:none;transition:border-color .2s;}
+.answer-input:focus{border-color:var(--teal);background:white;box-shadow:0 0 0 3px rgba(8,145,178,.08);}
+.answer-input:disabled{background:#f0f0f0;color:#666;border-color:#ddd;cursor:not-allowed;}
+.answer-input.code-ans{font-family:var(--font-mono);font-size:12.5px;}
+.answer-line{width:100%;border:none;border-bottom:2px solid #dce0e8;background:transparent;padding:5px 2px;font-size:13px;color:#333;outline:none;margin-bottom:7px;}
+.answer-line:focus{border-color:var(--teal);}
+.answer-line:disabled{color:#666;border-color:#ddd;cursor:not-allowed;}
+.mark-scheme{background:#EAF3DE;border:1.5px solid #7DC55A;border-radius:11px;padding:1rem;margin-top:.8rem;display:none;}
+.mark-scheme h5{color:var(--green);font-size:13px;font-weight:700;margin-bottom:8px;}
+.mark-scheme ul{list-style:none;}
+.mark-scheme ul li{font-size:12.5px;color:#27500A;padding:3px 0 3px 16px;position:relative;line-height:1.65;}
+.mark-scheme ul li::before{content:'✓';position:absolute;left:0;color:var(--green);font-weight:700;}
+.mark-scheme .tip{background:#FFF8E6;border:1px solid #EF9F27;border-radius:8px;padding:7px 11px;margin-top:8px;font-size:12px;color:#412402;}
+.show-ms-btn{background:var(--green);color:white;border:none;border-radius:9px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;margin-top:9px;transition:all .2s;}
+.show-ms-btn:hover{background:#0F6E56;transform:translateY(-1px);}
+.check-btn{background:linear-gradient(135deg,var(--teal),var(--blue));color:white;border:none;border-radius:10px;padding:10px 24px;font-size:14px;font-weight:700;cursor:pointer;margin-top:9px;box-shadow:0 4px 12px rgba(8,145,178,.3);transition:all .2s;}
+.check-btn:hover{transform:translateY(-1px);}
+.feedback{font-size:13px;margin-top:8px;padding:8px 12px;border-radius:9px;display:none;}
+.feedback.correct{background:#EAF3DE;color:#27500A;border:1px solid #7DC55A;}
+.feedback.wrong{background:#FDEDEB;color:#4A1B0C;border:1px solid #E8A48B;}
+
+/* ── WORKSHEET ── */
+.ws-section{background:white;border:1px solid #e5e7eb;border-radius:var(--r);padding:1.4rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.ws-title{font-size:15.5px;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.diff-badge{font-size:10.5px;padding:3px 10px;border-radius:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.diff-badge.easy{background:#EAF3DE;color:#27500A;}
+.diff-badge.medium{background:#FAEEDA;color:#633806;}
+.diff-badge.hard{background:#FDEDEB;color:#4A1B0C;}
+.diff-badge.ext{background:#EEEDFE;color:#26215C;}
+.task{margin-bottom:1.1rem;padding-bottom:1.1rem;border-bottom:1px dashed #e5e7eb;}
+.task:last-child{border-bottom:none;padding-bottom:0;}
+.task-q{font-size:14px;font-weight:600;margin-bottom:5px;line-height:1.5;}
+.task-hint{font-size:12px;color:#777;font-style:italic;background:#f7f8fa;padding:5px 10px;border-radius:7px;margin-bottom:7px;}
+
+/* ── TF QUIZ ── */
+.tf-scoreboard{background:linear-gradient(135deg,#E0F7FA,#B2EBF2);border:2px solid #80DEEA;border-radius:var(--r);padding:1.2rem;margin-bottom:1.2rem;display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+.tf-score-item .tf-num-big{font-size:32px;font-weight:800;color:var(--teal);}
+.tf-score-item .tf-lbl{font-size:11px;color:#555;font-weight:600;}
+.tf-bar-wrap{flex:1;min-width:100px;}
+.tf-bar-bg{background:#ccc;border-radius:10px;height:10px;overflow:hidden;}
+.tf-bar{height:10px;border-radius:10px;width:0%;transition:width .5s,background .4s;}
+.tf-card{background:white;border:2px solid #e5e7eb;border-radius:var(--r);padding:1.1rem 1.2rem;margin-bottom:9px;display:flex;gap:12px;align-items:flex-start;transition:all .3s;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.tf-num{background:linear-gradient(135deg,var(--teal),var(--blue));color:white;border-radius:8px;min-width:31px;height:31px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;flex-shrink:0;}
+.tf-body{flex:1;}
+.tf-q{font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:9px;line-height:1.6;}
+.tf-btns{display:flex;gap:7px;}
+.tf-btn{border:none;border-radius:9px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;}
+.tf-true{background:#EAF3DE;color:#27500A;}
+.tf-true:hover:not(:disabled){background:var(--green);color:white;transform:translateY(-1px);}
+.tf-false{background:#FDEDEB;color:#4A1B0C;}
+.tf-false:hover:not(:disabled){background:#C0392B;color:white;transform:translateY(-1px);}
+.tf-btn:disabled{cursor:not-allowed;}
+.tf-fb{font-size:13px;margin-top:7px;padding:7px 10px;border-radius:8px;line-height:1.5;}
+.tf-fb.correct{background:#EAF3DE;color:#27500A;border:1px solid #7DC55A;}
+.tf-fb.wrong{background:#FDEDEB;color:#4A1B0C;border:1px solid #E8A48B;}
+.reset-btn{background:linear-gradient(135deg,var(--teal),var(--blue));color:white;border:none;border-radius:10px;padding:9px 22px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.reset-btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(8,145,178,.4);}
+
+/* ── UI MOCKUP ELEMENTS ── */
+.ui-btn{display:inline-block;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;border-radius:8px;padding:7px 16px;font-size:12px;font-weight:600;margin:3px;cursor:default;}
+.ui-input{display:block;width:100%;border:1.5px solid #ccc;border-radius:6px;padding:6px 10px;font-size:12px;color:#333;background:white;margin:4px 0;}
+.ui-label{font-size:11px;color:#666;font-weight:600;display:block;margin-bottom:2px;}
+.ui-text{font-size:12px;color:#333;padding:4px 0;}
+.ui-img{background:linear-gradient(135deg,#e0e7ff,#c7d2fe);border-radius:6px;height:50px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#4338CA;font-weight:600;margin:4px 0;}
+.ui-checkbox{display:flex;align-items:center;gap:5px;font-size:12px;color:#333;margin:3px 0;}
+.ui-checkbox::before{content:'☐';font-size:14px;}
+
+@media(max-width:650px){
+  .compare-2,.compare-3{grid-template-columns:1fr;}
+  .phone-row{flex-direction:column;}
+  .hero h1{font-size:22px;}
+  .comp-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-phone">📱</div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Computer Science · Grade 11 · Unit 11.5.4</div>
+    <h1>📱 <em>Mobile App Development</em></h1>
+    <p>Design beautiful interfaces, write event-driven code with conditions and loops, harness smartphone sensors, and publish your app to the world — from concept to app store.</p>
+    <div class="hero-tags">
+      <span class="htag">🖼️ 11.5.4.1 Interface Design</span>
+      <span class="htag">⚙️ 11.5.4.2 Component Properties</span>
+      <span class="htag">🔀 11.5.4.3 Conditionals</span>
+      <span class="htag">🔄 11.5.4.4 Loops</span>
+      <span class="htag">📡 11.5.4.5 Smartphone Capabilities</span>
+      <span class="htag">🌐 11.5.4.6 Publishing</span>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn" onclick="window.location.href='index.html'" style="background: #185FA5; color: white; border: none;">🏠 Dashboard</button>
+  <button class="nav-btn" onclick="window.location.href='pseudocode_guide.html'" style="background: #0A4C7A; color: white; border: none;">📜 Pseudocode</button>
+  <button class="nav-btn active" onclick="show('lo1',this)">🖼️ LO1 — Interface</button>
+  <button class="nav-btn" onclick="show('ws1',this)">📄 WS1</button>
+  <button class="nav-btn" onclick="show('lo2',this)">⚙️ LO2 — Properties</button>
+  <button class="nav-btn" onclick="show('ws2',this)">📄 WS2</button>
+  <button class="nav-btn" onclick="show('lo3',this)">🔀 LO3 — Conditionals</button>
+  <button class="nav-btn" onclick="show('ws3',this)">📄 WS3</button>
+  <button class="nav-btn" onclick="show('lo4',this)">🔄 LO4 — Loops</button>
+  <button class="nav-btn" onclick="show('ws4',this)">📄 WS4</button>
+  <button class="nav-btn" onclick="show('lo5',this)">📡 LO5 — Sensors</button>
+  <button class="nav-btn" onclick="show('ws5',this)">📄 WS5</button>
+  <button class="nav-btn" onclick="show('lo6',this)">🌐 LO6 — Publishing</button>
+  <button class="nav-btn" onclick="show('ws6',this)">📄 WS6</button>
+  <button class="nav-btn" onclick="show('tf_sec',this)">✅ Quiz</button>
+</div>
+
+<!-- ════════════════════════════════════════
+     LO1 — INTERFACE DESIGN
+════════════════════════════════════════ -->
+<div class="section active" id="lo1">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge b1">LO 1</div><div class="lo-code">11.5.4.1</div></div>
+    <div class="lo-title"><h2>Create a Mobile Application Interface Using an App Designer</h2><p>Understanding UI components, screen layout, and the visual design process</p></div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Explain what an application designer (visual IDE) is and how it works</li>
+    <li>Identify and describe common UI components: Button, Label, TextBox, Image, CheckBox, ListBox, etc.</li>
+    <li>Understand screen layout principles for mobile interfaces</li>
+    <li>Design a mobile UI wireframe with appropriate components</li>
+    <li>Know the relationship between visual design and event-driven code</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="ic">📱</span>What is a Mobile Application Designer?</h3>
+    <p class="theory-p">A <span class="key-term">mobile application designer</span> (also called a <span class="key-term g">visual IDE</span>) is a development environment that lets you <strong>drag and drop components</strong> onto a virtual phone screen to build the app's user interface. Instead of writing layout code by hand, you visually place buttons, text fields, and images exactly where you want them.</p>
+    <p class="theory-p">Popular examples include <strong>MIT App Inventor</strong> (Android), <strong>Thunkable</strong>, <strong>Android Studio</strong> (XML layout editor), and <strong>Xcode Interface Builder</strong> (iOS). These tools use a <span class="key-term">two-part structure</span>: the <strong>Design view</strong> (drag-and-drop layout) and the <strong>Blocks/Code view</strong> (writing the logic that makes components respond).</p>
+
+    <div class="callout info"><div class="cl">📋 The Two-Part Development Process</div>
+    <strong>Step 1 — Design:</strong> Drag components onto the screen, arrange them, set visual properties (colour, size, text)<br>
+    <strong>Step 2 — Code:</strong> Write event handlers so components respond when the user interacts with them (taps a button, types text, etc.)<br><br>
+    These two views are always linked: every component you place in Design view automatically becomes available by name in Code view.</div>
+
+    <div class="callout tip"><div class="cl">💡 Event-Driven Programming</div>
+    Mobile apps use <span class="key-term">event-driven programming</span> — code only runs when an <em>event</em> occurs (a button tap, screen touch, sensor reading, timer tick). You write <em>event handlers</em> that say "when THIS happens, do THAT." Nothing runs automatically — it waits for user interaction.</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="ic">🧩</span>Core UI Components — The Building Blocks</h3>
+    <p class="theory-p">A <span class="key-term">component</span> (also called a <span class="key-term">widget</span> or <span class="key-term">control</span>) is a pre-built visual element you place on the screen. Each component has a specific purpose, a set of <strong>properties</strong> (appearance), and <strong>events</strong> (what happens when the user interacts with it).</p>
+
+    <div class="comp-grid">
+      <div class="comp-card"><div class="comp-icon">🔘</div><div class="comp-name">Button</div><div class="comp-desc">Tappable element that triggers an action. Most common interactive component.</div></div>
+      <div class="comp-card"><div class="comp-icon">🏷️</div><div class="comp-name">Label</div><div class="comp-desc">Displays non-editable text. Used for titles, instructions, output values.</div></div>
+      <div class="comp-card"><div class="comp-icon">✏️</div><div class="comp-name">TextBox / EditText</div><div class="comp-desc">Input field where the user types text. Can be single-line or multi-line.</div></div>
+      <div class="comp-card"><div class="comp-icon">🖼️</div><div class="comp-name">Image</div><div class="comp-desc">Displays a picture or graphic. Can be tapped like a button.</div></div>
+      <div class="comp-card"><div class="comp-icon">☑️</div><div class="comp-name">CheckBox</div><div class="comp-desc">Toggle for yes/no or true/false choices. Has a checked/unchecked state.</div></div>
+      <div class="comp-card"><div class="comp-icon">🔵</div><div class="comp-name">RadioButton</div><div class="comp-desc">Select ONE option from a group. Radio buttons are mutually exclusive.</div></div>
+      <div class="comp-card"><div class="comp-icon">📋</div><div class="comp-name">ListBox / Spinner</div><div class="comp-desc">Dropdown or scrollable list for selecting from multiple options.</div></div>
+      <div class="comp-card"><div class="comp-icon">🎚️</div><div class="comp-name">Slider / SeekBar</div><div class="comp-desc">Draggable control for selecting a value in a range (e.g. 0–100).</div></div>
+      <div class="comp-card"><div class="comp-icon">📦</div><div class="comp-name">Layout Container</div><div class="comp-desc">Invisible container (HorizontalLayout, VerticalLayout, Table) that organises other components.</div></div>
+      <div class="comp-card"><div class="comp-icon">⏱️</div><div class="comp-name">Timer / Clock</div><div class="comp-desc">Non-visual. Fires an event at regular intervals — used for animations, countdowns.</div></div>
+      <div class="comp-card"><div class="comp-icon">🌐</div><div class="comp-name">WebViewer</div><div class="comp-desc">Displays a web page or HTML content inside the app.</div></div>
+      <div class="comp-card"><div class="comp-icon">🗺️</div><div class="comp-name">Map</div><div class="comp-desc">Embeds a map view (Google Maps, OpenStreetMap) with location markers.</div></div>
+    </div>
+
+    <div class="callout warn"><div class="cl">⚠️ Visible vs Non-Visible Components</div>
+    Components are either <strong>visible</strong> (appear on screen: Button, Label, TextBox) or <strong>non-visible</strong> (work in background: Timer, Accelerometer, GPS, Camera). Non-visible components appear in a separate tray below the screen in most designers.</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="ic">🎨</span>Screen Layout Principles</h3>
+    <p class="theory-p">Good mobile UI design follows key principles that make apps intuitive and easy to use. Unlike desktop apps, mobile screens are small, users interact with thumbs, and screens rotate between portrait and landscape.</p>
+
+    <div class="compare-2">
+      <div class="cbox teal-box"><h4>✅ Good Layout Principles</h4><ul>
+        <li>Large enough tap targets (≥ 44px) for fingers</li>
+        <li>Clear visual hierarchy — most important first</li>
+        <li>Consistent spacing and alignment</li>
+        <li>Readable font size (≥ 14sp on Android)</li>
+        <li>High contrast text vs background</li>
+        <li>Labels tell users what to do next</li>
+        <li>One primary action per screen</li>
+      </ul></div>
+      <div class="cbox blue-box"><h4>🔵 Layout Container Types</h4><ul>
+        <li><strong>VerticalLayout</strong> — stacks components top to bottom</li>
+        <li><strong>HorizontalLayout</strong> — places components side by side</li>
+        <li><strong>TableLayout</strong> — grid of rows and columns</li>
+        <li><strong>ScrollView</strong> — allows scrolling when content overflows</li>
+        <li>Containers can be nested inside each other</li>
+      </ul></div>
+    </div>
+
+    <!-- Phone mockup example -->
+    <div class="phone-row">
+      <div>
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="phone-notch"></div>
+            <div class="phone-body">
+              <div style="font-size:13px;font-weight:700;text-align:center;margin-bottom:8px;color:#111;">Grade Calculator</div>
+              <div class="ui-label">Enter your score (0–100):</div>
+              <div class="ui-input" style="pointer-events:none;">85</div>
+              <div class="ui-label">Maximum marks:</div>
+              <div class="ui-input" style="pointer-events:none;">100</div>
+              <div style="text-align:center;margin:8px 0;"><div class="ui-btn">Calculate Grade</div></div>
+              <div class="ui-text" style="text-align:center;font-weight:600;color:var(--green);">Grade: A (85%)</div>
+            </div>
+          </div>
+          <div class="ph-label">Grade Calculator App</div>
+        </div>
+      </div>
+      <div class="phone-desc">
+        <p class="theory-p"><strong>Reading the design:</strong> This screen has a <strong>VerticalLayout</strong> containing two pairs of Label+TextBox for input, a centred Button, and a Label for output. The layout flows top-to-bottom logically — input at top, action in middle, result at bottom.</p>
+        <p class="theory-p">Each component has been given a meaningful <strong>name</strong> in the designer (e.g. <code>txtScore</code>, <code>txtMax</code>, <code>btnCalculate</code>, <code>lblResult</code>). These names are used in the code to access the component's properties and handle its events.</p>
+        <div class="callout teal-c"><div class="cl">💡 Naming Convention</div>Use a prefix to identify the component type: <code>btn</code> for Button, <code>lbl</code> for Label, <code>txt</code> for TextBox, <code>img</code> for Image, <code>chk</code> for CheckBox, <code>lst</code> for ListBox. This makes code much easier to read.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Interface Design</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>What does drag-and-drop in an app designer create?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','i1')"><span class="opt-l">A</span>Machine code instructions</div>
+        <div class="mcq-opt" onclick="mc(this,'c','i1')"><span class="opt-l">B</span>The visual user interface — placing components on the screen with initial properties</div>
+        <div class="mcq-opt" onclick="mc(this,'w','i1')"><span class="opt-l">C</span>The event-handling logic and conditions</div>
+        <div class="mcq-opt" onclick="mc(this,'w','i1')"><span class="opt-l">D</span>The app's database and data storage</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Which component would you use to let the user type their name?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','i2')"><span class="opt-l">A</span>Label — displays non-editable text</div>
+        <div class="mcq-opt" onclick="mc(this,'c','i2')"><span class="opt-l">B</span>TextBox / EditText — an input field the user can type into</div>
+        <div class="mcq-opt" onclick="mc(this,'w','i2')"><span class="opt-l">C</span>Button — triggers an action</div>
+        <div class="mcq-opt" onclick="mc(this,'w','i2')"><span class="opt-l">D</span>CheckBox — for true/false selection</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>A Timer component is an example of a:</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','i3')"><span class="opt-l">A</span>Visible component — it displays on screen</div>
+        <div class="mcq-opt" onclick="mc(this,'c','i3')"><span class="opt-l">B</span>Non-visible component — it works in the background without appearing on screen</div>
+        <div class="mcq-opt" onclick="mc(this,'w','i3')"><span class="opt-l">C</span>Layout container — it organises other components</div>
+        <div class="mcq-opt" onclick="mc(this,'w','i3')"><span class="opt-l">D</span>Input component — it accepts user data</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">4</span>What is event-driven programming in the context of mobile apps?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','i4')"><span class="opt-l">A</span>Code that runs continuously in a loop from start to finish</div>
+        <div class="mcq-opt" onclick="mc(this,'c','i4')"><span class="opt-l">B</span>Code that only executes in response to user interactions or system events (like a button tap)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','i4')"><span class="opt-l">C</span>Code that only handles calendar and time events</div>
+        <div class="mcq-opt" onclick="mc(this,'w','i4')"><span class="opt-l">D</span>Code written before the interface is designed</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 1 — Interface Design</span><span class="exam-marks">10 marks</span></div>
+    <div class="exam-context">A student is designing a mobile "BMI Calculator" app. The app needs to: accept the user's weight (kg) and height (m), calculate BMI = weight / height², display the result and a category (Underweight/Normal/Overweight/Obese), and have a Clear button to reset all fields.</div>
+    <div class="exam-q"><span class="exam-qnum">a</span>List all the UI components needed for this app and give a suitable name for each one using naming conventions. [4]</div>
+    <textarea class="answer-input" style="min-height:130px;" placeholder="Component | Type | Name&#10;Weight input | TextBox | txtWeight&#10;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Describe what VerticalLayout and HorizontalLayout are used for and suggest which layout structure to use for this app. [3]</div>
+    <textarea class="answer-input" placeholder="VerticalLayout: ... HorizontalLayout: ... Suggested structure: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Explain the difference between a visible and non-visible component and give one example of each. [2]</div>
+    <textarea class="answer-input" placeholder="Visible: ... Example: ... Non-visible: ... Example: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>State why components in an app designer should be given meaningful names. [1]</div>
+    <textarea class="answer-input" style="min-height:50px;" placeholder="..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Label for weight prompt (lblWeightPrompt/lblWeight); TextBox for weight input (txtWeight) [1]; Label for height prompt; TextBox for height (txtHeight) [1]; Button to calculate (btnCalculate) [1]; Label to display BMI result (lblResult); Label for category (lblCategory); Button to clear (btnClear) [1] — accept any sensible names following prefix convention</li>
+      <li>(b) VerticalLayout stacks components top-to-bottom [1]; HorizontalLayout places components side by side (good for label+input pairs or two buttons side by side) [1]; Suggested: outer VerticalLayout for overall flow, inner HorizontalLayouts for label/input pairs, HorizontalLayout for two buttons at bottom [1]</li>
+      <li>(c) Visible: appears on screen and user can see/interact with it — e.g. Button, Label [1]; Non-visible: works in background, no visual presence on screen — e.g. Timer, AccelerometerSensor, LocationSensor [1]</li>
+      <li>(d) Meaningful names make the code readable — you immediately know what each component does when you see it in the code; generic names like Button1 or Label3 give no information about purpose [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ════════════════════════ WS1 ════════════════════════ -->
+<div class="section" id="ws1">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge b1">WS 1</div></div>
+    <div class="lo-title"><h2>Worksheet — Interface Design Practice</h2></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Component Identification <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1a. Match each description to the correct component type.</div>
+      <p style="font-size:13.5px;margin:6px 0;">i) "Displays the result '85 — Grade A'" — non-editable → <input type="text" class="answer-line" placeholder="Component:"></p>
+      <p style="font-size:13.5px;margin:6px 0;">ii) "User taps this to submit their answer" → <input type="text" class="answer-line" placeholder="Component:"></p>
+      <p style="font-size:13.5px;margin:6px 0;">iii) "User types their age: 17" → <input type="text" class="answer-line" placeholder="Component:"></p>
+      <p style="font-size:13.5px;margin:6px 0;">iv) "User selects their country from a list" → <input type="text" class="answer-line" placeholder="Component:"></p>
+      <p style="font-size:13.5px;margin:6px 0;">v) "Fires every 1000ms to update a countdown timer" → <input type="text" class="answer-line" placeholder="Component:"></p>
+    </div>
+    <div class="task">
+      <div class="task-q">1b. Apply naming convention prefixes. For each component below, suggest a meaningful name:</div>
+      <p style="font-size:13.5px;margin:5px 0;">Button to calculate total → <input type="text" class="answer-line" placeholder="btn..."></p>
+      <p style="font-size:13.5px;margin:5px 0;">TextBox for entering a password → <input type="text" class="answer-line" placeholder="txt..."></p>
+      <p style="font-size:13.5px;margin:5px 0;">Label showing the current score → <input type="text" class="answer-line" placeholder="lbl..."></p>
+      <p style="font-size:13.5px;margin:5px 0;">Image showing the user's profile picture → <input type="text" class="answer-line" placeholder="img..."></p>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>1a i) Label [1]; ii) Button [1]; iii) TextBox/EditText [1]; iv) ListBox/Spinner [1]; v) Timer/Clock [1]</li>
+      <li>1b: btnCalculateTotal or btnCalcTotal [1]; txtPassword [1]; lblScore or lblCurrentScore [1]; imgProfilePicture or imgProfile [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Design a UI Wireframe <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. Design a mobile app called "Quiz App" that: shows a question, gives 4 answer buttons (A, B, C, D), shows the user's score, and has a Next Question button. Draw a wireframe (text-based ASCII sketch is fine) and list every component with its type and name.</div>
+      <div class="task-hint">Think about layout order: title at top, question below, 4 answer buttons, score label, next button at bottom.</div>
+      <textarea class="answer-input code-ans" style="min-height:260px;" placeholder="WIREFRAME (ASCII sketch):&#10;┌─────────────────────┐&#10;│    Quiz App         │  ← lblTitle (Label)&#10;│                     │&#10;│ Q: What is 2+2?     │  ← lblQuestion (Label)&#10;│                     │&#10;│ [A: 3] [B: 4]       │  ← btnA, btnB (Buttons in HLayout)&#10;│ [C: 5] [D: 6]       │  ← btnC, btnD (Buttons in HLayout)&#10;│                     │&#10;│ Score: 3/10         │  ← lblScore (Label)&#10;│     [Next →]        │  ← btnNext (Button)&#10;└─────────────────────┘&#10;&#10;COMPONENT LIST:&#10;..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Title label at top (lblTitle) [½]; Question label (lblQuestion) [½]; 4 answer buttons with labels A–D (btnA/btnB/btnC/btnD or btnAnswer1–4) [2]; Score label (lblScore) [½]; Next Question button (btnNext) [½]; Reasonable layout structure described (VerticalLayout outer, HorizontalLayouts for button pairs) [1]; Consistent naming convention used [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — Layout Analysis <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">3. A student places ALL components in a single VerticalLayout with no nested layouts. The app has a title, three input fields each with a label, two buttons side by side, and a result label. Describe TWO problems this causes and explain how to fix each using nested layouts.</div>
+      <textarea class="answer-input" style="min-height:160px;" placeholder="Problem 1: ... Fix: ...&#10;Problem 2: ... Fix: ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Problem 1: The two buttons will be stacked vertically (one above the other) instead of side by side [1]; Fix: place both buttons inside a HorizontalLayout — the HorizontalLayout itself goes inside the main VerticalLayout [1]</li>
+      <li>Problem 2: Each label and its corresponding input field will be separated with no visual association — hard to see which label belongs to which input [1]; Fix: place each label+textbox pair inside their own HorizontalLayout or use consistent spacing/alignment [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ════════════════════════
+     LO2 — COMPONENT PROPERTIES
+════════════════════════ -->
+<div class="section" id="lo2">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge b2">LO 2</div><div class="lo-code">11.5.4.2</div></div>
+    <div class="lo-title"><h2>Edit Properties of Components in Program Code</h2><p>Changing appearance and behaviour at runtime through code</p></div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Understand the difference between design-time and runtime property changes</li>
+    <li>Read and write component properties using dot notation</li>
+    <li>Change common properties: Text, BackgroundColor, Visible, Enabled, TextColor, FontSize</li>
+    <li>Read user input from TextBox components</li>
+    <li>Display dynamic output by changing Label text</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="ic">⚙️</span>Properties — What They Are and How to Change Them</h3>
+    <p class="theory-p">Every component has <span class="key-term">properties</span> — characteristics that define its appearance and behaviour. Properties can be set in two ways: at <span class="key-term g">design time</span> (in the visual designer before the app runs) or at <span class="key-term o">runtime</span> (in code while the app is running). Runtime changes make the app dynamic and interactive.</p>
+    <p class="theory-p">In code, properties are accessed using <span class="key-term">dot notation</span>: <code>ComponentName.PropertyName</code>. To read a value: use it in an expression. To write a value: assign to it with <code>=</code> or <code>←</code>.</p>
+
+    <div class="callout info"><div class="cl">📋 Dot Notation Syntax</div>
+    <strong>Read:</strong> <code>variableName = ComponentName.PropertyName</code><br>
+    <strong>Write:</strong> <code>ComponentName.PropertyName = newValue</code><br><br>
+    Examples: <code>lblResult.Text = "Grade A"</code> &nbsp;&nbsp; <code>btnSubmit.Enabled = false</code> &nbsp;&nbsp; <code>score = txtScore.Text</code></div>
+
+    <table class="prop-table">
+      <tr><th>Component</th><th>Property</th><th>Type</th><th>What it controls</th><th>Example</th></tr>
+      <tr><td>Label</td><td class="prop-name">.Text</td><td>String</td><td>The text displayed on the label</td><td class="prop-val">lblResult.Text = "Pass"</td></tr>
+      <tr><td>Label</td><td class="prop-name">.TextColor</td><td>Color</td><td>The colour of the text</td><td class="prop-val">lblResult.TextColor = Color.Green</td></tr>
+      <tr><td>Label</td><td class="prop-name">.FontSize</td><td>Number</td><td>Text size in points/sp</td><td class="prop-val">lblTitle.FontSize = 24</td></tr>
+      <tr><td>Label</td><td class="prop-name">.Visible</td><td>Boolean</td><td>Whether component shows on screen</td><td class="prop-val">lblError.Visible = false</td></tr>
+      <tr><td>Button</td><td class="prop-name">.Text</td><td>String</td><td>The label shown on the button</td><td class="prop-val">btnPlay.Text = "Pause"</td></tr>
+      <tr><td>Button</td><td class="prop-name">.Enabled</td><td>Boolean</td><td>Whether button can be tapped (grey if false)</td><td class="prop-val">btnSubmit.Enabled = false</td></tr>
+      <tr><td>Button</td><td class="prop-name">.BackgroundColor</td><td>Color</td><td>The fill colour of the button</td><td class="prop-val">btnCorrect.BackgroundColor = Color.Green</td></tr>
+      <tr><td>TextBox</td><td class="prop-name">.Text</td><td>String</td><td>The text currently in the input field</td><td class="prop-val">name = txtName.Text</td></tr>
+      <tr><td>TextBox</td><td class="prop-name">.Hint</td><td>String</td><td>Grey placeholder text shown when empty</td><td class="prop-val">txtAge.Hint = "Enter age"</td></tr>
+      <tr><td>Image</td><td class="prop-name">.Picture</td><td>String</td><td>The image file to display</td><td class="prop-val">imgAvatar.Picture = "cat.png"</td></tr>
+      <tr><td>CheckBox</td><td class="prop-name">.Checked</td><td>Boolean</td><td>Whether the checkbox is ticked</td><td class="prop-val">agree = chkTerms.Checked</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3><span class="ic">💻</span>Reading Input and Displaying Output</h3>
+    <p class="theory-p">The most common pattern in any mobile app is: <strong>read input → process → display output</strong>. Inputs come from TextBox components (<code>.Text</code> property), processing happens in your code, and output goes back to Label components (<code>.Text</code> property).</p>
+
+    <div class="callout warn"><div class="cl">⚠️ Type Conversion — Critical!</div>
+    <code>TextBox.Text</code> always returns a <strong>String</strong> — even if the user typed "42". You cannot do arithmetic on strings. You MUST convert to a number first using a conversion function:<br>
+    <code>number(txtAge.Text)</code> → converts "42" to integer 42<br>
+    <code>str(result)</code> → converts number 42 back to string "42" for display</div>
+
+<pre><span class="cm">// App Inventor / Thunkable style pseudocode</span>
+<span class="cm">// Event: when btnCalculate is clicked</span>
+<span class="fn">WHEN</span> btnCalculate.Click
+    <span class="cm">// Read inputs (convert from string to number)</span>
+    score  ← <span class="fn">number</span>(txtScore.Text)
+    total  ← <span class="fn">number</span>(txtTotal.Text)
+    
+    <span class="cm">// Validate inputs</span>
+    <span class="kw">IF</span> total = <span class="num">0</span>
+        <span class="kw">THEN</span>
+            lblResult.Text      ← <span class="str">"Error: total cannot be zero"</span>
+            lblResult.TextColor ← Color.Red
+    <span class="kw">ELSE</span>
+        percent ← (score / total) * <span class="num">100</span>
+        <span class="cm">// Display result</span>
+        lblResult.Text      ← <span class="fn">str</span>(percent) + <span class="str">"%"</span>
+        lblResult.TextColor ← Color.Green
+    <span class="kw">ENDIF</span>
+<span class="fn">END</span></pre>
+
+    <div class="callout success"><div class="cl">✅ Common Runtime Property Patterns</div>
+    <strong>Show/hide an error message:</strong> <code>lblError.Visible = true/false</code><br>
+    <strong>Disable button after click:</strong> <code>btnSubmit.Enabled = false</code> (prevents double submission)<br>
+    <strong>Change button text dynamically:</strong> <code>btnPlay.Text = "Pause"</code> (toggle button)<br>
+    <strong>Clear a text field:</strong> <code>txtInput.Text = ""</code><br>
+    <strong>Highlight an answer:</strong> <code>btnWrong.BackgroundColor = Color.Red</code></div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Properties</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>What does <code>lblScore.Text = str(points)</code> do?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','p1')"><span class="opt-l">A</span>Reads the score from the label</div>
+        <div class="mcq-opt" onclick="mc(this,'c','p1')"><span class="opt-l">B</span>Converts the number 'points' to a string and displays it on the label lblScore</div>
+        <div class="mcq-opt" onclick="mc(this,'w','p1')"><span class="opt-l">C</span>Sets the font size of the score label</div>
+        <div class="mcq-opt" onclick="mc(this,'w','p1')"><span class="opt-l">D</span>Creates a new label called score</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Why must TextBox.Text be converted before arithmetic?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','p2')"><span class="opt-l">A</span>TextBox only stores integers, not decimals</div>
+        <div class="mcq-opt" onclick="mc(this,'c','p2')"><span class="opt-l">B</span>TextBox.Text always returns a String — you cannot perform arithmetic on strings without converting to a number type first</div>
+        <div class="mcq-opt" onclick="mc(this,'w','p2')"><span class="opt-l">C</span>The phone cannot read TextBox values directly</div>
+        <div class="mcq-opt" onclick="mc(this,'w','p2')"><span class="opt-l">D</span>It is a style preference, not a requirement</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>Which property would you change to make a Label invisible without removing it from the layout?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','p3')"><span class="opt-l">A</span>.Text = ""</div>
+        <div class="mcq-opt" onclick="mc(this,'c','p3')"><span class="opt-l">B</span>.Visible = false</div>
+        <div class="mcq-opt" onclick="mc(this,'w','p3')"><span class="opt-l">C</span>.Enabled = false</div>
+        <div class="mcq-opt" onclick="mc(this,'w','p3')"><span class="opt-l">D</span>.BackgroundColor = Color.White</div>
+      </div>
+    </div>
+    <div class="gap-task">
+      <p class="gap-p">Properties are accessed using <input class="gap-input" id="g_p1"> notation (e.g. Button1.Text). <code>TextBox.Text</code> returns a <input class="gap-input" id="g_p2"> value. To display a number in a Label, convert it using <input class="gap-input" id="g_p3">. Setting <code>.Enabled = false</code> makes a button <input class="gap-input" id="g_p4">. The property that controls whether a component appears on screen is <input class="gap-input" id="g_p5">.</p>
+      <div class="wordbank">Word bank: <em>dot / string / str() / untappable / .Visible</em></div>
+      <button class="check-btn" onclick="checkGaps(['g_p1','g_p2','g_p3','g_p4','g_p5'],['dot','string','str()','untappable','.visible'],'fb_p1')">✓ Check</button>
+      <div class="feedback" id="fb_p1"></div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Properties</span><span class="exam-marks">9 marks</span></div>
+    <div class="exam-context">A temperature converter app has: <code>txtCelsius</code> (TextBox), <code>btnConvert</code> (Button), <code>lblResult</code> (Label), <code>lblError</code> (Label, initially invisible). Formula: F = (C × 9/5) + 32</div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Write the code for when btnConvert is clicked. It should: read the Celsius value, convert it, display "X°C = Y°F" in lblResult. [4]</div>
+    <textarea class="answer-input code-ans" style="min-height:130px;" placeholder="WHEN btnConvert.Click&#10;    celsius ← number(txtCelsius.Text)&#10;    ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Add validation: if txtCelsius is empty, show lblError with text "Please enter a temperature" and hide lblResult. [3]</div>
+    <textarea class="answer-input code-ans" style="min-height:110px;" placeholder="WHEN btnConvert.Click&#10;    IF txtCelsius.Text = ''&#10;    ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Write one line to change btnConvert's background colour to orange after it is clicked. [1]</div>
+    <textarea class="answer-input code-ans" style="min-height:45px;" placeholder="btnConvert.BackgroundColor ← ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>Explain why type conversion is needed when reading txtCelsius.Text. [1]</div>
+    <textarea class="answer-input" style="min-height:50px;" placeholder="..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) celsius ← number(txtCelsius.Text) [1]; fahrenheit ← (celsius × 9/5) + 32 [1]; lblResult.Text ← str(celsius) + "°C = " + str(fahrenheit) + "°F" [2]</li>
+      <li>(b) IF txtCelsius.Text = "" [1]; THEN lblError.Visible ← true; lblError.Text ← "Please enter a temperature"; lblResult.Visible ← false [1]; ELSE lblError.Visible ← false; lblResult.Visible ← true; [then calculation] ENDIF [1]</li>
+      <li>(c) btnConvert.BackgroundColor ← Color.Orange [1]</li>
+      <li>(d) .Text always returns a String data type; you cannot perform arithmetic (multiplication, division) on a string — number() converts it to a numeric type suitable for calculation [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- WS2 -->
+<div class="section" id="ws2">
+  <div class="lo-header"><div class="lo-pill"><div class="lo-badge b2">WS 2</div></div><div class="lo-title"><h2>Worksheet — Component Properties</h2></div></div>
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Reading Code <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. State in plain English what each line of code does:</div>
+      <p style="font-size:13.5px;font-family:var(--font-mono);margin:6px 0;">i) <code>btnLogin.Enabled = false</code></p>
+      <textarea class="answer-input" style="min-height:50px;" placeholder="..."></textarea>
+      <p style="font-size:13.5px;font-family:var(--font-mono);margin:6px 0;">ii) <code>lblScore.TextColor = Color.Red</code></p>
+      <textarea class="answer-input" style="min-height:50px;" placeholder="..."></textarea>
+      <p style="font-size:13.5px;font-family:var(--font-mono);margin:6px 0;">iii) <code>age = number(txtAge.Text)</code></p>
+      <textarea class="answer-input" style="min-height:50px;" placeholder="..."></textarea>
+      <p style="font-size:13.5px;font-family:var(--font-mono);margin:6px 0;">iv) <code>lblOutput.Text = "Total: " + str(total)</code></p>
+      <textarea class="answer-input" style="min-height:50px;" placeholder="..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>i) Makes the btnLogin button non-tappable / greyed out / disabled [1]</li>
+      <li>ii) Changes the text colour of lblScore to red [1]</li>
+      <li>iii) Reads the text from txtAge, converts it from String to a number, and stores the result in variable age [1]</li>
+      <li>iv) Concatenates the string "Total: " with the string version of the number total and displays it on lblOutput [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Writing Event Code <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. A simple tip calculator app has: <code>txtBill</code> (bill amount), <code>txtTip</code> (tip percentage), <code>btnCalc</code> (Calculate button), <code>lblResult</code> (result label). Write the complete event handler for when btnCalc is clicked. Calculate: tipAmount = bill × (tipPercent / 100). Display "Tip: £X.XX | Total: £Y.YY".</div>
+      <textarea class="answer-input code-ans" style="min-height:160px;" placeholder="WHEN btnCalc.Click&#10;    bill       ← number(txtBill.Text)&#10;    ..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">3. Write code for a toggle button. When clicked: if btnMute.Text is "🔊 Mute", change it to "🔇 Unmute" and change background to red. If it is "🔇 Unmute", change back to "🔊 Mute" with green background.</div>
+      <textarea class="answer-input code-ans" style="min-height:130px;" placeholder="WHEN btnMute.Click&#10;    IF btnMute.Text = '🔊 Mute'&#10;        THEN ...&#10;    ELSE ...&#10;    ENDIF"></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>2: bill←number(txtBill.Text); tipPct←number(txtTip.Text); tipAmt←bill×(tipPct/100); total←bill+tipAmt; lblResult.Text←"Tip: £"+str(tipAmt)+" | Total: £"+str(total) [4]</li>
+      <li>3: IF btnMute.Text="🔊 Mute" THEN btnMute.Text←"🔇 Unmute"; btnMute.BackgroundColor←Color.Red ELSE btnMute.Text←"🔊 Mute"; btnMute.BackgroundColor←Color.Green ENDIF [3]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ════════════════════════
+     LO3 — CONDITIONALS
+════════════════════════ -->
+<div class="section" id="lo3">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge b3">LO 3</div><div class="lo-code">11.5.4.3</div></div>
+    <div class="lo-title"><h2>Create an App Using Conditional Operators</h2><p>IF statements and decision-making in mobile app event handlers</p></div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Write IF, IF-ELSE, and IF-ELSEIF-ELSE structures in app code</li>
+    <li>Use logical operators: AND, OR, NOT in conditions</li>
+    <li>Apply conditionals to: input validation, grade calculation, quiz apps, game logic</li>
+    <li>Combine property changes with conditional logic</li>
+    <li>Trace conditional code with specific input values</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="ic">🔀</span>Conditional Structures in App Code</h3>
+    <p class="theory-p">Conditionals let your app <strong>make decisions</strong> — doing different things depending on the data. In mobile apps, conditionals are used constantly: to validate inputs, calculate grades, check game scores, show/hide elements, and respond to sensor readings.</p>
+
+<pre><span class="cm">// Structure 1: Simple IF</span>
+<span class="kw">IF</span> condition
+    <span class="kw">THEN</span> action
+<span class="kw">ENDIF</span>
+
+<span class="cm">// Structure 2: IF-ELSE</span>
+<span class="kw">IF</span> condition
+    <span class="kw">THEN</span> action_if_true
+    <span class="kw">ELSE</span> action_if_false
+<span class="kw">ENDIF</span>
+
+<span class="cm">// Structure 3: IF-ELSEIF-ELSE (multiple branches)</span>
+<span class="kw">IF</span> score >= <span class="num">90</span>
+    <span class="kw">THEN</span> grade ← <span class="str">"A"</span>
+<span class="kw">ELSE IF</span> score >= <span class="num">70</span>
+    <span class="kw">THEN</span> grade ← <span class="str">"B"</span>
+<span class="kw">ELSE IF</span> score >= <span class="num">50</span>
+    <span class="kw">THEN</span> grade ← <span class="str">"C"</span>
+<span class="kw">ELSE</span>
+    grade ← <span class="str">"F"</span>
+<span class="kw">ENDIF</span></pre>
+
+    <div class="callout info"><div class="cl">🔗 Logical Operators in Conditions</div>
+    <strong>AND</strong> — both conditions must be true: <code>age >= 18 AND hasID = true</code><br>
+    <strong>OR</strong> — at least one must be true: <code>score > 100 OR score < 0</code><br>
+    <strong>NOT</strong> — inverts the condition: <code>NOT chkAgree.Checked</code> (meaning "not ticked")</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="ic">📱</span>Worked App — Grade Calculator with Conditionals</h3>
+    <p class="theory-p">This app reads a score, validates it, calculates a grade, and updates multiple component properties based on the result. It demonstrates combining conditionals with property changes.</p>
+
+    <div class="phone-row">
+      <div>
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="phone-notch"></div>
+            <div class="phone-body">
+              <div style="font-size:13px;font-weight:700;text-align:center;margin-bottom:6px;">Grade Calculator</div>
+              <div class="ui-label">Score (0–100):</div>
+              <div class="ui-input">72</div>
+              <div style="text-align:center;margin:6px 0;"><div class="ui-btn">Get Grade</div></div>
+              <div class="ui-text" style="text-align:center;font-size:20px;font-weight:800;color:#1D9E75;">B</div>
+              <div class="ui-text" style="text-align:center;font-size:11px;color:#555;">72% — Good work!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-desc">
+<pre><span class="fn">WHEN</span> btnGetGrade.Click
+  score ← <span class="fn">number</span>(txtScore.Text)
+  
+  <span class="cm">// Validate input</span>
+  <span class="kw">IF</span> score < <span class="num">0</span> <span class="kw">OR</span> score > <span class="num">100</span>
+      <span class="kw">THEN</span>
+          lblGrade.Text ← <span class="str">"Invalid!"</span>
+          lblGrade.TextColor ← Color.Red
+  <span class="kw">ELSE</span>
+      <span class="cm">// Determine grade</span>
+      <span class="kw">IF</span> score >= <span class="num">90</span>
+          <span class="kw">THEN</span> grade ← <span class="str">"A"</span>
+               msg ← <span class="str">"Excellent!"</span>
+      <span class="kw">ELSE IF</span> score >= <span class="num">70</span>
+          <span class="kw">THEN</span> grade ← <span class="str">"B"</span>
+               msg ← <span class="str">"Good work!"</span>
+      <span class="kw">ELSE IF</span> score >= <span class="num">50</span>
+          <span class="kw">THEN</span> grade ← <span class="str">"C"</span>
+               msg ← <span class="str">"Keep trying!"</span>
+      <span class="kw">ELSE</span>
+          grade ← <span class="str">"F"</span>
+          msg ← <span class="str">"See teacher"</span>
+      <span class="kw">ENDIF</span>
+      <span class="cm">// Update display</span>
+      lblGrade.Text ← grade
+      lblGrade.TextColor ← Color.Green
+      lblMessage.Text ← <span class="fn">str</span>(score) + <span class="str">"% — "</span> + msg
+  <span class="kw">ENDIF</span>
+<span class="fn">END</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Conditionals</span><span class="exam-marks">11 marks</span></div>
+    <div class="exam-context">A "Password Strength Checker" app has: <code>txtPassword</code> (TextBox), <code>btnCheck</code> (Button), <code>lblStrength</code> (Label). Rules: &lt;6 chars = Weak (red), 6–9 = Medium (orange), ≥10 = Strong (green).</div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Write the complete event handler for btnCheck. Use LEN() to get string length. [6]</div>
+    <textarea class="answer-input code-ans" style="min-height:190px;" placeholder="WHEN btnCheck.Click&#10;    length ← LEN(txtPassword.Text)&#10;    ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Add a condition: if the password contains a space character, display "No spaces allowed" in red and stop processing. Assume <code>CONTAINS(text, char)</code> checks if text contains a character. [3]</div>
+    <textarea class="answer-input code-ans" style="min-height:100px;" placeholder="WHEN btnCheck.Click&#10;    IF CONTAINS(txtPassword.Text, ' ')&#10;        THEN ...&#10;    ELSE ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Trace your code with: (i) "abc" (3 chars), (ii) "hello123" (8 chars), (iii) "SecurePass1" (11 chars). State the lblStrength text and colour for each. [2]</div>
+    <textarea class="answer-input" placeholder="(i) 'abc': text=... colour=...&#10;(ii) 'hello123': text=... colour=...&#10;(iii) 'SecurePass1': text=... colour=..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) length←LEN(txtPassword.Text) [1]; IF length&lt;6 THEN lblStrength.Text←"Weak"; lblStrength.TextColor←Color.Red [2]; ELSE IF length&lt;=9 THEN lblStrength.Text←"Medium"; lblStrength.TextColor←Color.Orange [2]; ELSE lblStrength.Text←"Strong"; lblStrength.TextColor←Color.Green; ENDIF [1]</li>
+      <li>(b) IF CONTAINS(txtPassword.Text," ") THEN lblStrength.Text←"No spaces allowed"; lblStrength.TextColor←Color.Red; RETURN/stop ELSE [continue with length check] ENDIF [3]</li>
+      <li>(c) (i) 3&lt;6 → "Weak", Red [½+½]; (ii) 6≤8≤9 → "Medium", Orange [½+½]; (iii) 11≥10 → "Strong", Green [½+½]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- WS3 -->
+<div class="section" id="ws3">
+  <div class="lo-header"><div class="lo-pill"><div class="lo-badge b3">WS 3</div></div><div class="lo-title"><h2>Worksheet — Conditionals in Apps</h2></div></div>
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Trace Conditional Code <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. Trace this code with: (a) age=15, (b) age=18, (c) age=25. State what lblMessage displays each time.</div>
+<pre style="background:#16213E;border-radius:10px;font-size:12.5px;padding:.9rem;margin:.5rem 0;">age ← number(txtAge.Text)
+IF age < 13
+    THEN lblMessage.Text ← "Child"
+ELSE IF age < 18
+    THEN lblMessage.Text ← "Teenager"
+ELSE IF age < 65
+    THEN lblMessage.Text ← "Adult"
+ELSE
+    lblMessage.Text ← "Senior"
+ENDIF</pre>
+      <textarea class="answer-input" style="min-height:80px;" placeholder="(a) age=15: ...&#10;(b) age=18: ...&#10;(c) age=25: ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) age=15: 15&lt;13? No → 15&lt;18? Yes → "Teenager" [1]</li>
+      <li>(b) age=18: 18&lt;13? No → 18&lt;18? No → 18&lt;65? Yes → "Adult" [1]</li>
+      <li>(c) age=25: 25&lt;13? No → 25&lt;18? No → 25&lt;65? Yes → "Adult" [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Write a Quiz App <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. A multiple-choice quiz app shows a question and 4 buttons (btnA, btnB, btnC, btnD). The correct answer is B. When a button is clicked: if correct, show lblFeedback in green saying "✅ Correct! +1 point" and add 1 to score; if wrong, show in red "❌ Wrong! The answer was B." Disable all buttons after any answer. Write the event handler for btnA.</div>
+      <textarea class="answer-input code-ans" style="min-height:180px;" placeholder="WHEN btnA.Click&#10;    // Disable all buttons&#10;    btnA.Enabled ← false&#10;    btnB.Enabled ← false&#10;    ...&#10;    // Check answer&#10;    IF ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Disable all 4 buttons [1]; IF btnA was correct (it's not, B is correct) THEN ... ELSE [1]; lblFeedback.Text←"❌ Wrong! The answer was B." [1]; lblFeedback.TextColor←Color.Red [1]; correct handler for B button would add score←score+1; lblFeedback.Text←"✅ Correct! +1 point"; TextColor←Color.Green [2]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — Multi-Condition Logic <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">3. A login form has <code>txtUsername</code>, <code>txtPassword</code>, <code>btnLogin</code>. Valid credentials: username = "admin" AND password = "1234". Write the complete event handler that: (a) rejects empty fields, (b) checks credentials, (c) shows appropriate messages and colours, (d) disables the button after 3 failed attempts.</div>
+      <div class="task-hint">Use a variable <code>attempts</code> to track failed logins. Declare it outside the event handler.</div>
+      <textarea class="answer-input code-ans" style="min-height:220px;" placeholder="attempts ← 0   // declared globally&#10;&#10;WHEN btnLogin.Click&#10;    IF txtUsername.Text = '' OR txtPassword.Text = ''&#10;        THEN ...&#10;    ELSE&#10;        IF txtUsername.Text = 'admin' AND txtPassword.Text = '1234'&#10;            THEN ...&#10;        ELSE ...&#10;        ENDIF&#10;    ENDIF"></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Empty field check with OR [1]; message for empty fields [1]; credential check with AND [1]; success message + green colour [1]; failure: increment attempts, display "Invalid credentials (X/3 attempts)" [1]; IF attempts >= 3 THEN btnLogin.Enabled←false; lblMsg.Text←"Locked after 3 attempts" ENDIF [2]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ════════════════════════
+     LO4 — LOOPS
+════════════════════════ -->
+<div class="section" id="lo4">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge b4">LO 4</div><div class="lo-code">11.5.4.4</div></div>
+    <div class="lo-title"><h2>Create an App Using Loop Structures</h2><p>Repeating actions, processing lists, and building interactive animated apps</p></div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Use FOR loops to repeat a fixed number of times in app code</li>
+    <li>Use WHILE loops for condition-controlled repetition</li>
+    <li>Use Timer components to create time-based loops (countdowns, animations)</li>
+    <li>Process lists of data using loops</li>
+    <li>Combine loops with conditionals and property changes</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="ic">🔄</span>Loop Structures in Mobile Apps</h3>
+    <p class="theory-p">Loops let you repeat actions without writing the same code over and over. In mobile apps, loops are used to: process lists of data, count up or down, repeat animations, search through quiz questions, and accumulate totals.</p>
+
+<pre><span class="cm">// FOR loop — fixed number of repetitions</span>
+<span class="cm">// Example: sum of 10 numbers entered by user</span>
+total ← <span class="num">0</span>
+<span class="kw">FOR</span> i ← <span class="num">1</span> <span class="kw">TO</span> <span class="fn">LEN</span>(numbers)
+    total ← total + numbers[i]
+<span class="kw">NEXT</span> i
+lblTotal.Text ← <span class="fn">str</span>(total)
+
+<span class="cm">// WHILE loop — condition-controlled</span>
+<span class="cm">// Example: keep asking until valid input</span>
+score ← <span class="fn">number</span>(txtScore.Text)
+<span class="kw">WHILE</span> score < <span class="num">0</span> <span class="kw">OR</span> score > <span class="num">100</span>
+    lblError.Text ← <span class="str">"Enter 0–100"</span>
+    score ← <span class="fn">number</span>(txtScore.Text)
+<span class="kw">ENDWHILE</span></pre>
+
+    <div class="callout tip"><div class="cl">💡 The Timer Component — Time-Based Loops</div>
+    Mobile apps use a <span class="key-term">Timer</span> component for time-based repetition instead of a blocking loop. The Timer fires its <code>.Timer</code> event every N milliseconds. You put your repeating code in the <code>WHEN Timer.Timer</code> handler. This keeps the UI responsive while repeating.<br><br>
+    Properties: <code>Timer.Interval</code> (milliseconds between fires), <code>Timer.Enabled</code> (start/stop the timer)</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="ic">⏱️</span>Worked App — Countdown Timer</h3>
+    <p class="theory-p">A countdown timer is a classic example of time-based loops. A Timer component fires every 1000ms (1 second), decrements a counter, and updates the display. When counter hits 0, it stops.</p>
+
+    <div class="phone-row">
+      <div>
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="phone-notch"></div>
+            <div class="phone-body">
+              <div style="font-size:13px;font-weight:700;text-align:center;margin-bottom:8px;">Countdown Timer</div>
+              <div style="font-size:48px;font-weight:800;text-align:center;color:#185FA5;margin:10px 0;">30</div>
+              <div style="text-align:center;color:#888;font-size:11px;margin-bottom:8px;">seconds remaining</div>
+              <div style="display:flex;gap:6px;justify-content:center;">
+                <div class="ui-btn" style="font-size:11px;padding:6px 12px;">▶ Start</div>
+                <div class="ui-btn" style="font-size:11px;padding:6px 12px;background:#D85A30;">⏹ Stop</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-desc">
+<pre><span class="var">counter</span> ← <span class="num">30</span>   <span class="cm">// global variable</span>
+
+<span class="fn">WHEN</span> btnStart.Click
+    <span class="var">counter</span> ← <span class="fn">number</span>(txtTime.Text)
+    Timer1.Enabled ← <span class="kw">true</span>
+    Timer1.Interval ← <span class="num">1000</span>  <span class="cm">// 1 second</span>
+    btnStart.Enabled ← <span class="kw">false</span>
+<span class="fn">END</span>
+
+<span class="fn">WHEN</span> Timer1.Timer    <span class="cm">// fires every 1s</span>
+    <span class="var">counter</span> ← <span class="var">counter</span> - <span class="num">1</span>
+    lblTime.Text ← <span class="fn">str</span>(<span class="var">counter</span>)
+    
+    <span class="kw">IF</span> <span class="var">counter</span> = <span class="num">0</span>
+        <span class="kw">THEN</span>
+            Timer1.Enabled ← <span class="kw">false</span>
+            lblTime.Text ← <span class="str">"TIME'S UP! ⏰"</span>
+            lblTime.TextColor ← Color.Red
+            btnStart.Enabled ← <span class="kw">true</span>
+    <span class="kw">ENDIF</span>
+<span class="fn">END</span>
+
+<span class="fn">WHEN</span> btnStop.Click
+    Timer1.Enabled ← <span class="kw">false</span>
+    btnStart.Enabled ← <span class="kw">true</span>
+<span class="fn">END</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="ic">📊</span>Worked App — List Processing (Quiz Score Summary)</h3>
+    <p class="theory-p">This example shows a FOR loop processing a list of answers to calculate how many were correct.</p>
+<pre><span class="cm">// Global lists</span>
+userAnswers   ← [<span class="str">"A"</span>, <span class="str">"B"</span>, <span class="str">"C"</span>, <span class="str">"A"</span>, <span class="str">"D"</span>]
+correctAnswer ← [<span class="str">"A"</span>, <span class="str">"C"</span>, <span class="str">"C"</span>, <span class="str">"A"</span>, <span class="str">"B"</span>]
+
+<span class="fn">WHEN</span> btnShowResults.Click
+    correct ← <span class="num">0</span>
+    wrong   ← <span class="num">0</span>
+    results ← <span class="str">""</span>
+    
+    <span class="kw">FOR</span> i ← <span class="num">1</span> <span class="kw">TO</span> <span class="fn">LEN</span>(userAnswers)
+        <span class="kw">IF</span> userAnswers[i] = correctAnswer[i]
+            <span class="kw">THEN</span>
+                correct ← correct + <span class="num">1</span>
+                results ← results + <span class="str">"Q"</span> + <span class="fn">str</span>(i) + <span class="str">": ✅  "</span>
+            <span class="kw">ELSE</span>
+                wrong ← wrong + <span class="num">1</span>
+                results ← results + <span class="str">"Q"</span> + <span class="fn">str</span>(i) + <span class="str">": ❌  "</span>
+        <span class="kw">ENDIF</span>
+    <span class="kw">NEXT</span> i
+    
+    lblScore.Text   ← <span class="fn">str</span>(correct) + <span class="str">"/"</span> + <span class="fn">str</span>(<span class="fn">LEN</span>(userAnswers))
+    lblResults.Text ← results
+<span class="fn">END</span></pre>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Loops in Apps</span><span class="exam-marks">12 marks</span></div>
+    <div class="exam-context">A "Number Guessing Game" app generates a random number 1–10 (<code>secret</code>). The user guesses using <code>txtGuess</code>, clicks <code>btnGuess</code>. <code>lblHint</code> shows hints. <code>lblAttempts</code> shows attempt count. The game ends when guessed correctly or after 5 attempts.</div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Write the global variable declarations needed for this app. [2]</div>
+    <textarea class="answer-input code-ans" style="min-height:60px;" placeholder="secret ← RANDOM(1, 10)&#10;attempts ← 0&#10;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Write the complete event handler for btnGuess. It should: increment attempts, compare guess to secret, show appropriate hints (Too high/Too low/Correct!), end the game after correct guess or 5 attempts. [8]</div>
+    <textarea class="answer-input code-ans" style="min-height:260px;" placeholder="WHEN btnGuess.Click&#10;    attempts ← attempts + 1&#10;    guess ← number(txtGuess.Text)&#10;    ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Explain why a Timer is better than a WHILE loop for creating a countdown in a mobile app. [2]</div>
+    <textarea class="answer-input" placeholder="A Timer is better because..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) secret←RANDOM(1,10) [1]; attempts←0 [½]; gameOver←false (optional) [½]</li>
+      <li>(b) attempts←attempts+1 [1]; lblAttempts.Text←"Attempt "+str(attempts)+"/5" [1]; guess←number(txtGuess.Text) [½]; IF guess=secret THEN lblHint.Text←"🎉 Correct!"; lblHint.TextColor←Color.Green; btnGuess.Enabled←false [2]; ELSE IF guess>secret THEN lblHint.Text←"Too high! ↓" ELSE lblHint.Text←"Too low! ↑" ENDIF [1]; IF attempts>=5 AND guess≠secret THEN lblHint.Text←"Game over! Answer was "+str(secret); btnGuess.Enabled←false ENDIF [2]</li>
+      <li>(c) A WHILE loop would freeze/block the UI thread — the screen would appear frozen and unresponsive while the loop runs [1]; A Timer fires asynchronously in the background, allowing the UI to remain responsive to other events between ticks [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- WS4 -->
+<div class="section" id="ws4">
+  <div class="lo-header"><div class="lo-pill"><div class="lo-badge b4">WS 4</div></div><div class="lo-title"><h2>Worksheet — Loops in Apps</h2></div></div>
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Timer Trace <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. A timer fires every 500ms. <code>count</code> starts at 0, increments by 1 each tick, and stops (Timer.Enabled=false) when count=5. Trace: state <code>count</code> and <code>lblDisplay.Text</code> after each tick.</div>
+      <textarea class="answer-input code-ans" style="min-height:130px;" placeholder="Tick 1: count=... lblDisplay.Text=...&#10;Tick 2: ...&#10;...&#10;Tick 5: ... Timer stops."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Tick 1: count=1, "1" [½]; Tick 2: count=2, "2" [½]; Tick 3: count=3, "3" [½]; Tick 4: count=4, "4" [½]; Tick 5: count=5, "5", Timer.Enabled←false [1]</li>
+    </ul></div>
+  </div>
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Write Loop Code <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. A shopping cart app has a list <code>prices[1:5]</code> = [12.99, 5.49, 8.00, 3.50, 15.00]. Write the event handler for <code>btnCheckout</code> that: calculates the total, counts items over £10, and displays "Total: £X.XX | Premium items: Y" in <code>lblTotal</code>.</div>
+      <textarea class="answer-input code-ans" style="min-height:160px;" placeholder="WHEN btnCheckout.Click&#10;    total   ← 0&#10;    premium ← 0&#10;    FOR i ← ..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">3. Write a stopwatch app. Global variable <code>seconds</code> starts at 0. When <code>btnStart</code> is clicked, start a timer. Each tick adds 1 to seconds and updates <code>lblTime</code> in MM:SS format. <code>btnStop</code> stops the timer. <code>btnReset</code> sets seconds to 0 and updates display.</div>
+      <textarea class="answer-input code-ans" style="min-height:200px;" placeholder="seconds ← 0  // global&#10;&#10;WHEN btnStart.Click&#10;    Timer1.Interval ← 1000&#10;    Timer1.Enabled ← true&#10;&#10;WHEN Timer1.Timer&#10;    seconds ← seconds + 1&#10;    mins ← seconds DIV 60&#10;    secs ← seconds MOD 60&#10;    lblTime.Text ← str(mins) + ':' + str(secs)&#10;&#10;WHEN btnStop.Click&#10;    ...&#10;&#10;WHEN btnReset.Click&#10;    ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>2: total←0; premium←0; FOR i←1 TO 5; total←total+prices[i]; IF prices[i]>10 THEN premium←premium+1 ENDIF; NEXT i; lblTotal.Text←"Total: £"+str(total)+" | Premium items: "+str(premium) → answer: Total £44.98, Premium: 2 [4]</li>
+      <li>3: Timer start correctly [1]; seconds increment [1]; DIV and MOD to get MM:SS [1]; btnStop: Timer1.Enabled←false [1]; btnReset: seconds←0; lblTime.Text←"0:00"; Timer1.Enabled←false [2]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ════════════════════════
+     LO5 — SMARTPHONE CAPABILITIES
+════════════════════════ -->
+<div class="section" id="lo5">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge b5">LO 5</div><div class="lo-code">11.5.4.5</div></div>
+    <div class="lo-title"><h2>Use the Technical Capabilities of Smartphones When Developing</h2><p>Sensors, hardware features, and APIs that make mobile apps unique</p></div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Identify and describe the hardware components and sensors in a modern smartphone</li>
+    <li>Explain how sensors (GPS, accelerometer, camera, microphone, etc.) are accessed in apps</li>
+    <li>Write pseudocode that uses sensor data in app logic</li>
+    <li>Understand permissions and why they are required</li>
+    <li>Explain how these capabilities make mobile apps different from desktop programs</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="ic">📡</span>What Makes Smartphones Unique for App Development?</h3>
+    <p class="theory-p">Unlike desktop computers, smartphones are packed with <span class="key-term">sensors</span> and <span class="key-term">hardware capabilities</span> that go far beyond just a screen and keyboard. These capabilities enable entirely new types of applications — navigation, fitness tracking, augmented reality, contactless payments, and more — that simply cannot exist on a desktop.</p>
+    <p class="theory-p">In app development frameworks (MIT App Inventor, Android Studio), these capabilities are exposed as <strong>non-visible components</strong> or APIs that you add to your project and then access in code.</p>
+
+    <div class="sensor-grid">
+      <div class="sensor-card s1">
+        <div class="sensor-icon">📍</div>
+        <div class="sensor-name">GPS / Location</div>
+        <div class="sensor-desc">Provides latitude and longitude. Used for maps, navigation, location-based services, and fitness route tracking.</div>
+        <div class="sensor-api">LocationSensor.Latitude</div>
+        <div class="sensor-api">LocationSensor.Longitude</div>
+      </div>
+      <div class="sensor-card s2">
+        <div class="sensor-icon">📐</div>
+        <div class="sensor-name">Accelerometer</div>
+        <div class="sensor-desc">Measures acceleration forces on X, Y, Z axes. Detects movement, shaking, tilt. Used in step counters, games, auto-rotate.</div>
+        <div class="sensor-api">Accelerometer.XAccel</div>
+        <div class="sensor-api">Accelerometer.Shaking</div>
+      </div>
+      <div class="sensor-card s3">
+        <div class="sensor-icon">📷</div>
+        <div class="sensor-name">Camera</div>
+        <div class="sensor-desc">Captures photos and videos. Used in QR scanners, document scanners, filters, video calls, and AR apps.</div>
+        <div class="sensor-api">Camera.TakePicture</div>
+        <div class="sensor-api">Camera.AfterPicture</div>
+      </div>
+      <div class="sensor-card s4">
+        <div class="sensor-icon">🎙️</div>
+        <div class="sensor-name">Microphone / Speech</div>
+        <div class="sensor-desc">Records audio and converts speech to text. Used in voice assistants, voice search, transcription apps.</div>
+        <div class="sensor-api">SpeechRecognizer.GetText</div>
+        <div class="sensor-api">SpeechRecognizer.Result</div>
+      </div>
+      <div class="sensor-card s5">
+        <div class="sensor-icon">🧭</div>
+        <div class="sensor-name">Compass / Orientation</div>
+        <div class="sensor-desc">Measures the phone's heading relative to magnetic north. Used in map rotation, compass apps, AR overlays.</div>
+        <div class="sensor-api">OrientationSensor.Azimuth</div>
+        <div class="sensor-api">OrientationSensor.Angle</div>
+      </div>
+      <div class="sensor-card s6">
+        <div class="sensor-icon">☀️</div>
+        <div class="sensor-name">Light Sensor</div>
+        <div class="sensor-desc">Measures ambient light level. Used to auto-adjust screen brightness, detect if in a pocket or bag.</div>
+        <div class="sensor-api">LightSensor.Lux</div>
+      </div>
+      <div class="sensor-card s1">
+        <div class="sensor-icon">📶</div>
+        <div class="sensor-name">Bluetooth / NFC / WiFi</div>
+        <div class="sensor-desc">Wireless communication. Bluetooth: wireless peripherals, IoT. NFC: contactless payments, data transfer.</div>
+        <div class="sensor-api">BluetoothClient.Connect</div>
+      </div>
+      <div class="sensor-card s2">
+        <div class="sensor-icon">🔋</div>
+        <div class="sensor-name">Battery / Gyroscope</div>
+        <div class="sensor-desc">Battery monitors charge level and charging state. Gyroscope measures rotation rate — more precise than accelerometer for 3D orientation.</div>
+        <div class="sensor-api">Gyroscope.XAngularVelocity</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="ic">🔐</span>Permissions — Why Apps Must Request Access</h3>
+    <p class="theory-p">Accessing hardware capabilities requires the user's <span class="key-term">permission</span>. This is a security and privacy measure — an app cannot silently track your location or use your camera without you explicitly agreeing. On Android and iOS, the OS shows a dialog asking the user to allow or deny each capability.</p>
+
+    <div class="compare-2">
+      <div class="cbox blue-box"><h4>🔵 Common Permissions Required</h4><ul>
+        <li>ACCESS_FINE_LOCATION — GPS tracking</li>
+        <li>CAMERA — take photos or video</li>
+        <li>RECORD_AUDIO — microphone access</li>
+        <li>BLUETOOTH — wireless device pairing</li>
+        <li>INTERNET — network access</li>
+        <li>READ/WRITE_EXTERNAL_STORAGE — file access</li>
+      </ul></div>
+      <div class="cbox purple-box"><h4>◆ Why Permissions Matter</h4><ul>
+        <li>Privacy: prevents silent tracking</li>
+        <li>Security: user controls data access</li>
+        <li>Trust: transparent about what app does</li>
+        <li>App store requirement: must be declared</li>
+        <li>User can revoke at any time in settings</li>
+        <li>GDPR: personal location data has legal protections</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="ic">💻</span>Worked Example — GPS Location App</h3>
+<pre><span class="cm">// App that shows current GPS coordinates and saves to a log</span>
+
+<span class="fn">WHEN</span> btnGetLocation.Click
+    <span class="kw">IF</span> LocationSensor.HasLongitudeLatitude
+        <span class="kw">THEN</span>
+            lat ← LocationSensor.Latitude
+            lon ← LocationSensor.Longitude
+            acc ← LocationSensor.Accuracy
+            
+            lblLat.Text ← <span class="str">"Lat: "</span> + <span class="fn">str</span>(lat)
+            lblLon.Text ← <span class="str">"Lon: "</span> + <span class="fn">str</span>(lon)
+            lblAcc.Text ← <span class="str">"Accuracy: ±"</span> + <span class="fn">str</span>(acc) + <span class="str">"m"</span>
+        <span class="kw">ELSE</span>
+            lblLat.Text ← <span class="str">"GPS signal not available"</span>
+            lblLat.TextColor ← Color.Orange
+    <span class="kw">ENDIF</span>
+<span class="fn">END</span>
+
+<span class="cm">// Accelerometer shake detection — shake to randomise</span>
+<span class="fn">WHEN</span> Accelerometer1.Shaking
+    randomNum ← <span class="fn">RANDOM</span>(<span class="num">1</span>, <span class="num">100</span>)
+    lblRandom.Text ← <span class="fn">str</span>(randomNum)
+    lblRandom.TextColor ← Color.Blue
+<span class="fn">END</span>
+
+<span class="cm">// Camera — capture photo and display it</span>
+<span class="fn">WHEN</span> btnTakePhoto.Click
+    Camera1.TakePicture
+<span class="fn">END</span>
+
+<span class="fn">WHEN</span> Camera1.AfterPicture(image)
+    imgPreview.Picture ← image    <span class="cm">// display captured photo</span>
+<span class="fn">END</span></pre>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Smartphone Capabilities</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>Which sensor would you use to detect if the user is shaking their phone?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'c','sc1')"><span class="opt-l">A</span>Accelerometer — measures acceleration including rapid movements</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sc1')"><span class="opt-l">B</span>GPS — detects location changes</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sc1')"><span class="opt-l">C</span>Light sensor — measures ambient light</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sc1')"><span class="opt-l">D</span>Compass — detects direction changes</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Why must a navigation app request location permissions?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','sc2')"><span class="opt-l">A</span>So the app can access the internet</div>
+        <div class="mcq-opt" onclick="mc(this,'c','sc2')"><span class="opt-l">B</span>To protect user privacy — GPS location is personal data and the user must explicitly grant access</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sc2')"><span class="opt-l">C</span>Because GPS is only available on premium phones</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sc2')"><span class="opt-l">D</span>To make the maps download faster</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>In App Inventor, sensors like GPS and Camera are usually which type of component?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','sc3')"><span class="opt-l">A</span>Visible components shown on screen</div>
+        <div class="mcq-opt" onclick="mc(this,'c','sc3')"><span class="opt-l">B</span>Non-visible components — they work in the background</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sc3')"><span class="opt-l">C</span>Layout containers</div>
+        <div class="mcq-opt" onclick="mc(this,'w','sc3')"><span class="opt-l">D</span>Database components</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Smartphone Capabilities</span><span class="exam-marks">10 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>A fitness app tracks the user's run distance and route. State which TWO sensors it needs and explain how each is used. [4]</div>
+    <textarea class="answer-input" placeholder="Sensor 1: ... How used: ...&#10;Sensor 2: ... How used: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Write pseudocode for an event that: fires when the accelerometer detects shaking, generates a random number 1–6 (like a dice roll), displays it in lblDice, and changes lblDice's colour to a random colour from [Red, Blue, Green]. [4]</div>
+    <textarea class="answer-input code-ans" style="min-height:140px;" placeholder="WHEN Accelerometer1.Shaking&#10;    roll ← RANDOM(1, 6)&#10;    ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Explain what a "permission" is in mobile app development and why users should care about granting permissions to apps. [2]</div>
+    <textarea class="answer-input" placeholder="A permission is..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) GPS/LocationSensor — tracks route coordinates and calculates distance between waypoints [1+1]; Accelerometer — counts steps (pedometer), detects movement / detects speed of movement [1+1]; accept camera (route photos) or other reasonable sensors [1 each]</li>
+      <li>(b) WHEN Accelerometer1.Shaking [½]; roll←RANDOM(1,6) [1]; lblDice.Text←str(roll) [1]; colours←[Color.Red,Color.Blue,Color.Green]; idx←RANDOM(1,3); lblDice.TextColor←colours[idx] [1+½]</li>
+      <li>(c) A permission is an explicit user grant allowing an app to access a protected hardware feature or data [1]; users should care because permissions control what personal data an app can access — location, photos, contacts etc. are sensitive and a malicious app could misuse this data [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- WS5 -->
+<div class="section" id="ws5">
+  <div class="lo-header"><div class="lo-pill"><div class="lo-badge b5">WS 5</div></div><div class="lo-title"><h2>Worksheet — Smartphone Capabilities</h2></div></div>
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Sensor Matching <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. Match each app feature to the sensor that enables it.</div>
+      <p style="font-size:13.5px;margin:6px 0;">a) Automatically rotating the screen when phone is turned → <input type="text" class="answer-line" placeholder="Sensor:"></p>
+      <p style="font-size:13.5px;margin:6px 0;">b) Showing your position on a map → <input type="text" class="answer-line" placeholder="Sensor:"></p>
+      <p style="font-size:13.5px;margin:6px 0;">c) Voice search (speak to search) → <input type="text" class="answer-line" placeholder="Sensor:"></p>
+      <p style="font-size:13.5px;margin:6px 0;">d) Scanning a QR code → <input type="text" class="answer-line" placeholder="Sensor:"></p>
+      <p style="font-size:13.5px;margin:6px 0;">e) Contactless payment → <input type="text" class="answer-line" placeholder="Sensor:"></p>
+      <p style="font-size:13.5px;margin:6px 0;">f) Auto-dimming screen in bright sunlight → <input type="text" class="answer-line" placeholder="Sensor:"></p>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>a) Accelerometer/Gyroscope [1]; b) GPS/LocationSensor [1]; c) Microphone/SpeechRecognizer [1]; d) Camera [1]; e) NFC [1]; f) Light sensor [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Design a Sensor-Based App <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">2. Design and write pseudocode for a "Smart Compass" app that: shows heading in degrees (0°=North), displays a text direction (N/NE/E/SE/S/SW/W/NW), updates automatically every second using a Timer, shows a warning if GPS accuracy is poor (&gt;20m). List all components needed and write the Timer event handler.</div>
+      <textarea class="answer-input code-ans" style="min-height:280px;" placeholder="COMPONENTS:&#10;OrientationSensor1 (non-visible)&#10;LocationSensor1 (non-visible)&#10;Timer1 (non-visible, interval=1000)&#10;lblDegrees (Label)&#10;lblDirection (Label)&#10;lblWarning (Label)&#10;&#10;WHEN Timer1.Timer&#10;    heading ← OrientationSensor1.Azimuth&#10;    lblDegrees.Text ← str(heading) + '°'&#10;    // Determine text direction&#10;    IF heading < 22.5 OR heading >= 337.5&#10;        THEN lblDirection.Text ← 'North'&#10;    ELSE IF heading < 67.5&#10;        THEN lblDirection.Text ← 'NE'&#10;    ...&#10;    // GPS accuracy warning&#10;    IF LocationSensor1.Accuracy > 20&#10;        THEN lblWarning.Visible ← true&#10;    ELSE ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>OrientationSensor and LocationSensor declared as non-visible [1]; Timer with correct interval [1]; heading←OrientationSensor.Azimuth [1]; IF chain covering all 8 directions correctly [3]; GPS accuracy check: IF LocationSensor.Accuracy>20 THEN lblWarning.Visible←true [2]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ════════════════════════
+     LO6 — PUBLISHING
+════════════════════════ -->
+<div class="section" id="lo6">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge b6">LO 6</div><div class="lo-code">11.5.4.6</div></div>
+    <div class="lo-title"><h2>Publish the Results of a Project on the Network (App Store)</h2><p>From development to distribution — getting your app into users' hands</p></div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Understand the app publishing process for Android (Google Play) and iOS (App Store)</li>
+    <li>Describe the steps: build → sign → test → submit → review → publish</li>
+    <li>Understand app metadata: name, description, screenshots, icon, category</li>
+    <li>Explain the role of app signing and certificates</li>
+    <li>Understand alternative distribution (APK sideloading, web apps)</li>
+    <li>Describe app store review policies and common rejection reasons</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="ic">🌐</span>How Apps Reach Users — Distribution Channels</h3>
+    <p class="theory-p">Once your app is built and tested, it needs to be <span class="key-term">distributed</span> — made available for users to download. For most mobile apps, this means submitting to an <span class="key-term">app store</span>. There are several routes to distribution:</p>
+
+    <div class="compare-3">
+      <div class="cbox teal-box"><h4>✅ Google Play Store</h4><ul>
+        <li>Android apps (.APK or .AAB format)</li>
+        <li>One-time $25 developer fee</li>
+        <li>Review in ~3 days</li>
+        <li>Reaches 3+ billion Android devices</li>
+        <li>Less strict than Apple</li>
+      </ul></div>
+      <div class="cbox blue-box"><h4>🔵 Apple App Store</h4><ul>
+        <li>iOS apps (.IPA format, requires Mac)</li>
+        <li>$99/year developer programme</li>
+        <li>Stricter review (5–14 days)</li>
+        <li>Known for quality and security</li>
+        <li>Users tend to spend more on apps</li>
+      </ul></div>
+      <div class="cbox purple-box"><h4>◆ Alternative Distribution</h4><ul>
+        <li>APK sideloading (Android only)</li>
+        <li>Enterprise distribution (company-only)</li>
+        <li>Progressive Web Apps (PWA)</li>
+        <li>MIT App Inventor: direct APK share</li>
+        <li>TestFlight (iOS beta testing)</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="ic">🛤️</span>The Full Publishing Process — Step by Step</h3>
+
+    <div class="pub-track">
+      <div class="pub-step">
+        <h4>1. Complete Development &amp; Internal Testing</h4>
+        <p>Finish all features, fix all bugs. Test thoroughly on real devices with different screen sizes. Use testing types: normal, extreme, and erroneous data. Write test cases and verify all pass.</p>
+      </div>
+      <div class="pub-step">
+        <h4>2. Build a Release Version</h4>
+        <p>Compile the app in "release mode" (not debug mode). This optimises the code, removes debug logs, and shrinks file size. On Android: generate a signed .APK or .AAB file. On iOS: create an .IPA archive in Xcode.</p>
+      </div>
+      <div class="pub-step">
+        <h4>3. App Signing with a Digital Certificate</h4>
+        <p>The release build must be <span class="key-term">digitally signed</span> using your developer certificate (keystore on Android, certificate on iOS). This proves the app came from you. If someone modifies your app, the signature breaks and stores won't install it. <strong>Keep your keystore safe</strong> — if lost, you cannot update your app.</p>
+      </div>
+      <div class="pub-step">
+        <h4>4. Create a Developer Account</h4>
+        <p>Register at <strong>Google Play Console</strong> (play.google.com/console) or <strong>Apple Developer Programme</strong> (developer.apple.com). Pay the registration fee. Complete identity verification.</p>
+        <div>
+          <span class="store-badge google">📱 Google Play Console</span>
+          <span class="store-badge apple">🍎 Apple Developer</span>
+        </div>
+      </div>
+      <div class="pub-step">
+        <h4>5. Create the App Listing (Store Page)</h4>
+        <p>Fill in all required metadata that users will see in the store:</p>
+        <ul style="font-size:13px;color:#555;margin:.4rem 0 .4rem 1rem;line-height:2;">
+          <li><strong>App name</strong> — clear, memorable, searchable</li>
+          <li><strong>Description</strong> — what it does, key features (up to 4000 chars)</li>
+          <li><strong>Screenshots</strong> — min 2–8 showing real app screens</li>
+          <li><strong>App icon</strong> — 512×512px, represents the app clearly</li>
+          <li><strong>Category</strong> — Education, Games, Productivity, Health, etc.</li>
+          <li><strong>Age rating</strong> — based on content questionnaire</li>
+          <li><strong>Privacy policy URL</strong> — required if collecting any user data</li>
+        </ul>
+      </div>
+      <div class="pub-step">
+        <h4>6. Upload the App Binary</h4>
+        <p>Upload your signed .APK/.AAB (Android) or .IPA (iOS) file to the developer console. Set the release track: Internal Test → Closed Test → Open Test → Production. Start with internal testing to verify the build works before going public.</p>
+      </div>
+      <div class="pub-step">
+        <h4>7. App Review Process</h4>
+        <p>The store reviews your app against their policies. Common reasons for rejection:</p>
+        <ul style="font-size:13px;color:#555;margin:.4rem 0 .4rem 1rem;line-height:2;">
+          <li>App crashes during testing (runtime errors)</li>
+          <li>Misleading description or screenshots</li>
+          <li>Missing privacy policy for data collection</li>
+          <li>Harmful content, spam, or policy violations</li>
+          <li>Incomplete functionality ("test" or placeholder content)</li>
+        </ul>
+      </div>
+      <div class="pub-step">
+        <h4>8. Published! Post-Launch Activities</h4>
+        <p>Once approved, your app is live. Monitor: crash reports, user reviews, download statistics. Release updates when fixing bugs or adding features. The update process follows the same signing and review steps.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="ic">🔑</span>App Signing — Why It Matters</h3>
+    <p class="theory-p">A <span class="key-term">digital signature</span> is like a tamper-evident seal on your app. When you sign the app with your private key (stored in a keystore/certificate), anyone can verify using your public key that the app genuinely came from you and has not been modified.</p>
+
+    <div class="compare-2">
+      <div class="cbox teal-box"><h4>✅ Benefits of App Signing</h4><ul>
+        <li>Proves the app came from the registered developer</li>
+        <li>Users can trust they are installing the genuine app</li>
+        <li>Prevents malicious modification of your APK</li>
+        <li>Required by all major app stores</li>
+        <li>Allows seamless updates (same signature)</li>
+      </ul></div>
+      <div class="cbox blue-box"><h4>🔵 What Happens with Updates</h4><ul>
+        <li>Update must be signed with the SAME key</li>
+        <li>Different key = treated as different app</li>
+        <li>Lost keystore = cannot update your app</li>
+        <li>Back up your keystore in multiple secure places</li>
+        <li>Google Play App Signing (Google holds backup key)</li>
+      </ul></div>
+    </div>
+
+    <div class="callout warn"><div class="cl">⚠️ Keystore Warning</div>
+    Your Android keystore file is <strong>irreplaceable</strong>. If you lose it, you cannot publish updates to your existing app — you would have to publish a new app with a different name. Always back it up to multiple secure locations (encrypted cloud, USB, etc.).</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="ic">📊</span>Publishing Comparison — Quick Reference</h3>
+    <table class="prop-table">
+      <tr><th>Aspect</th><th>Google Play (Android)</th><th>Apple App Store (iOS)</th><th>MIT App Inventor</th></tr>
+      <tr><td>Format</td><td class="prop-name">.APK or .AAB</td><td class="prop-name">.IPA</td><td class="prop-name">.APK</td></tr>
+      <tr><td>Cost</td><td>$25 one-time</td><td>$99/year</td><td>Free (direct share)</td></tr>
+      <tr><td>Review time</td><td>~1–3 days</td><td>~5–14 days</td><td>None (no review)</td></tr>
+      <tr><td>Review strictness</td><td>Moderate</td><td>Very strict</td><td>None</td></tr>
+      <tr><td>IDE needed</td><td>Android Studio / App Inventor</td><td>Xcode (Mac required)</td><td>Browser-based</td></tr>
+      <tr><td>Best for</td><td>Public Android release</td><td>Public iOS release</td><td>Learning / school projects</td></tr>
+    </table>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Publishing</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>What is the purpose of digitally signing an app before publishing?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','pub1')"><span class="opt-l">A</span>To make the app file smaller</div>
+        <div class="mcq-opt" onclick="mc(this,'c','pub1')"><span class="opt-l">B</span>To prove the app came from the registered developer and has not been tampered with</div>
+        <div class="mcq-opt" onclick="mc(this,'w','pub1')"><span class="opt-l">C</span>To add a digital watermark visible to users</div>
+        <div class="mcq-opt" onclick="mc(this,'w','pub1')"><span class="opt-l">D</span>To activate premium features in the app</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>What could happen if a developer loses their Android keystore file?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','pub2')"><span class="opt-l">A</span>Nothing — a new keystore can replace it easily</div>
+        <div class="mcq-opt" onclick="mc(this,'c','pub2')"><span class="opt-l">B</span>They cannot publish updates to the existing app — would need to publish a completely new app</div>
+        <div class="mcq-opt" onclick="mc(this,'w','pub2')"><span class="opt-l">C</span>The app is automatically deleted from the store</div>
+        <div class="mcq-opt" onclick="mc(this,'w','pub2')"><span class="opt-l">D</span>The app becomes free for all users</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>A common reason for app store rejection is:</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','pub3')"><span class="opt-l">A</span>The app has too many features</div>
+        <div class="mcq-opt" onclick="mc(this,'c','pub3')"><span class="opt-l">B</span>The app crashes during testing, has misleading descriptions, or is missing a privacy policy</div>
+        <div class="mcq-opt" onclick="mc(this,'w','pub3')"><span class="opt-l">C</span>The app is priced too low</div>
+        <div class="mcq-opt" onclick="mc(this,'w','pub3')"><span class="opt-l">D</span>The app has too many screenshots</div>
+      </div>
+    </div>
+    <div class="gap-task">
+      <p class="gap-p">Before publishing, the app must be <input class="gap-input" id="g_pub1"> with a developer certificate. The file format for Android apps is <input class="gap-input" id="g_pub2">. The store page information (name, screenshots, description) is called the app <input class="gap-input" id="g_pub3">. A privacy policy is required if the app <input class="gap-input" id="g_pub4"> any user data. If you lose your keystore, you cannot <input class="gap-input" id="g_pub5"> your existing app.</p>
+      <div class="wordbank">Word bank: <em>signed / .APK / listing (metadata) / collects / update</em></div>
+      <button class="check-btn" onclick="checkGaps(['g_pub1','g_pub2','g_pub3','g_pub4','g_pub5'],['signed','.apk','listing (metadata)','collects','update'],'fb_pub1')">✓ Check</button>
+      <div class="feedback" id="fb_pub1"></div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Publishing</span><span class="exam-marks">12 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Describe FOUR steps a developer must complete before their Android app goes live on Google Play. [4]</div>
+    <textarea class="answer-input" style="min-height:120px;" placeholder="1. ...&#10;2. ...&#10;3. ...&#10;4. ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Explain what a "digital signature" does for an app and why it is important to keep the keystore file safe. [3]</div>
+    <textarea class="answer-input" placeholder="A digital signature..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>State FOUR pieces of information that must be provided when creating an app listing on an app store. [2]</div>
+    <textarea class="answer-input" placeholder="1. ... 2. ... 3. ... 4. ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>A student publishes their school project using MIT App Inventor by sharing the .APK directly with classmates instead of through Google Play. State ONE advantage and ONE disadvantage of this approach. [2]</div>
+    <textarea class="answer-input" placeholder="Advantage: ... Disadvantage: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">e</span>After publishing, a user reports a crash on Android 9 devices. Describe the steps the developer should take. [1]</div>
+    <textarea class="answer-input" style="min-height:55px;" placeholder="..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Any four from: complete all testing and fix bugs [1]; build release version (not debug) [1]; sign app with keystore [1]; create developer account and pay fee [1]; create store listing (metadata, screenshots, icon, description) [1]; upload signed APK/AAB [1]; wait for review [1]</li>
+      <li>(b) A digital signature proves the app came from the registered developer and has not been modified since signing [1]; it is important to keep the keystore safe because: if you lose it, you cannot sign future updates, meaning you must publish the app as a brand new app (losing all existing users and reviews) [2]</li>
+      <li>(c) Any four: app name, description, screenshots (min 2), app icon, category, age rating, privacy policy URL [½ each, max 2]</li>
+      <li>(d) Advantage: no review delay / free / simple / no developer account needed / good for class sharing [1]; Disadvantage: users must enable "unknown sources" / not discoverable by public / no automatic updates / no store security screening / not available to wider audience [1]</li>
+      <li>(e) Reproduce the crash on Android 9, read crash logs, fix the bug, increment version number, sign and re-upload the updated APK, resubmit for review [1 for any two sensible steps]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- WS6 -->
+<div class="section" id="ws6">
+  <div class="lo-header"><div class="lo-pill"><div class="lo-badge b6">WS 6</div></div><div class="lo-title"><h2>Worksheet — Publishing an App</h2></div></div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Order the Steps <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. The following publishing steps are in the wrong order. Write the correct order (1–7):</div>
+      <div style="background:#f8f9fa;border-radius:10px;padding:.9rem;font-size:13.5px;line-height:2.2;">
+        __ Submit the signed APK to Google Play Console<br>
+        __ Write and test the app code<br>
+        __ Create a Google Play developer account and pay $25<br>
+        __ Sign the app with a keystore<br>
+        __ App goes live — users can download it<br>
+        __ Build a release (non-debug) version<br>
+        __ Create the store listing (screenshots, description, icon)<br>
+      </div>
+      <textarea class="answer-input" style="min-height:70px;" placeholder="Correct order: ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Correct order: Write and test code (1) → Build release version (2) → Sign with keystore (3) → Create developer account (4) → Create store listing (5) → Submit APK (6) → App goes live (7) [3 — award 1 per 2 correct positions]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Store Listing Design <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. You are publishing a "Maths Quiz" app for secondary school students. Write a complete app store listing including: app name, short description (50 words), long description (150 words), category, age rating, list of 5 key features shown in the listing, and description of 3 screenshots you would include.</div>
+      <textarea class="answer-input" style="min-height:320px;" placeholder="APP NAME: ...&#10;&#10;SHORT DESCRIPTION (50 words):&#10;...&#10;&#10;LONG DESCRIPTION (150 words):&#10;...&#10;&#10;CATEGORY: ...&#10;AGE RATING: ...&#10;&#10;5 KEY FEATURES:&#10;1. ...&#10;...&#10;&#10;SCREENSHOTS:&#10;Screenshot 1: Shows...&#10;Screenshot 2: ...&#10;Screenshot 3: ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>App name — clear and related to content [½]; Short description: concise, within 50 words, describes purpose [1]; Long description: engaging, covers features, target audience, how it works, within 150 words [2]; Category appropriate (e.g. Education) [½]; Age rating appropriate (e.g. Everyone/4+) [½]; 5 distinct, specific features listed [2]; 3 screenshots described showing different screens/features [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — Publishing Evaluation <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">3. A student has built a school attendance tracker app. They must decide whether to: (A) publish to Google Play (public), (B) distribute via APK sideloading to school devices, or (C) publish as a Progressive Web App on the school website. Evaluate all three options considering: cost, security, ease of updates, reach, and user trust. Recommend which option is best for a school app.</div>
+      <textarea class="answer-input" style="min-height:250px;" placeholder="Option A (Google Play):&#10;+ ...&#10;- ...&#10;&#10;Option B (APK sideloading):&#10;+ ...&#10;- ...&#10;&#10;Option C (Web App):&#10;+ ...&#10;- ...&#10;&#10;Recommendation: ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Option A: + Widely discoverable, auto-updates, trustworthy — but: $25 cost, 3-day review delay, overkill for internal school use [2]</li>
+      <li>Option B: + Free, immediate, no review — but: must enable Unknown Sources (security risk), manual updates needed, not discoverable [2]</li>
+      <li>Option C: + Free, cross-platform (works on any device), easy updates, no installation — but: requires internet, limited sensor access, not in app store [2]</li>
+      <li>Recommendation: Option B or C is best for internal school use. B is best if offline functionality needed. C is best if devices are already on school WiFi and cross-platform access is needed. Option A is unnecessary cost and effort for a school-only tool [2]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ════════════════════════ TRUE/FALSE ════════════════════════ -->
+<div class="section" id="tf_sec">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge b1">✅</div></div>
+    <div class="lo-title"><h2>True / False Quiz — All Topics</h2><p>35 questions covering all 6 learning outcomes</p></div>
+  </div>
+  <div class="tf-scoreboard">
+    <div class="tf-score-item"><div class="tf-num-big" id="tfScore">0</div><div class="tf-lbl">Correct</div></div>
+    <div class="tf-score-item"><div class="tf-num-big" id="tfTotal">0</div><div class="tf-lbl">Answered</div></div>
+    <div class="tf-score-item"><div class="tf-num-big" id="tfPct">0%</div><div class="tf-lbl">Accuracy</div></div>
+    <div class="tf-bar-wrap"><div class="tf-bar-bg"><div class="tf-bar" id="tfBar"></div></div></div>
+    <button class="reset-btn" onclick="buildTF()">🔀 Shuffle &amp; Reset</button>
+  </div>
+  <div id="tfContainer"></div>
+</div>
+
+</div><!-- end .page -->
+
+<script>
+function show(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const s=document.getElementById(id);if(s)s.classList.add('active');
+  if(btn)btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function mc(el,res,grp){
+  const c=el.closest('.mcq-options');
+  if(c.querySelector('.correct')||c.querySelector('.wrong'))return;
+  if(res==='c'){el.classList.add('correct');}
+  else{el.classList.add('wrong');c.querySelectorAll('.mcq-opt').forEach(o=>{if(o.getAttribute('onclick')&&o.getAttribute('onclick').includes("'c'"))o.classList.add('correct');});}
+}
+function checkGaps(ids,answers,fbId){
+  let ok=0;
+  ids.forEach((id,i)=>{
+    const el=document.getElementById(id);if(!el)return;
+    const v=el.value.trim().toLowerCase().replace(/\s+/g,' ');
+    const a=answers[i].toLowerCase();
+    if(v===a){el.classList.remove('kc-wrong');el.classList.add('kc-correct');ok++;}
+    else{el.classList.remove('kc-correct');el.classList.add('kc-wrong');}
+  });
+  const fb=document.getElementById(fbId);
+  if(fb){fb.style.display='block';if(ok===ids.length){fb.className='feedback correct';fb.textContent='🎉 All '+ok+' correct!';}else{fb.className='feedback wrong';fb.textContent=ok+'/'+ids.length+' correct. Review highlighted gaps.';}}
+}
+function lockMS(btn){
+  const sec=btn.closest('.exam-section,.ws-section');
+  const ms=btn.nextElementSibling;
+  if(ms.style.display==='block'){ms.style.display='none';btn.textContent=btn.textContent.replace('🙈','📋').replace('Hide','Show');btn.style.background='';}
+  else{
+    if(sec)sec.querySelectorAll('textarea.answer-input,input.answer-line').forEach(el=>{el.disabled=true;el.style.background='#f0f0f0';el.style.color='#555';el.style.cursor='not-allowed';el.style.borderColor='#ddd';});
+    ms.style.display='block';btn.textContent=btn.textContent.replace('📋','🙈').replace('Show','Hide');btn.style.background='#D85A30';
+  }
+}
+
+const tfQ=[
+  // Interface
+  {q:"In a mobile app designer, drag-and-drop creates the visual interface — placing components on the screen.",ans:true},
+  {q:"A Timer is a visible component that appears on the screen with a clock icon.",ans:false,hint:"Timer is a non-visible component — it operates in the background, fires events at intervals, but has no visual appearance on screen."},
+  {q:"Event-driven programming means code runs automatically when the app starts, not in response to user actions.",ans:false,hint:"Event-driven code ONLY runs when a specific event occurs (like a button tap, sensor reading, or timer tick). Nothing runs automatically without a trigger."},
+  {q:"Using the prefix 'btn' for buttons and 'lbl' for labels is a recommended naming convention.",ans:true},
+  {q:"A VerticalLayout container stacks its child components left to right.",ans:false,hint:"VerticalLayout stacks components top-to-bottom. HorizontalLayout arranges them left to right."},
+  {q:"A CheckBox component stores a Boolean value (true when checked, false when unchecked).",ans:true},
+  // Properties
+  {q:"TextBox.Text always returns a String data type, even if the user typed a number.",ans:true},
+  {q:"Setting a component's .Enabled = false makes it invisible.",ans:false,hint:".Enabled = false makes a component unresponsive (greyed out, cannot be tapped) but still VISIBLE. To hide it, use .Visible = false."},
+  {q:"dot notation (e.g. btnSave.Text) is used to access a component's properties in code.",ans:true},
+  {q:"You can display a number in a label without any conversion.",ans:false,hint:"Labels display strings. Numbers must be converted using str() or similar before assigning to .Text, otherwise you'll get a type error."},
+  {q:"btnPlay.Text = 'Pause' changes the text displayed on the button at runtime.",ans:true},
+  {q:"A TextBox .Hint property shows text inside the box when it is empty, as a placeholder.",ans:true},
+  // Conditionals
+  {q:"IF score >= 90 THEN grade = 'A' ELSE IF score >= 70 THEN grade = 'B' — for score=70, the grade assigned is B.",ans:true},
+  {q:"The logical operator AND requires that at least ONE of the conditions is true.",ans:false,hint:"AND requires BOTH conditions to be true. OR requires at least one to be true."},
+  {q:"Conditionals in app code can change component properties (like colour or visibility) based on data values.",ans:true},
+  {q:"An IF-ELSE structure always executes both the THEN and ELSE branches.",ans:false,hint:"Only ONE branch executes. If the condition is true, the THEN branch runs. If false, the ELSE branch runs. Never both."},
+  // Loops
+  {q:"A Timer component is used to create time-based repetition in mobile apps without blocking the UI.",ans:true},
+  {q:"Timer.Interval = 1000 means the timer fires every 1 second (1000 milliseconds).",ans:true},
+  {q:"A WHILE loop in event code can block the mobile app's UI, making it unresponsive.",ans:true},
+  {q:"A FOR loop is best when you know exactly how many times to repeat an action.",ans:true},
+  {q:"Timer.Enabled = false stops the timer from firing further events.",ans:true},
+  // Sensors
+  {q:"GPS (LocationSensor) provides the device's latitude and longitude coordinates.",ans:true},
+  {q:"The Accelerometer sensor can detect when a phone is shaken.",ans:true},
+  {q:"Camera and GPS are visible components that appear on the app screen.",ans:false,hint:"Camera and GPS are non-visible components — they work in the background and have no visual presence on screen."},
+  {q:"Apps must request user permission before accessing sensitive sensors like GPS and Camera.",ans:true},
+  {q:"The accelerometer measures the phone's compass heading (direction relative to North).",ans:false,hint:"The Orientation Sensor / Compass measures heading. The Accelerometer measures acceleration forces (movement, shaking, tilt) along X, Y, Z axes."},
+  {q:"NFC (Near Field Communication) is used for short-range contactless data transfer and payments.",ans:true},
+  // Publishing
+  {q:"An Android app file for distribution has the extension .APK or .AAB.",ans:true},
+  {q:"A developer account on Google Play costs $99 per year.",ans:false,hint:"Google Play has a ONE-TIME fee of $25. Apple's Developer Programme costs $99 per year."},
+  {q:"Digitally signing an app proves it came from the registered developer and has not been modified.",ans:true},
+  {q:"If a developer loses their Android keystore, they can easily replace it with a new one without any consequences.",ans:false,hint:"Losing a keystore is serious — updates to the existing app must be signed with the same key. A new keystore means starting a brand new app, losing all existing users, reviews, and download history."},
+  {q:"A privacy policy URL is required when publishing an app that collects any user data.",ans:true},
+  {q:"MIT App Inventor apps can only be distributed through Google Play Store.",ans:false,hint:"MIT App Inventor can generate .APK files that can be directly installed on Android devices (sideloaded) without going through the Play Store — useful for school projects."},
+  {q:"App store review processes check that apps work correctly, meet policies, and do not crash.",ans:true},
+];
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+let tfAns=0,tfCor=0,tfShuf=[];
+function buildTF(){
+  tfShuf=shuffle([...tfQ]);tfAns=0;tfCor=0;updateTF();
+  const c=document.getElementById('tfContainer');c.innerHTML='';
+  tfShuf.forEach((q,i)=>{c.innerHTML+=`<div class="tf-card" id="tfc${i}"><div class="tf-num">${i+1}</div><div class="tf-body"><div class="tf-q">${q.q}</div><div class="tf-btns"><button class="tf-btn tf-true" onclick="answerTF(${i},true)">✓ TRUE</button><button class="tf-btn tf-false" onclick="answerTF(${i},false)">✗ FALSE</button></div><div class="tf-fb" id="tffb${i}" style="display:none;"></div></div></div>`;});
+}
+function answerTF(i,chosen){
+  const q=tfShuf[i];const card=document.getElementById('tfc'+i);const fb=document.getElementById('tffb'+i);
+  if(card.classList.contains('tf-done'))return;
+  card.classList.add('tf-done');card.querySelectorAll('.tf-btn').forEach(b=>b.disabled=true);
+  const ok=(chosen===q.ans);
+  if(ok){tfCor++;card.style.borderColor='#1D9E75';card.style.background='#F0FAF5';fb.style.display='block';fb.className='tf-fb correct';fb.innerHTML='✅ Correct!';}
+  else{card.style.borderColor='#C0392B';card.style.background='#FDF0EE';fb.style.display='block';fb.className='tf-fb wrong';fb.innerHTML=`❌ Incorrect — <strong>${q.ans?'TRUE':'FALSE'}</strong>.${q.hint?' <em>'+q.hint+'</em>':''}`;}
+  card.querySelectorAll('.tf-btn').forEach(b=>{
+    if((b.classList.contains('tf-true')&&chosen===true)||(b.classList.contains('tf-false')&&chosen===false)){b.style.opacity='1';b.style.background=ok?'#1D9E75':'#C0392B';b.style.color='white';}
+    else b.style.opacity='0.4';
+  });
+  tfAns++;updateTF();
+}
+function updateTF(){
+  document.getElementById('tfScore').textContent=tfCor;document.getElementById('tfTotal').textContent=tfAns;
+  const pct=tfAns>0?Math.round((tfCor/tfAns)*100):0;
+  document.getElementById('tfPct').textContent=pct+'%';
+  document.getElementById('tfBar').style.width=(tfAns>0?(tfAns/tfShuf.length*100):0)+'%';
+  document.getElementById('tfBar').style.background=pct>=80?'linear-gradient(90deg,#1D9E75,#0891B2)':pct>=60?'linear-gradient(90deg,#EF9F27,#D85A30)':'linear-gradient(90deg,#C0392B,#8A1A1A)';
+}
+document.addEventListener('DOMContentLoaded',buildTF);
+</script>
+</body>
+</html>

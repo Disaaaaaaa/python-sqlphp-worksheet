@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — CS Learning Hub</title>
+    <style>
+        :root {
+            --accent: #1D9E75;
+            --accent2: #378ADD;
+            --dark: #0F2E6E;
+            --font-sans: system-ui, -apple-system, sans-serif;
+            --radius: 16px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-sans);
+            background: #f0f2f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: #1a1a1a;
+        }
+
+        .auth-container {
+            background: white;
+            padding: 3rem;
+            border-radius: var(--radius);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .hero-mini {
+            background: linear-gradient(135deg, #0F2E6E 0%, #1D5FA5 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: var(--radius);
+            margin-bottom: 2rem;
+        }
+
+        .hero-mini h1 { font-size: 24px; margin-bottom: 0.5rem; }
+        .hero-mini p { font-size: 14px; opacity: 0.8; }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            background: #f8f9fa;
+            padding: 5px;
+            border-radius: 10px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .tab.active {
+            background: white;
+            color: var(--dark);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            text-align: left;
+        }
+
+        label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input {
+            padding: 12px;
+            border: 2px solid #e8e8e8;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--accent2);
+            background: white;
+        }
+
+        .btn-auth {
+            background: var(--dark);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .btn-auth:hover {
+            background: var(--accent2);
+            transform: translateY(-2px);
+        }
+
+        .error-msg {
+            color: #C0392B;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .success-msg {
+            color: var(--accent);
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        #loading {
+            display: none;
+            margin-top: 1rem;
+            color: var(--accent2);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container">
+        <div class="hero-mini">
+            <h1>🚀 CS Learning Hub</h1>
+            <p>Welcome back! Please sign in.</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" id="loginTab" onclick="switchAuth('login')">Login</button>
+            <button class="tab" id="signupTab" onclick="switchAuth('signup')">Sign Up</button>
+        </div>
+
+        <form id="authForm">
+            <div>
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="student@nis.edu.kz" required>
+            </div>
+            <div>
+                <label>Password</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-auth" id="authBtn">Sign In</button>
+        </form>
+
+        <div id="loading">Processing...</div>
+        <div class="error-msg" id="errorMsg"></div>
+        <div class="success-msg" id="successMsg"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script>
+        let mode = 'login';
+        const form = document.getElementById('authForm');
+        const errorMsg = document.getElementById('errorMsg');
+        const successMsg = document.getElementById('successMsg');
+        const loading = document.getElementById('loading');
+        const authBtn = document.getElementById('authBtn');
+
+        function switchAuth(m) {
+            mode = m;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(m + 'Tab').classList.add('active');
+            authBtn.textContent = m === 'login' ? 'Sign In' : 'Create Account';
+            errorMsg.style.display = 'none';
+            successMsg.style.display = 'none';
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            errorMsg.style.display = 'none';
+            successMsg.style.display = 'none';
+            loading.style.display = 'block';
+
+            try {
+                // Ensure client is ready
+                if (!window.sb || !window.sb.auth) {
+                    throw new Error("Supabase client is still initializing. Please wait a second and try again.");
+                }
+
+                if (mode === 'signup') {
+                    const { data, error } = await window.sb.auth.signUp({ email, password });
+                    if (error) throw error;
+                    successMsg.textContent = 'Check your email for the confirmation link!';
+                    successMsg.style.display = 'block';
+                } else {
+                    const { data, error } = await window.sb.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    window.location.href = 'index.html';
+                }
+            } catch (err) {
+                errorMsg.textContent = err.message;
+                errorMsg.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+            }
+        });
+
+        // If already logged in, redirect home
+        async function checkSession() {
+            // Wait for client initialization
+            let retry = 0;
+            while ((!window.sb || !window.sb.auth) && retry < 30) {
+                await new Promise(r => setTimeout(r, 100));
+                retry++;
+            }
+            if (window.sb && window.sb.auth) {
+                const { data: { session } } = await window.sb.auth.getSession();
+                if (session) {
+                    window.location.href = 'index.html';
+                }
+            }
+        }
+        checkSession();
+    </script>
+</body>
+</html>

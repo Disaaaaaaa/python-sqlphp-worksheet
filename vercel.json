@@ -1,0 +1,11 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/auth", "destination": "/auth.html" },
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/pseudocode", "destination": "/pseudocode_guide.html" },
+    { "source": "/sql-practice", "destination": "/sql practice.html" },
+    { "source": "/php-js-practice", "destination": "/php_js_40_tasks (1).html" }
+  ]
+}

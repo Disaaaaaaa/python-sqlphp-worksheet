@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Supabase Auth -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="auth-guard.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS — Assembly · Trace Tables · Expert Systems · Prolog</title>
+<style>
+:root{--accent:#1D9E75;--accent2:#378ADD;--accent3:#D85A30;--warn:#BA7517;--font-sans:system-ui,-apple-system,sans-serif;--font-mono:'Courier New',Courier,monospace;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);color:#1a1a1a;background:#f0f2f5;min-height:100vh;}
+.page{max-width:980px;margin:0 auto;padding:1rem 0.75rem 4rem;}
+.hero{background:linear-gradient(135deg,#0F2E6E 0%,#1D5FA5 55%,#0F6E56 100%);border-radius:20px;padding:2.5rem 2rem 2rem;margin-bottom:1.5rem;color:white;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:rgba(255,255,255,0.06);border-radius:50%;}
+.hero::after{content:'';position:absolute;bottom:-60px;left:-30px;width:220px;height:220px;background:rgba(255,255,255,0.04);border-radius:50%;}
+.hero h1{font-size:26px;font-weight:700;margin-bottom:0.4rem;position:relative;z-index:1;}
+.hero p{font-size:15px;opacity:0.88;position:relative;z-index:1;}
+.hero .meta{display:flex;gap:10px;margin-top:1.2rem;flex-wrap:wrap;position:relative;z-index:1;}
+.tag{background:rgba(255,255,255,0.2);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:500;border:1px solid rgba(255,255,255,0.3);}
+.nav{display:flex;gap:6px;margin-bottom:1.5rem;flex-wrap:wrap;background:#fff;padding:12px;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,0.08);position:relative;z-index:10;}
+.nav-btn{background:#f5f5f5;border:1.5px solid #e0e0e0;border-radius:10px;padding:9px 14px;font-size:12.5px;font-weight:500;cursor:pointer;color:#444;transition:all 0.2s;white-space:nowrap;}
+.nav-btn.active,.nav-btn:hover{background:#185FA5;color:white;border-color:#185FA5;}
+.nav-btn.active{background:linear-gradient(135deg,#1D9E75,#185FA5);border-color:transparent;}
+.section{display:none;}.section.active{display:block;}
+.lo-header{display:flex;align-items:center;gap:14px;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:2px solid #e8e8e8;flex-wrap:wrap;}
+.lo-badge{background:linear-gradient(135deg,#1D9E75,#185FA5);color:white;border-radius:10px;padding:8px 18px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 8px rgba(29,158,117,0.3);}
+.lo-header h2{font-size:20px;font-weight:600;}
+.lo-code{font-size:11.5px;background:#EEEDFE;color:#26215C;border-radius:8px;padding:4px 10px;font-weight:600;font-family:inherit;border:1px solid #AFA9EC;margin-left:8px;display:inline-block;line-height:1.5;}
+.outcomes-box{background:linear-gradient(135deg,#F0FAF6,#E6F4FB);border:1.5px solid #5DCAA5;border-radius:14px;padding:1.2rem 1.4rem;margin-bottom:1.2rem;}
+.outcomes-box h4{font-size:13px;font-weight:700;color:#085041;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:0.7rem;}
+.outcomes-box ul{list-style:none;}
+.outcomes-box ul li{font-size:13px;color:#0C447C;padding:4px 0 4px 20px;position:relative;line-height:1.5;}
+.outcomes-box ul li::before{content:'🎯';position:absolute;left:0;font-size:11px;top:5px;}
+.card{background:white;border:1px solid #e8e8e8;border-radius:14px;padding:1.5rem;margin-bottom:1.2rem;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+.card h3{font-size:16px;font-weight:600;margin-bottom:1rem;color:#1a1a1a;}
+.theory-p{font-size:14px;line-height:1.85;color:#333;margin-bottom:0.9rem;}
+.key-term{font-weight:700;color:#185FA5;background:#E6F1FB;padding:0 4px;border-radius:3px;}
+.example-box{background:#FFF8E6;border-left:4px solid #EF9F27;border-radius:0 10px 10px 0;padding:0.85rem 1rem;margin:1rem 0;font-size:13.5px;color:#412402;}
+.example-box strong{display:block;font-size:11px;color:#BA7517;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;}
+.think-box{background:#FBE9F6;border:1px solid #E090C6;border-radius:10px;padding:1rem;margin:1rem 0;font-size:13.5px;color:#4B1528;}
+.think-box strong{display:block;font-size:11px;color:#993556;margin-bottom:6px;text-transform:uppercase;}
+.act-box{background:#E6F4FB;border:1px solid #7ABBDD;border-radius:10px;padding:1rem;margin:1rem 0;font-size:13.5px;color:#042C53;}
+.act-box strong{display:block;font-size:11px;color:#185FA5;margin-bottom:6px;text-transform:uppercase;}
+.warn-box{background:#FFF0DC;border:1px solid #EF9F27;border-radius:10px;padding:1rem;margin:1rem 0;font-size:13.5px;color:#412402;}
+.warn-box strong{display:block;font-size:11px;color:#BA7517;margin-bottom:6px;text-transform:uppercase;}
+.success-box{background:#EAF3DE;border:1px solid #7DC55A;border-radius:10px;padding:1rem;margin:1rem 0;font-size:13.5px;color:#1A4007;}
+.success-box strong{display:block;font-size:11px;color:#1D9E75;margin-bottom:6px;text-transform:uppercase;}
+.prolog-box{background:#F5F0FF;border:1.5px solid #9B6FD6;border-radius:10px;padding:1rem;margin:1rem 0;font-size:13.5px;color:#2C0A5E;}
+.prolog-box strong{display:block;font-size:11px;color:#7340C0;margin-bottom:6px;text-transform:uppercase;}
+pre{background:#1a1a2e;color:#e0e0e0;border-radius:10px;padding:1.2rem;font-family:var(--font-mono);font-size:13px;line-height:1.7;overflow-x:auto;margin:1rem 0;}
+.kw{color:#569cd6;}.tag-col{color:#4ec9b0;}.attr{color:#9cdcfe;}.val{color:#ce9178;}.cm{color:#6a9955;font-style:italic;}.fn{color:#dcdcaa;}.str{color:#ce9178;}.num{color:#b5cea8;}.op{color:#d4d4d4;}.cs{color:#4fc1ff;}.reg{color:#FFD700;}.instr{color:#C586C0;}.lbl{color:#4ec9b0;}.prolog-kw{color:#FFD700;}.prolog-atom{color:#4ec9b0;}.prolog-var{color:#FF8C69;}.prolog-op{color:#C586C0;}
+code{background:#f0f0f0;color:#c0392b;padding:1px 5px;border-radius:4px;font-family:var(--font-mono);font-size:13px;}
+table.theory-table{width:100%;border-collapse:collapse;font-size:13px;margin:1rem 0;border-radius:10px;overflow:hidden;}
+table.theory-table th{background:linear-gradient(90deg,#185FA5,#1D9E75);color:white;padding:10px 12px;text-align:left;font-weight:600;}
+table.theory-table td{padding:9px 12px;border-bottom:1px solid #f0f0f0;vertical-align:top;}
+table.theory-table tr:nth-child(even) td{background:#fafafa;}
+table.theory-table tr:last-child td{border-bottom:none;}
+table.trace-table{width:100%;border-collapse:collapse;font-size:13px;margin:1rem 0;border-radius:10px;overflow:hidden;font-family:var(--font-mono);}
+table.trace-table th{background:linear-gradient(90deg,#3C3489,#185FA5);color:white;padding:10px 12px;text-align:center;font-weight:600;}
+table.trace-table td{padding:8px 12px;border:1px solid #d0d0d0;text-align:center;vertical-align:middle;}
+table.trace-table tr:nth-child(even) td{background:#f5f0ff;}
+table.trace-table .hl{background:#FFF8E6;font-weight:700;color:#412402;}
+table.trace-table .changed{background:#E6F4FB;font-weight:700;color:#0C447C;}
+table.trace-table .final{background:#EAF3DE;font-weight:700;color:#27500A;}
+table.trace-table .bug{background:#FAECE7;font-weight:700;color:#D85A30;}
+.reg-diagram{display:flex;gap:12px;flex-wrap:wrap;margin:1rem 0;}
+.reg-box{border-radius:10px;overflow:hidden;border:2px solid #3C3489;min-width:110px;}
+.reg-box .reg-name{background:#3C3489;color:white;padding:5px 10px;font-size:12px;font-weight:700;text-align:center;font-family:var(--font-mono);}
+.reg-box .reg-val{background:#F5F0FF;color:#1a1a1a;padding:8px 10px;font-size:14px;font-weight:700;text-align:center;font-family:var(--font-mono);}
+.es-diagram{background:#f8f9fa;border:1px solid #e0e0e0;border-radius:14px;padding:1.2rem;margin:1rem 0;}
+.es-layer{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0;}
+.es-box{border-radius:10px;padding:10px 16px;font-size:13px;font-weight:600;text-align:center;min-width:130px;}
+.es-ui{background:linear-gradient(135deg,#185FA5,#378ADD);color:white;}
+.es-inf{background:linear-gradient(135deg,#D85A30,#EF9F27);color:white;}
+.es-kb{background:linear-gradient(135deg,#1D9E75,#0F6E56);color:white;}
+.es-prolog{background:linear-gradient(135deg,#7340C0,#9B6FD6);color:white;}
+.es-arrow{text-align:center;color:#aaa;font-size:22px;margin:2px 0;}
+.rule-box{background:#E6F1FB;border:1.5px solid #378ADD;border-radius:10px;padding:0.9rem 1.1rem;margin:8px 0;font-family:var(--font-mono);font-size:13px;color:#042C53;}
+.rule-if{color:#D85A30;font-weight:700;}.rule-then{color:#1D9E75;font-weight:700;}
+.prolog-fact{background:#F5F0FF;border:1.5px solid #9B6FD6;border-radius:10px;padding:0.9rem 1.1rem;margin:8px 0;font-family:var(--font-mono);font-size:13px;color:#2C0A5E;}
+.mcq-block{margin-bottom:1.5rem;}
+.mcq-q{font-size:14px;font-weight:600;margin-bottom:0.75rem;line-height:1.5;}
+.mcq-q .qnum{display:inline-block;background:linear-gradient(135deg,#1D9E75,#185FA5);color:white;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-size:12px;margin-right:8px;}
+.mcq-options{display:grid;gap:8px;}
+.mcq-opt{background:#f8f9fa;border:2px solid #e8e8e8;border-radius:10px;padding:10px 14px;font-size:13px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:10px;}
+.mcq-opt:hover{border-color:#185FA5;background:#E6F1FB;}
+.mcq-opt.correct{background:#EAF3DE;border-color:#1D9E75;color:#27500A;}
+.mcq-opt.wrong{background:#FAECE7;border-color:#D85A30;color:#4A1B0C;}
+.mcq-opt.correct::before{content:'✓';font-weight:700;color:#1D9E75;}
+.mcq-opt.wrong::before{content:'✗';font-weight:700;color:#D85A30;}
+.mcq-opt-letter{width:24px;height:24px;border-radius:50%;background:#e8e8e8;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;}
+.kc-section{background:#fff;border:2px solid #378ADD;border-radius:14px;padding:1.4rem;margin-bottom:1.2rem;}
+.kc-header{display:flex;align-items:center;gap:10px;margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:2px solid #E6F1FB;flex-wrap:wrap;}
+.kc-badge{background:linear-gradient(135deg,#378ADD,#185FA5);color:white;border-radius:8px;padding:6px 14px;font-size:13px;font-weight:700;}
+.gap-task{margin-bottom:1.5rem;}
+.gap-task p{font-size:14px;line-height:2.8;}
+.gap-input{border:none;border-bottom:2.5px solid #378ADD;background:transparent;width:130px;text-align:center;font-size:13px;outline:none;color:#185FA5;font-weight:600;padding:0 4px;font-family:var(--font-mono);}
+.gap-input.kc-correct{border-color:#1D9E75;color:#1D9E75;background:#EAF3DE;border-radius:4px;}
+.gap-input.kc-wrong{border-color:#D85A30;color:#D85A30;background:#FAECE7;border-radius:4px;}
+.exam-section{background:white;border:2px solid #185FA5;border-radius:14px;padding:1.5rem;margin-bottom:1.2rem;}
+.exam-header{display:flex;align-items:center;gap:10px;margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:2px solid #e8e8e8;flex-wrap:wrap;}
+.exam-badge{background:linear-gradient(135deg,#185FA5,#3C3489);color:white;border-radius:8px;padding:6px 14px;font-size:13px;font-weight:700;}
+.exam-marks{margin-left:auto;background:#FAEEDA;color:#633806;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;}
+.exam-context{background:#f8f9fa;border-radius:10px;padding:1rem;margin-bottom:1rem;font-size:13.5px;line-height:1.7;}
+.exam-q{font-size:14px;font-weight:600;margin-bottom:8px;margin-top:12px;line-height:1.5;}
+.exam-qnum{display:inline-block;background:#185FA5;color:white;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:12px;margin-right:8px;}
+.mark-scheme{background:#EAF3DE;border:1px solid #7DC55A;border-radius:10px;padding:1rem;margin-top:0.75rem;display:none;}
+.mark-scheme h5{color:#1D9E75;font-size:13px;font-weight:700;margin-bottom:8px;}
+.mark-scheme ul{list-style:none;}
+.mark-scheme ul li{font-size:12.5px;color:#27500A;padding:4px 0 4px 16px;position:relative;line-height:1.6;}
+.mark-scheme ul li::before{content:'✓';position:absolute;left:0;color:#1D9E75;font-weight:700;}
+.mark-scheme .tip{background:#FFF8E6;border:1px solid #EF9F27;border-radius:8px;padding:8px 12px;margin-top:8px;font-size:12px;color:#412402;}
+.mark-scheme pre{margin:6px 0;padding:0.75rem;}
+.show-ms-btn{background:#1D9E75;color:white;border:none;border-radius:8px;padding:7px 16px;font-size:12px;cursor:pointer;margin-top:10px;font-weight:500;display:inline-block;}
+.show-ms-btn:hover{background:#0F6E56;}
+.answer-input{width:100%;border:1.5px solid #ddd;border-radius:10px;padding:10px 12px;font-size:13px;background:#fafafa;color:#333;font-family:var(--font-sans);resize:vertical;min-height:70px;outline:none;transition:border-color 0.2s;}
+.answer-input:focus{border-color:#185FA5;background:white;}
+.answer-input:disabled{background:#f0f0f0;color:#666;border-color:#ddd;cursor:not-allowed;}
+.answer-input.code-ans{font-family:var(--font-mono);font-size:13px;}
+.answer-line{width:100%;border:none;border-bottom:2px solid #ddd;background:transparent;padding:5px 2px;font-size:13px;color:#333;font-family:var(--font-sans);outline:none;margin-bottom:8px;transition:border-color 0.2s;}
+.answer-line:focus{border-color:#185FA5;}
+.answer-line:disabled{color:#666;border-color:#ddd;cursor:not-allowed;}
+.check-btn{background:linear-gradient(135deg,#1D9E75,#0F6E56);color:white;border:none;border-radius:10px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer;margin-top:10px;box-shadow:0 3px 10px rgba(29,158,117,0.3);transition:all 0.2s;}
+.check-btn:hover{transform:translateY(-1px);}
+.feedback{font-size:13px;margin-top:8px;padding:8px 12px;border-radius:8px;display:none;}
+.feedback.correct{background:#EAF3DE;color:#27500A;border:1px solid #7DC55A;}
+.feedback.wrong{background:#FAECE7;color:#4A1B0C;border:1px solid #E8A48B;}
+.ws-section{background:white;border:1px solid #e8e8e8;border-radius:14px;padding:1.4rem;margin-bottom:1.2rem;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+.ws-title{font-size:15px;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.diff-badge{font-size:11px;padding:4px 10px;border-radius:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+.diff-badge.easy{background:#EAF3DE;color:#27500A;}
+.diff-badge.medium{background:#FAEEDA;color:#633806;}
+.diff-badge.hard{background:#FAECE7;color:#4A1B0C;}
+.diff-badge.ext{background:#EEEDFE;color:#26215C;}
+.task{margin-bottom:1.2rem;padding-bottom:1.2rem;border-bottom:1px dashed #e8e8e8;}
+.task:last-child{border-bottom:none;padding-bottom:0;}
+.task-q{font-size:14px;color:#1a1a1a;margin-bottom:6px;font-weight:600;line-height:1.5;}
+.task-hint{font-size:12px;color:#888;font-style:italic;margin-bottom:8px;background:#f8f8f8;padding:5px 10px;border-radius:6px;}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:1.2rem;}
+.compare-col{border-radius:12px;padding:1.1rem;}
+.compare-col.col-a{background:linear-gradient(135deg,#E1F5EE,#C5EEE0);border:1.5px solid #5DCAA5;}
+.compare-col.col-b{background:linear-gradient(135deg,#E6F1FB,#CCDEEF);border:1.5px solid #85B7EB;}
+.compare-col h4{font-size:15px;font-weight:700;margin-bottom:0.6rem;}
+.compare-col.col-a h4{color:#085041;}
+.compare-col.col-b h4{color:#0C447C;}
+.compare-col ul{list-style:none;}
+.compare-col ul li{font-size:13px;padding:4px 0 4px 16px;position:relative;color:#2C2C2A;border-bottom:1px solid rgba(0,0,0,0.06);}
+.compare-col ul li:last-child{border-bottom:none;}
+.compare-col.col-a ul li::before{content:'✓';position:absolute;left:0;color:#1D9E75;font-weight:700;}
+.compare-col.col-b ul li::before{content:'✓';position:absolute;left:0;color:#378ADD;font-weight:700;}
+.tf-scoreboard{background:linear-gradient(135deg,#E6F1FB,#D0E6F7);border:2px solid #85B7EB;border-radius:14px;padding:1.2rem;margin-bottom:1.2rem;display:flex;gap:20px;align-items:center;flex-wrap:wrap;}
+.tf-score-item{text-align:center;}
+.tf-score-item .tf-num-big{font-size:32px;font-weight:800;color:#185FA5;}
+.tf-score-item .tf-lbl{font-size:12px;color:#555;}
+.tf-bar-wrap{flex:1;min-width:120px;}
+.tf-bar-bg{background:#ddd;border-radius:10px;height:10px;overflow:hidden;}
+.tf-bar{height:10px;border-radius:10px;width:0%;transition:width 0.4s,background 0.4s;}
+.tf-card{background:white;border:2px solid #e8e8e8;border-radius:14px;padding:1.1rem 1.2rem;margin-bottom:10px;display:flex;gap:14px;align-items:flex-start;transition:border-color 0.3s,background 0.3s;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+.tf-num{background:linear-gradient(135deg,#185FA5,#3C3489);color:white;border-radius:8px;min-width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.tf-body{flex:1;}
+.tf-q{font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:10px;line-height:1.6;}
+.tf-btns{display:flex;gap:8px;}
+.tf-btn{border:none;border-radius:10px;padding:9px 22px;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.15s;}
+.tf-true{background:#EAF3DE;color:#27500A;}
+.tf-true:hover:not(:disabled){background:#1D9E75;color:white;transform:translateY(-1px);}
+.tf-false{background:#FAECE7;color:#4A1B0C;}
+.tf-false:hover:not(:disabled){background:#D85A30;color:white;transform:translateY(-1px);}
+.tf-btn:disabled{cursor:not-allowed;}
+.tf-fb{font-size:13px;margin-top:8px;padding:7px 10px;border-radius:8px;line-height:1.5;}
+.tf-fb-correct{background:#EAF3DE;color:#27500A;border:1px solid #7DC55A;}
+.tf-fb-wrong{background:#FAECE7;color:#4A1B0C;border:1px solid #E8A48B;}
+.reset-btn{background:linear-gradient(135deg,#185FA5,#3C3489);color:white;border:none;border-radius:10px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:1rem;}
+.step-list{counter-reset:step;}
+.step-list li{counter-increment:step;list-style:none;padding:8px 0 8px 40px;position:relative;font-size:14px;line-height:1.6;border-bottom:1px solid #f0f0f0;}
+.step-list li:last-child{border-bottom:none;}
+.step-list li::before{content:counter(step);position:absolute;left:0;top:6px;background:linear-gradient(135deg,#185FA5,#1D9E75);color:white;border-radius:50%;width:26px;height:26px;text-align:center;line-height:26px;font-size:12px;font-weight:700;}
+.prolog-query{background:#2C1A4A;border-radius:10px;padding:1rem;margin:0.75rem 0;font-family:var(--font-mono);font-size:13px;line-height:1.8;}
+.prolog-query .prompt{color:#9B6FD6;}
+.prolog-query .query{color:#FF8C69;}
+.prolog-query .result{color:#4ec9b0;}
+.prolog-query .no{color:#D85A30;}
+@media(max-width:600px){.compare-grid{grid-template-columns:1fr;}.reg-diagram{gap:8px;}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="hero">
+  <h1>🖥️ Computer Science — Assembly · Trace Tables · Expert Systems · Prolog</h1>
+  <p>Low-Level Programming · Algorithm Verification · Knowledge-Based Systems · Logic Programming</p>
+  <div class="meta">
+    <span class="tag">⚙️ 11.5.1.3 Assembly Language</span>
+    <span class="tag">📊 11.5.1.4 Trace Tables</span>
+    <span class="tag">🧠 12.5.1.2 Expert Systems</span>
+    <span class="tag">🔮 Prolog Programming</span>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" onclick="window.location.href='index.html'" style="background: #185FA5; color: white; border: none;">🏠 Dashboard</button>
+  <button class="nav-btn" onclick="window.location.href='pseudocode_guide.html'" style="background: #0A4C7A; color: white; border: none;">📜 Pseudocode</button>
+  <button class="nav-btn active" onclick="showSection('lo1',this)">⚙️ LO1 — Assembly</button>
+  <button class="nav-btn" onclick="showSection('ws1',this)">📄 WS1 — Assembly</button>
+  <button class="nav-btn" onclick="showSection('lo2',this)">📊 LO2 — Trace Tables</button>
+  <button class="nav-btn" onclick="showSection('ws2',this)">📄 WS2 — Trace Tables</button>
+  <button class="nav-btn" onclick="showSection('lo3',this)">🧠 LO3 — Expert Systems</button>
+  <button class="nav-btn" onclick="showSection('lo4',this)">🔮 LO4 — Prolog</button>
+  <button class="nav-btn" onclick="showSection('ws3',this)">📄 WS3 — Expert &amp; Prolog</button>
+  <button class="nav-btn" onclick="showSection('tf_sec',this)">✅ True/False Quiz</button>
+</div>
+
+<!-- ============================= LO1: ASSEMBLY ============================= -->
+<div class="section active" id="lo1">
+  <div class="lo-header"><span class="lo-badge">LO 1</span><h2>Analyse a Simple Assembly Language Program <span class="lo-code">11.5.1.3</span></h2></div>
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Explain what assembly language is and how it relates to machine code and high-level languages</li>
+    <li>Describe the role of key CPU registers: ACC, PC, MAR, MDR, CIR</li>
+    <li>Read and explain common assembly instructions using the Cambridge instruction set</li>
+    <li>Trace a short assembly program step by step, showing how registers change</li>
+    <li>Identify the purpose of jump instructions and explain how loops are formed</li>
+  </ul></div>
+
+  <div class="card">
+    <h3>📌 Why Assembly Language Exists</h3>
+    <p class="theory-p">A CPU only executes <span class="key-term">machine code</span> — instructions stored as binary numbers (e.g. <code>10110000 01100001</code>). Writing binary directly is practically impossible for humans, so <span class="key-term">assembly language</span> was created as the lowest human-readable programming level. It replaces binary patterns with short memorable codes called <span class="key-term">mnemonics</span> (memory aids). For example, instead of writing a binary opcode, you write <code>LDD</code>, <code>ADD</code>, or <code>STO</code>. A program called an <span class="key-term">assembler</span> then translates assembly into machine code before the CPU runs it.</p>
+    <p class="theory-p">Assembly language is a <span class="key-term">low-level language</span> — it is close to the hardware. Each assembly instruction maps almost directly to one machine code instruction, giving programmers very precise control over the CPU. High-level languages (Python, Java) are <span class="key-term">high-level</span> — one line of Python may produce many machine code instructions.</p>
+
+    <table class="theory-table">
+      <tr><th>Level</th><th>Example</th><th>Translator Required</th><th>Readability</th></tr>
+      <tr><td><strong>Machine Code</strong></td><td><code>10110000 01100001</code></td><td>None — CPU reads directly</td><td>Very poor — humans cannot read</td></tr>
+      <tr><td><strong>Assembly Language</strong></td><td><code>LDD 200 &nbsp; ADD 201</code></td><td>Assembler</td><td>Poor — but uses meaningful mnemonics</td></tr>
+      <tr><td><strong>High-Level (e.g. Python)</strong></td><td><code>x = a + b</code></td><td>Compiler / Interpreter</td><td>Excellent — close to English</td></tr>
+    </table>
+
+    <div class="compare-grid">
+      <div class="compare-col col-a"><h4>✅ Advantages of Assembly</h4><ul>
+        <li>Executes very fast — minimal abstraction overhead</li>
+        <li>Precise control over memory and CPU registers</li>
+        <li>Produces very small executable files</li>
+        <li>Essential for device drivers and embedded systems</li>
+        <li>Can directly control hardware (e.g. microcontrollers)</li>
+      </ul></div>
+      <div class="compare-col col-b"><h4>🔵 Disadvantages of Assembly</h4><ul>
+        <li>Difficult to write, read, and maintain</li>
+        <li>Machine-specific — not portable to other CPUs</li>
+        <li>Takes much longer to write than high-level code</li>
+        <li>One instruction per operation — very verbose</li>
+        <li>Debugging is slow and error-prone</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🗄 CPU Registers — The CPU's Built-In Workspace</h3>
+    <p class="theory-p">A <span class="key-term">register</span> is an extremely fast, tiny memory location built <em>inside</em> the CPU. Registers hold the data the CPU is actively processing. They are much faster than RAM because they sit directly on the CPU chip. Understanding registers is essential for reading assembly programs, because assembly instructions directly manipulate them.</p>
+
+    <div class="reg-diagram">
+      <div class="reg-box"><div class="reg-name">ACC</div><div class="reg-val">Accumulator</div></div>
+      <div class="reg-box"><div class="reg-name">PC</div><div class="reg-val">Program Counter</div></div>
+      <div class="reg-box"><div class="reg-name">MAR</div><div class="reg-val">Mem. Address Reg.</div></div>
+      <div class="reg-box"><div class="reg-name">MDR</div><div class="reg-val">Mem. Data Reg.</div></div>
+      <div class="reg-box"><div class="reg-name">CIR</div><div class="reg-val">Current Instr. Reg.</div></div>
+    </div>
+
+    <table class="theory-table">
+      <tr><th>Register</th><th>Full Name</th><th>What it does</th></tr>
+      <tr><td><code>ACC</code></td><td>Accumulator</td><td>The main working register. Stores the result of every calculation (ADD, SUB). Most instructions read from or write to the ACC. Think of it as the CPU's "scratch pad".</td></tr>
+      <tr><td><code>PC</code></td><td>Program Counter</td><td>Holds the memory address of the <strong>next instruction</strong> to fetch. Automatically increments by 1 after each fetch. JMP instructions override the PC to create branches and loops.</td></tr>
+      <tr><td><code>MAR</code></td><td>Memory Address Register</td><td>Holds the address in RAM that the CPU wants to access (read or write). Acts as the "pointer" sent out to memory.</td></tr>
+      <tr><td><code>MDR</code></td><td>Memory Data Register</td><td>Holds the actual data that has just been fetched from RAM, or data waiting to be written to RAM. Acts as the "data ferry" between CPU and memory.</td></tr>
+      <tr><td><code>CIR</code></td><td>Current Instruction Register</td><td>Holds the instruction currently being decoded and executed by the Control Unit.</td></tr>
+    </table>
+
+    <div class="example-box">
+      <strong>💡 The Fetch–Decode–Execute Cycle in Detail</strong>
+      Every single instruction follows this cycle automatically:<br><br>
+      <strong>FETCH:</strong> PC → MAR (address of next instruction copied to MAR) → MDR ← RAM[MAR] (data fetched from RAM) → CIR ← MDR (instruction moves to CIR) → PC incremented (PC = PC + 1)<br><br>
+      <strong>DECODE:</strong> Control Unit interprets the instruction in CIR (splits it into opcode + operand)<br><br>
+      <strong>EXECUTE:</strong> ALU or Control Unit carries out the instruction (e.g. adds two numbers, stores to RAM)
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📋 Complete Assembly Instruction Set (Cambridge Style)</h3>
+    <p class="theory-p">Every instruction has two parts: an <span class="key-term">opcode</span> (the operation to perform, e.g. LDD) and an <span class="key-term">operand</span> (the data or address). The <code>#</code> symbol always means "the literal number itself" (immediate addressing). Without <code>#</code>, the operand is a memory address.</p>
+
+    <table class="theory-table">
+      <tr><th>Instruction</th><th>Full Meaning</th><th>Effect on Registers</th><th>Example + Explanation</th></tr>
+      <tr><td><code>LDD &lt;addr&gt;</code></td><td>Load Direct</td><td>ACC ← RAM[addr]</td><td><code>LDD 200</code> — Go to address 200 in RAM, copy that value into ACC</td></tr>
+      <tr><td><code>LDM #n</code></td><td>Load Immediate</td><td>ACC ← n</td><td><code>LDM #5</code> — Put the number 5 directly into ACC (5 is the value, not an address)</td></tr>
+      <tr><td><code>LDI &lt;addr&gt;</code></td><td>Load Indirect</td><td>ACC ← RAM[RAM[addr]]</td><td><code>LDI 200</code> — Read address 200, use that value as another address, load from there</td></tr>
+      <tr><td><code>LDX &lt;addr&gt;</code></td><td>Load Indexed</td><td>ACC ← RAM[addr+IX]</td><td>Uses index register IX; useful for arrays</td></tr>
+      <tr><td><code>STO &lt;addr&gt;</code></td><td>Store</td><td>RAM[addr] ← ACC</td><td><code>STO 202</code> — Write ACC's value into memory address 202</td></tr>
+      <tr><td><code>ADD &lt;addr&gt;</code></td><td>Add</td><td>ACC ← ACC + RAM[addr]</td><td><code>ADD 201</code> — Add value at address 201 to ACC, store result in ACC</td></tr>
+      <tr><td><code>SUB &lt;addr&gt;</code></td><td>Subtract</td><td>ACC ← ACC − RAM[addr]</td><td><code>SUB 203</code> — Subtract value at address 203 from ACC</td></tr>
+      <tr><td><code>INC &lt;reg&gt;</code></td><td>Increment</td><td>reg ← reg + 1</td><td><code>INC ACC</code> — Add 1 to ACC</td></tr>
+      <tr><td><code>DEC &lt;reg&gt;</code></td><td>Decrement</td><td>reg ← reg − 1</td><td><code>DEC ACC</code> — Subtract 1 from ACC</td></tr>
+      <tr><td><code>CMP &lt;addr&gt; or #n</code></td><td>Compare</td><td>Sets flags; ACC unchanged</td><td><code>CMP #0</code> — Compare ACC with 0; result used by JPE/JPN; ACC does NOT change</td></tr>
+      <tr><td><code>JMP &lt;label&gt;</code></td><td>Jump (unconditional)</td><td>PC ← address of label</td><td><code>JMP LOOP</code> — Always jump; used to create loops</td></tr>
+      <tr><td><code>JPE &lt;label&gt;</code></td><td>Jump if Equal</td><td>PC ← label (if equal)</td><td><code>JPE DONE</code> — Jump to DONE only if last CMP was equal</td></tr>
+      <tr><td><code>JPN &lt;label&gt;</code></td><td>Jump if Not Equal</td><td>PC ← label (if not equal)</td><td><code>JPN LOOP</code> — Jump to LOOP only if last CMP was NOT equal</td></tr>
+      <tr><td><code>IN</code></td><td>Input</td><td>ACC ← keyboard input (ASCII)</td><td>Reads one character from keyboard</td></tr>
+      <tr><td><code>OUT</code></td><td>Output</td><td>Screen ← ACC (ASCII char)</td><td>Displays the character whose ASCII value is in ACC</td></tr>
+      <tr><td><code>END</code></td><td>End program</td><td>Halts CPU</td><td>Must appear at the end of every program</td></tr>
+    </table>
+
+    <div class="warn-box">
+      <strong>⚠️ Most Common Exam Mistake — LDD vs LDM</strong>
+      <strong>LDD 200</strong> = "What is stored <em>at address</em> 200? Put that value in ACC." The number is an address.<br>
+      <strong>LDM #200</strong> = "Put the number 200 itself in ACC." The # means it IS the value.<br><br>
+      Ask yourself: "Is the number a location (address) or a value?" If it's a location → LDD. If it's a value directly → LDM #.
+    </div>
+
+    <div class="warn-box">
+      <strong>⚠️ CMP Does NOT Change ACC</strong>
+      <code>CMP #0</code> does not put 0 into ACC. It simply sets internal flags to record whether ACC equals 0, is less than 0, or greater than 0. The ACC keeps whatever value it had before. These flags are then used by JPE/JPN to decide whether to jump.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🔍 Worked Example 1 — Simple Subtraction and Store</h3>
+    <p class="theory-p">Assume: mem[200] = 15, mem[201] = 6. Trace each instruction:</p>
+<pre><span class="num">001</span>  <span class="instr">LDD</span> <span class="reg">200</span>   <span class="cm">; Step 1: go to address 200 → ACC = 15</span>
+<span class="num">002</span>  <span class="instr">SUB</span> <span class="reg">201</span>   <span class="cm">; Step 2: ACC = 15 - 6 = 9</span>
+<span class="num">003</span>  <span class="instr">STO</span> <span class="reg">202</span>   <span class="cm">; Step 3: write ACC (9) into address 202</span>
+<span class="num">004</span>  <span class="instr">INC</span> <span class="reg">ACC</span>   <span class="cm">; Step 4: ACC = 9 + 1 = 10</span>
+<span class="num">005</span>  <span class="instr">STO</span> <span class="reg">203</span>   <span class="cm">; Step 5: write ACC (10) into address 203</span>
+<span class="num">006</span>  <span class="instr">END</span></pre>
+    <table class="trace-table">
+      <tr><th>Line</th><th>Instruction</th><th>ACC</th><th>mem[202]</th><th>mem[203]</th><th>What happened</th></tr>
+      <tr><td>001</td><td>LDD 200</td><td class="changed">15</td><td>—</td><td>—</td><td>Value at address 200 (=15) loaded into ACC</td></tr>
+      <tr><td>002</td><td>SUB 201</td><td class="changed">9</td><td>—</td><td>—</td><td>Value at address 201 (=6) subtracted: 15−6=9</td></tr>
+      <tr><td>003</td><td>STO 202</td><td>9</td><td class="changed">9</td><td>—</td><td>ACC (9) written to address 202</td></tr>
+      <tr><td>004</td><td>INC ACC</td><td class="changed">10</td><td>9</td><td>—</td><td>ACC incremented: 9+1=10</td></tr>
+      <tr><td>005</td><td>STO 203</td><td>10</td><td>9</td><td class="changed">10</td><td>ACC (10) written to address 203</td></tr>
+      <tr><td>006</td><td>END</td><td class="final">10</td><td class="final">9</td><td class="final">10</td><td>Program stops</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>🔍 Worked Example 2 — Countdown Loop (Explaining Loops in Assembly)</h3>
+    <p class="theory-p">Assembly has no built-in loop structure like <code>WHILE</code>. Instead, loops are built using <strong>compare + conditional jump</strong>. The pattern is always: compare the counter to a stop value → jump out if equal → otherwise do the loop body → jump back to the top.</p>
+    <p class="theory-p">Assume mem[200] = 4 (the counter). This program counts down from 4 to 0.</p>
+<pre><span class="lbl">LOOP:   </span><span class="instr">LDD</span> <span class="reg">200</span>   <span class="cm">; load counter into ACC</span>
+        <span class="instr">CMP</span> <span class="reg">#0</span>    <span class="cm">; compare ACC with 0 (sets flags, ACC unchanged)</span>
+        <span class="instr">JPE</span> <span class="lbl">DONE</span>  <span class="cm">; if ACC == 0, exit loop → jump to DONE</span>
+        <span class="instr">DEC</span> <span class="reg">ACC</span>   <span class="cm">; ACC = ACC - 1</span>
+        <span class="instr">STO</span> <span class="reg">200</span>   <span class="cm">; write updated counter back to memory[200]</span>
+        <span class="instr">JMP</span> <span class="lbl">LOOP</span>  <span class="cm">; go back to top unconditionally</span>
+<span class="lbl">DONE:   </span><span class="instr">END</span>       <span class="cm">; program ends</span></pre>
+    <div class="think-box">
+      <strong>🧠 Why is STO 200 required after DEC ACC?</strong>
+      DEC ACC changes the value in the <em>register</em> ACC. But the counter is stored in <em>memory</em> at address 200. Registers and RAM are completely separate. If you skip STO 200, memory[200] never changes — LDD 200 at the top of the loop will keep loading the original value (4) forever, creating an <strong>infinite loop</strong>.
+    </div>
+    <table class="trace-table">
+      <tr><th>Iteration</th><th>ACC after LDD</th><th>CMP #0 result</th><th>Branch taken</th><th>ACC after DEC</th><th>mem[200] after STO</th></tr>
+      <tr><td>1</td><td class="changed">4</td><td class="hl">NOT equal</td><td>JMP LOOP</td><td class="changed">3</td><td class="changed">3</td></tr>
+      <tr><td>2</td><td class="changed">3</td><td class="hl">NOT equal</td><td>JMP LOOP</td><td class="changed">2</td><td class="changed">2</td></tr>
+      <tr><td>3</td><td class="changed">2</td><td class="hl">NOT equal</td><td>JMP LOOP</td><td class="changed">1</td><td class="changed">1</td></tr>
+      <tr><td>4</td><td class="changed">1</td><td class="hl">NOT equal</td><td>JMP LOOP</td><td class="changed">0</td><td class="changed">0</td></tr>
+      <tr><td>5</td><td class="changed">0</td><td class="hl">EQUAL</td><td class="final">JPE DONE → exits</td><td>—</td><td>0</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>🔍 Worked Example 3 — Multiply by Repeated Addition</h3>
+    <p class="theory-p">Assembly has no multiply instruction. Multiplication is done by adding repeatedly. This program calculates 3 × 4 (adds 3 to itself 4 times). mem[200]=3 (value to add), mem[201]=4 (counter), mem[202]=0 (result, initially 0).</p>
+<pre><span class="lbl">LOOP:   </span><span class="instr">LDD</span> <span class="reg">201</span>   <span class="cm">; load counter</span>
+        <span class="instr">CMP</span> <span class="reg">#0</span>    <span class="cm">; is counter zero?</span>
+        <span class="instr">JPE</span> <span class="lbl">DONE</span>  <span class="cm">; yes → finished</span>
+        <span class="instr">LDD</span> <span class="reg">202</span>   <span class="cm">; load current result</span>
+        <span class="instr">ADD</span> <span class="reg">200</span>   <span class="cm">; result = result + 3</span>
+        <span class="instr">STO</span> <span class="reg">202</span>   <span class="cm">; store new result</span>
+        <span class="instr">LDD</span> <span class="reg">201</span>   <span class="cm">; reload counter</span>
+        <span class="instr">DEC</span> <span class="reg">ACC</span>   <span class="cm">; counter = counter - 1</span>
+        <span class="instr">STO</span> <span class="reg">201</span>   <span class="cm">; store updated counter</span>
+        <span class="instr">JMP</span> <span class="lbl">LOOP</span>  <span class="cm">; go again</span>
+<span class="lbl">DONE:   </span><span class="instr">END</span></pre>
+    <div class="success-box">
+      <strong>✅ Final Result</strong>
+      After 4 iterations: mem[202] = 3+3+3+3 = <strong>12</strong>. This is 3×4 done using only add and subtract — no multiply instruction needed!
+    </div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Assembly Language</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>What does <code>LDM #8</code> do?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','a1')"><span class="mcq-opt-letter">A</span>Loads the value stored at address 8 into ACC</div>
+        <div class="mcq-opt" onclick="mc(this,'c','a1')"><span class="mcq-opt-letter">B</span>Loads the literal number 8 directly into ACC</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a1')"><span class="mcq-opt-letter">C</span>Stores 8 into memory at the ACC's current address</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a1')"><span class="mcq-opt-letter">D</span>Multiplies ACC by 8</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>After <code>LDD 300</code> (mem[300]=20), then <code>SUB 301</code> (mem[301]=7), what is in ACC?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','a2')"><span class="mcq-opt-letter">A</span>300</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a2')"><span class="mcq-opt-letter">B</span>20</div>
+        <div class="mcq-opt" onclick="mc(this,'c','a2')"><span class="mcq-opt-letter">C</span>13</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a2')"><span class="mcq-opt-letter">D</span>27</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>Why must <code>STO 200</code> appear after <code>DEC ACC</code> in a countdown loop?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','a3')"><span class="mcq-opt-letter">A</span>Because DEC only works if STO follows immediately</div>
+        <div class="mcq-opt" onclick="mc(this,'c','a3')"><span class="mcq-opt-letter">B</span>DEC changes the ACC register only — memory[200] is unchanged unless STO writes it back</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a3')"><span class="mcq-opt-letter">C</span>STO is needed to prevent the program from crashing</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a3')"><span class="mcq-opt-letter">D</span>Without STO, CMP will not work correctly</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">4</span>Which register automatically increments after each instruction is fetched?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','a4')"><span class="mcq-opt-letter">A</span>ACC</div>
+        <div class="mcq-opt" onclick="mc(this,'c','a4')"><span class="mcq-opt-letter">B</span>PC (Program Counter)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a4')"><span class="mcq-opt-letter">C</span>MAR</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a4')"><span class="mcq-opt-letter">D</span>MDR</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">5</span>What is the difference between <code>JPE</code> and <code>JMP</code>?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','a5')"><span class="mcq-opt-letter">A</span>JMP moves forward; JPE moves backward in the program</div>
+        <div class="mcq-opt" onclick="mc(this,'c','a5')"><span class="mcq-opt-letter">B</span>JMP always jumps; JPE only jumps if the last CMP result was equal</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a5')"><span class="mcq-opt-letter">C</span>JPE changes ACC; JMP does not</div>
+        <div class="mcq-opt" onclick="mc(this,'w','a5')"><span class="mcq-opt-letter">D</span>JMP is used for subroutines; JPE is used for loops</div>
+      </div>
+    </div>
+    <div class="gap-task">
+      <p>Fill in the blanks: Assembly language uses short codes called <input class="gap-input" id="g1"> to represent machine code instructions. A program called an <input class="gap-input" id="g2"> converts assembly code into machine code. The register that holds the result of calculations is called the <input class="gap-input" id="g3">. The register that holds the address of the next instruction is the <input class="gap-input" id="g4">. The instruction that loads a literal value directly is <input class="gap-input" id="g5">.</p>
+      <div style="font-size:12px;color:#888;margin-bottom:8px;">Word bank: <em>mnemonics / assembler / ACC / PC / LDM</em></div>
+      <button class="check-btn" onclick="checkGaps(['g1','g2','g3','g4','g5'],['mnemonics','assembler','acc','pc','ldm'],'gFb1')">✓ Check</button>
+      <div class="feedback" id="gFb1"></div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 1 — Tracing Assembly</span><span class="exam-marks">9 marks</span></div>
+    <div class="exam-context">The program below is stored in memory. Initial values: mem[200]=12, mem[201]=5, mem[202]=0.
+<pre style="margin:0.5rem 0;font-size:12.5px;">001  LDD 200
+002  SUB 201
+003  STO 202
+004  LDM #3
+005  ADD 202
+006  STO 202
+007  CMP #20
+008  JPE DONE
+009  INC ACC
+010  STO 202
+DONE: END</pre></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>State the value in ACC immediately after line 002 executes. [1]</div>
+    <textarea class="answer-input" style="min-height:45px;" placeholder="ACC = ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>State the value stored at mem[202] after line 003 executes. [1]</div>
+    <textarea class="answer-input" style="min-height:45px;" placeholder="mem[202] = ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Trace the rest of the program (lines 004–END) and state the final value at mem[202]. Show your working. [3]</div>
+    <textarea class="answer-input" style="min-height:100px;" placeholder="Line 004: ACC = ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>Explain what the JPE instruction on line 008 does in this program. [2]</div>
+    <textarea class="answer-input" placeholder="JPE checks..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">e</span>Explain the difference between LDD and LDM. Use an example for each. [2]</div>
+    <textarea class="answer-input" placeholder="LDD: ... Example: ... LDM: ... Example: ..."></textarea>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) ACC = 7 (12 − 5) [1]</li>
+      <li>(b) mem[202] = 7 [1]</li>
+      <li>(c) Line 004: ACC = 3 (LDM #3); Line 005: ACC = 3+7 = 10 (ADD 202 adds mem[202]=7); Line 006: mem[202] = 10; Line 007: CMP #20 — compare 10 with 20 → NOT equal; Line 008: JPE DONE — condition is NOT met (10≠20) so do NOT jump; Line 009: INC ACC → ACC = 11; Line 010: STO 202 → mem[202] = 11; DONE: END. Final mem[202] = <strong>11</strong> [1 per correct step, max 3]</li>
+      <li>(d) JPE (Jump if Equal) checks whether the last CMP result was equal [1]; here it compares ACC (10) to 20 — since they are NOT equal, the jump does NOT happen and execution continues to line 009 [1]</li>
+      <li>(e) LDD loads the value <em>stored at</em> a given memory address — e.g. LDD 200 copies whatever value is at address 200 into ACC [1]; LDM loads a literal number directly — e.g. LDM #3 puts the number 3 into ACC, not the value at address 3 [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 2 — Writing Assembly Programs</span><span class="exam-marks">8 marks</span></div>
+    <div class="exam-context">Memory addresses: 300 stores value 8, address 301 stores value 3. Address 302 is initially empty.</div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Write assembly code to load the value from address 300, add the value at address 301, and store the result at address 302. [3]</div>
+    <textarea class="answer-input code-ans" style="min-height:90px;" placeholder="LDD 300&#10;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Write a single instruction to load the literal number 25 into the accumulator. [1]</div>
+    <textarea class="answer-input code-ans" style="min-height:45px;" placeholder="..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Write assembly code that uses a loop to subtract 1 from mem[300] repeatedly until it reaches 0. Use labels LOOP and DONE. [4]</div>
+    <textarea class="answer-input code-ans" style="min-height:140px;" placeholder="LOOP: LDD 300&#10;..."></textarea>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) LDD 300 [1]; ADD 301 [1]; STO 302 [1]; END acceptable but not required</li>
+      <li>(b) LDM #25 [1]</li>
+      <li>(c) LOOP: LDD 300 [1]; CMP #0 [1]; JPE DONE [1]; DEC ACC; STO 300; JMP LOOP [1 for these three together]; DONE: END</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================= WS1: ASSEMBLY WORKSHEET ============================= -->
+<div class="section" id="ws1">
+  <div class="lo-header"><span class="lo-badge">WS 1</span><h2>Worksheet — Assembly Language Practice <span class="lo-code">11.5.1.3</span></h2></div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Instruction Identification <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1a. For each instruction, state its full name and describe precisely what it does to the ACC or memory.</div>
+      <div class="task-hint">Remember: without # the operand is a memory address; with # it's a literal number.</div>
+      <p style="font-size:13.5px;margin:6px 0;font-family:var(--font-mono);">i) <code>LDD 150</code></p>
+      <textarea class="answer-input" style="min-height:50px;" placeholder="Load Direct — ..."></textarea>
+      <p style="font-size:13.5px;margin:6px 0;font-family:var(--font-mono);">ii) <code>LDM #7</code></p>
+      <textarea class="answer-input" style="min-height:50px;" placeholder="Load Immediate — ..."></textarea>
+      <p style="font-size:13.5px;margin:6px 0;font-family:var(--font-mono);">iii) <code>STO 200</code></p>
+      <textarea class="answer-input" style="min-height:50px;" placeholder="Store — ..."></textarea>
+      <p style="font-size:13.5px;margin:6px 0;font-family:var(--font-mono);">iv) <code>CMP #0</code></p>
+      <textarea class="answer-input" style="min-height:50px;" placeholder="Compare — ..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">1b. State the value in ACC after each sequence. mem[100]=30, mem[101]=12.</div>
+      <p style="font-size:13.5px;margin:6px 0;">i) <code>LDD 100</code> then <code>SUB 101</code> → ACC = <input type="text" class="answer-line" style="width:80px;display:inline-block;"></p>
+      <p style="font-size:13.5px;margin:6px 0;">ii) <code>LDM #20</code> then <code>INC ACC</code> then <code>INC ACC</code> → ACC = <input type="text" class="answer-line" style="width:80px;display:inline-block;"></p>
+      <p style="font-size:13.5px;margin:6px 0;">iii) <code>LDD 100</code> then <code>ADD 101</code> then <code>DEC ACC</code> → ACC = <input type="text" class="answer-line" style="width:80px;display:inline-block;"></p>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 1</h5><ul>
+      <li>1a i) Load Direct — copies the value stored at memory address 150 into the accumulator (ACC ← RAM[150]) [1]</li>
+      <li>1a ii) Load Immediate — puts the literal number 7 directly into ACC; 7 is the value itself, not an address (ACC ← 7) [1]</li>
+      <li>1a iii) Store — writes the current value in ACC into memory address 200 (RAM[200] ← ACC) [1]</li>
+      <li>1a iv) Compare — compares the current ACC value to 0; sets internal flags (equal/not-equal) for use by JPE/JPN; ACC is NOT changed [1]</li>
+      <li>1b i) LDD 100 → ACC=30; SUB 101 → ACC=30−12=<strong>18</strong> [1]</li>
+      <li>1b ii) LDM #20 → ACC=20; INC → 21; INC → <strong>22</strong> [1]</li>
+      <li>1b iii) LDD 100 → ACC=30; ADD 101 → 30+12=42; DEC → <strong>41</strong> [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Tracing a Program <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. Trace this program step by step. Initial values: mem[200]=5, mem[201]=3, mem[202]=0.</div>
+      <pre style="font-size:12.5px;">001  LDM #10
+002  SUB 200
+003  ADD 201
+004  STO 202
+005  INC ACC
+006  CMP #9
+007  JPE END_P
+008  STO 202
+END_P: END</pre>
+      <div class="task-hint">Fill in ACC after each line and note what JPE does in this case.</div>
+      <textarea class="answer-input code-ans" style="min-height:210px;" placeholder="Line 001: ACC = 10 (LDM #10 loads 10 directly)&#10;Line 002: ACC = ...&#10;Line 003: ACC = ...&#10;Line 004: mem[202] = ...&#10;Line 005: ACC = ...&#10;Line 006: CMP #9 — ACC vs 9 → equal? ...&#10;Line 007: JPE END_P — jump? ...&#10;Result: mem[202] = ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 2</h5><ul>
+      <li>Line 001: ACC = 10 (LDM #10 loads literal 10) [1]</li>
+      <li>Line 002: ACC = 10 − 5 = 5 (SUB 200, mem[200]=5) [1]</li>
+      <li>Line 003: ACC = 5 + 3 = 8 (ADD 201, mem[201]=3) [1]</li>
+      <li>Line 004: mem[202] = 8 (STO 202 writes ACC=8 to address 202) [1]</li>
+      <li>Line 005: ACC = 9 (INC ACC adds 1: 8+1=9) [1]</li>
+      <li>Line 006: CMP #9 — compares ACC (9) with 9 → result is EQUAL; ACC stays 9 [1]</li>
+      <li>Line 007: JPE END_P — condition IS met (equal) so jump to END_P [1]</li>
+      <li>Line 008 is SKIPPED. Final mem[202] = <strong>8</strong> [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — Writing Assembly Code <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">3a. Write an assembly program that does the following: Load the value at address 400. Add 10 to it directly (as a literal). Store the result at address 401. Then end.</div>
+      <div class="task-hint">Hint: You cannot do ADD #10 directly in some instruction sets. Load 10 into a free address first, or check if your instruction set supports ADD #n. For Cambridge style, ADD uses an address. So store #10 somewhere first.</div>
+      <textarea class="answer-input code-ans" style="min-height:120px;" placeholder="LDM #10&#10;STO 402       ; store literal 10 at address 402&#10;LDD 400&#10;..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">3b. Write an assembly program that counts from 0 up to 5. Use address 200 to hold the counter (starts at 0). The loop should increment the counter each iteration and stop when it reaches 5. Use labels LOOP and DONE.</div>
+      <div class="task-hint">Pattern: Load counter → compare to 5 → if equal, jump to DONE → INC → STO → JMP LOOP</div>
+      <textarea class="answer-input code-ans" style="min-height:150px;" placeholder="        LDM #0&#10;        STO 200      ; initialise counter = 0&#10;LOOP:   LDD 200&#10;        CMP #5&#10;        ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 3</h5><ul>
+      <li>3a: LDM #10 [1]; STO 402 (or any free address) [1]; LDD 400 [1]; ADD 402 [1]; STO 401 [1]; END [accept without]</li>
+      <li>3b: LDM #0; STO 200 (initialisation) [1]; LOOP: LDD 200 [1]; CMP #5 [1]; JPE DONE [1]; INC ACC [1]; STO 200 [1]; JMP LOOP [1]; DONE: END [1] — award up to 6 marks; must have working loop structure with CMP, conditional jump, increment, store-back</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 4 — Bug Hunting <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">4. This program is supposed to add mem[200] and mem[201] and store the sum in mem[202]. But it gives a wrong answer. Trace it and find the bug. mem[200]=8, mem[201]=4.</div>
+      <pre style="font-size:12.5px;">001  LDM #200
+002  ADD 201
+003  STO 202
+004  END</pre>
+      <div class="task-hint">Read each instruction very carefully — is the operand an address or an immediate value?</div>
+      <textarea class="answer-input" style="min-height:120px;" placeholder="Trace:&#10;Line 001: ACC = ... (because LDM #200 means...)&#10;Bug: ...&#10;Correct instruction: ..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">5. This loop is supposed to run 3 times, but it runs forever. Find the bug and write the fix.</div>
+      <pre style="font-size:12.5px;">        LDM #3
+        STO 200
+LOOP:   LDD 200
+        CMP #0
+        JPE DONE
+        DEC ACC
+        JMP LOOP     ← missing STO!
+DONE:   END</pre>
+      <textarea class="answer-input" style="min-height:100px;" placeholder="Bug: ...&#10;Explanation: ...&#10;Fix: add ... after DEC ACC"></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 4 &amp; 5</h5><ul>
+      <li>4. Line 001: LDM #200 loads the literal number 200 into ACC (NOT the value at address 200) → ACC = 200 [1]; Line 002: ACC = 200 + mem[201] = 200 + 4 = 204 [1]; Bug: should be <code>LDD 200</code> (not LDM #200) — LDD would load the value at address 200 (which is 8) [1]; Corrected: Line 001 should be <code>LDD 200</code> → ACC=8; ADD 201 → ACC=12; STO 202 → mem[202]=12 [1]</li>
+      <li>5. Bug: After <code>DEC ACC</code>, the updated counter is in ACC but is never written back to memory[200] [1]; When LDD 200 runs next iteration, it reloads the original value (3) because memory[200] was never updated [1]; Fix: add <code>STO 200</code> between DEC ACC and JMP LOOP [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 5 — Challenge: Largest of Two Numbers <span class="diff-badge ext">Extension</span></div>
+    <div class="task">
+      <div class="task-q">6. Write an assembly program that compares two values at mem[300] and mem[301] and stores the larger value at mem[302]. Use the technique of subtracting and checking the result. If the subtraction result equals 0, both values are equal — store either. Hint: If ACC becomes negative after SUB, the first value was smaller.</div>
+      <div class="task-hint">Strategy: Load mem[300], subtract mem[301]. If result = 0 → values equal, jump to EQUAL. You need to re-load the values for comparison since SUB destroys the original value in ACC.</div>
+      <textarea class="answer-input code-ans" style="min-height:200px;" placeholder="        LDD 300&#10;        SUB 301&#10;        CMP #0&#10;        JPE EQUAL&#10;        ; if we reach here, values are different&#10;        ; re-load and decide..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 5</h5><ul>
+      <li>Accept any correct logic. Model answer [5 marks]:</li>
+      <li>LDD 300; SUB 301; STO 302 (temporarily store the difference); CMP #0; JPE EQUAL (if difference=0, both equal) [2]</li>
+      <li>; If not equal: need to determine which is bigger. Problem: we only know 300≥301 if diff≥0. Re-approach: LDD 300; SUB 301; CMP #0; JPN BIGGER (if not-zero, difference is non-zero — but we don't know sign without extra work). Simplest exam approach: load 300 into result by default, then check if 301 &gt; 300 by computing 301−300 and seeing if &gt;0. Accept reasonable working attempts [2]</li>
+      <li>EQUAL: LDD 300; STO 302; JMP DONE [1]; DONE: END [accept]</li>
+    </ul>
+    <div class="tip">💡 Real assembly programs use a carry/negative flag from the ALU to detect the sign of the SUB result. In Cambridge exam style, this is handled by comparing explicitly to 0 or using a known positive setup.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= LO2: TRACE TABLES ============================= -->
+<div class="section" id="lo2">
+  <div class="lo-header"><span class="lo-badge">LO 2</span><h2>Use Trace Tables to Find and Verify Algorithm Correctness <span class="lo-code">11.5.1.4</span></h2></div>
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Define a trace table and explain when and why it is used</li>
+    <li>Construct a complete trace table for algorithms using variables, conditions, and loops</li>
+    <li>Use a trace table to determine an algorithm's output for given inputs</li>
+    <li>Use a trace table to identify logic errors (off-by-one errors, wrong conditions, missing updates)</li>
+    <li>Apply trace tables to both pseudocode and assembly language programs</li>
+  </ul></div>
+
+  <div class="card">
+    <h3>📌 What is a Trace Table and Why Do We Need One?</h3>
+    <p class="theory-p">A <span class="key-term">trace table</span> (also called a <em>dry run</em>) is a structured method of manually executing an algorithm line by line, recording every change to every variable as you go. You become the computer — you follow each instruction exactly, and write down precisely what happens.</p>
+    <p class="theory-p">Trace tables serve two critical purposes in computer science:</p>
+    <p class="theory-p"><strong>1. Verification</strong> — Before you code an algorithm, you trace it with sample inputs to confirm it produces the expected output. If it does, the algorithm is correct for those inputs.</p>
+    <p class="theory-p"><strong>2. Debugging</strong> — If an algorithm gives the wrong output, a trace table shows you <em>exactly which step</em> produces an unexpected value, pinpointing the bug. This is far faster than guessing.</p>
+
+    <div class="act-box">
+      <strong>📋 How to Build a Trace Table — 5 Steps</strong>
+      <ol class="step-list">
+        <li><strong>Identify all variables</strong> — scan the algorithm for every variable name, plus note if there is output. Create one column per variable and one for output.</li>
+        <li><strong>Set initial values</strong> — write the starting values (from INPUT or assignment statements) in the first row.</li>
+        <li><strong>Execute line by line</strong> — for each line, determine which variable changes (if any). Write the new value in a new row under that variable's column. Leave other cells empty.</li>
+        <li><strong>Handle conditions</strong> — for IF or WHILE, add a "Condition" column. Write TRUE or FALSE, then follow the correct branch.</li>
+        <li><strong>Check the output</strong> — when an OUTPUT statement executes, record the value. Compare with the expected answer.</li>
+      </ol>
+    </div>
+    <div class="warn-box">
+      <strong>⚠️ The Most Important Trace Table Rule</strong>
+      Only write a value in a cell when that variable <strong>actually changes</strong> in that step. If a variable is not modified, leave the cell blank. This is what exam mark schemes expect. Writing unchanged values everywhere makes your trace table unreadable and wastes time.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🔍 Worked Example 1 — Sum of Integers (Full Trace)</h3>
+    <p class="theory-p">Algorithm: calculate the sum of integers from 1 to n. Input: n = 4.</p>
+<pre><span class="kw">total</span> ← 0
+<span class="kw">i</span>     ← 1
+<span class="kw">WHILE</span> i ≤ n
+    total ← total + i
+    i ← i + 1
+<span class="kw">ENDWHILE</span>
+<span class="kw">OUTPUT</span> total</pre>
+    <table class="trace-table">
+      <tr><th>Step</th><th>n</th><th>total</th><th>i</th><th>i ≤ n ?</th><th>Output</th></tr>
+      <tr><td>total ← 0</td><td>4</td><td class="changed">0</td><td></td><td></td><td></td></tr>
+      <tr><td>i ← 1</td><td></td><td></td><td class="changed">1</td><td></td><td></td></tr>
+      <tr><td>Check i≤n</td><td></td><td></td><td></td><td class="hl">1≤4 TRUE</td><td></td></tr>
+      <tr><td>total←0+1</td><td></td><td class="changed">1</td><td></td><td></td><td></td></tr>
+      <tr><td>i←1+1</td><td></td><td></td><td class="changed">2</td><td></td><td></td></tr>
+      <tr><td>Check i≤n</td><td></td><td></td><td></td><td class="hl">2≤4 TRUE</td><td></td></tr>
+      <tr><td>total←1+2</td><td></td><td class="changed">3</td><td></td><td></td><td></td></tr>
+      <tr><td>i←2+1</td><td></td><td></td><td class="changed">3</td><td></td><td></td></tr>
+      <tr><td>Check i≤n</td><td></td><td></td><td></td><td class="hl">3≤4 TRUE</td><td></td></tr>
+      <tr><td>total←3+3</td><td></td><td class="changed">6</td><td></td><td></td><td></td></tr>
+      <tr><td>i←3+1</td><td></td><td></td><td class="changed">4</td><td></td><td></td></tr>
+      <tr><td>Check i≤n</td><td></td><td></td><td></td><td class="hl">4≤4 TRUE</td><td></td></tr>
+      <tr><td>total←6+4</td><td></td><td class="changed">10</td><td></td><td></td><td></td></tr>
+      <tr><td>i←4+1</td><td></td><td></td><td class="changed">5</td><td></td><td></td></tr>
+      <tr><td>Check i≤n</td><td></td><td></td><td></td><td class="hl">5≤4 FALSE</td><td></td></tr>
+      <tr><td>OUTPUT total</td><td></td><td></td><td></td><td></td><td class="final">10</td></tr>
+    </table>
+    <div class="success-box"><strong>✅ Verified</strong>The algorithm computes 1+2+3+4 = 10. This matches the expected result — the algorithm is correct for n=4.</div>
+  </div>
+
+  <div class="card">
+    <h3>🔍 Worked Example 2 — Finding a Bug (Off-by-One Error)</h3>
+    <p class="theory-p">A student writes an algorithm to count how many numbers in the list [4,2,7,1,9,3] are greater than 5. Expected answer: 2 (the numbers 7 and 9). But the student's code gives 1. Use a trace table to find why.</p>
+<pre><span class="kw">nums</span>  ← [4, 2, 7, 1, 9, 3]
+<span class="kw">count</span> ← 0
+<span class="kw">i</span>     ← 1
+<span class="kw">WHILE</span> i &lt; 6       <span class="cm">← bug: should be i ≤ 6</span>
+    <span class="kw">IF</span> nums[i] &gt; 5
+        <span class="kw">THEN</span> count ← count + 1
+    <span class="kw">ENDIF</span>
+    i ← i + 1
+<span class="kw">ENDWHILE</span>
+<span class="kw">OUTPUT</span> count</pre>
+    <table class="trace-table">
+      <tr><th>i</th><th>nums[i]</th><th>i&lt;6?</th><th>nums[i]&gt;5?</th><th>count</th></tr>
+      <tr><td class="changed">1</td><td>4</td><td class="hl">T</td><td>F</td><td class="changed">0</td></tr>
+      <tr><td class="changed">2</td><td>2</td><td class="hl">T</td><td>F</td><td></td></tr>
+      <tr><td class="changed">3</td><td>7</td><td class="hl">T</td><td class="hl">T</td><td class="changed">1</td></tr>
+      <tr><td class="changed">4</td><td>1</td><td class="hl">T</td><td>F</td><td></td></tr>
+      <tr><td class="changed">5</td><td>9</td><td class="hl">T</td><td class="hl">T</td><td class="changed">2</td></tr>
+      <tr><td class="changed">6</td><td>3</td><td class="bug">6&lt;6? FALSE → exits!</td><td>—</td><td></td></tr>
+    </table>
+    <div class="warn-box"><strong>⚠️ Bug Found — Off-by-One Error</strong>When i=6, the condition <code>i &lt; 6</code> is FALSE, so the loop exits. But index 6 (value=3) is never checked. In this case it doesn't affect the count (3 is not &gt;5), but the algorithm is still wrong — it never examines the last element. Fix: change <code>i &lt; 6</code> to <code>i ≤ 6</code>. This classic error is called an <strong>off-by-one error</strong>.</div>
+  </div>
+
+  <div class="card">
+    <h3>🔍 Worked Example 3 — Nested IF with Multiple Variables</h3>
+    <p class="theory-p">Trace this grade-band algorithm with score = 68.</p>
+<pre><span class="kw">score</span>   ← 68
+<span class="kw">passed</span>  ← FALSE
+<span class="kw">IF</span> score ≥ 50
+    <span class="kw">THEN</span> passed ← TRUE
+<span class="kw">ENDIF</span>
+<span class="kw">IF</span> score ≥ 90
+    <span class="kw">THEN</span> grade ← "A"
+<span class="kw">ELSE IF</span> score ≥ 70
+    <span class="kw">THEN</span> grade ← "B"
+<span class="kw">ELSE IF</span> score ≥ 50
+    <span class="kw">THEN</span> grade ← "C"
+<span class="kw">ELSE</span>
+    grade ← "F"
+<span class="kw">ENDIF</span>
+<span class="kw">OUTPUT</span> passed, grade</pre>
+    <table class="trace-table">
+      <tr><th>Step</th><th>score</th><th>passed</th><th>grade</th><th>Condition</th><th>Output</th></tr>
+      <tr><td>score←68</td><td class="changed">68</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>passed←FALSE</td><td></td><td class="changed">FALSE</td><td></td><td></td><td></td></tr>
+      <tr><td>score≥50?</td><td></td><td></td><td></td><td class="hl">68≥50 TRUE</td><td></td></tr>
+      <tr><td>passed←TRUE</td><td></td><td class="changed">TRUE</td><td></td><td></td><td></td></tr>
+      <tr><td>score≥90?</td><td></td><td></td><td></td><td class="hl">68≥90 FALSE</td><td></td></tr>
+      <tr><td>score≥70?</td><td></td><td></td><td></td><td class="hl">68≥70 FALSE</td><td></td></tr>
+      <tr><td>score≥50?</td><td></td><td></td><td></td><td class="hl">68≥50 TRUE</td><td></td></tr>
+      <tr><td>grade←"C"</td><td></td><td></td><td class="changed">"C"</td><td></td><td></td></tr>
+      <tr><td>OUTPUT</td><td></td><td></td><td></td><td></td><td class="final">TRUE, "C"</td></tr>
+    </table>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Trace Tables</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>What should you write in a trace table cell when a variable does NOT change in a particular step?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','t1')"><span class="mcq-opt-letter">A</span>Repeat the previous value</div>
+        <div class="mcq-opt" onclick="mc(this,'c','t1')"><span class="mcq-opt-letter">B</span>Leave the cell empty</div>
+        <div class="mcq-opt" onclick="mc(this,'w','t1')"><span class="mcq-opt-letter">C</span>Write "N/A"</div>
+        <div class="mcq-opt" onclick="mc(this,'w','t1')"><span class="mcq-opt-letter">D</span>Write 0</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>How many iterations does <code>FOR i ← 1 TO 5</code> run?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','t2')"><span class="mcq-opt-letter">A</span>4</div>
+        <div class="mcq-opt" onclick="mc(this,'c','t2')"><span class="mcq-opt-letter">B</span>5</div>
+        <div class="mcq-opt" onclick="mc(this,'w','t2')"><span class="mcq-opt-letter">C</span>6</div>
+        <div class="mcq-opt" onclick="mc(this,'w','t2')"><span class="mcq-opt-letter">D</span>Depends on the loop body</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>An algorithm uses variables x, y, z and outputs one value. The minimum number of columns in its trace table is:</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','t3')"><span class="mcq-opt-letter">A</span>3</div>
+        <div class="mcq-opt" onclick="mc(this,'c','t3')"><span class="mcq-opt-letter">B</span>4 (one per variable + one for output)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','t3')"><span class="mcq-opt-letter">C</span>1 (just output)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','t3')"><span class="mcq-opt-letter">D</span>It depends on the number of lines</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">4</span>A trace table shows a variable suddenly holding a wrong value midway through. This most likely indicates:</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','t4')"><span class="mcq-opt-letter">A</span>A syntax error in the algorithm</div>
+        <div class="mcq-opt" onclick="mc(this,'c','t4')"><span class="mcq-opt-letter">B</span>A logic error — the algorithm has a bug at or near that point</div>
+        <div class="mcq-opt" onclick="mc(this,'w','t4')"><span class="mcq-opt-letter">C</span>The hardware is malfunctioning</div>
+        <div class="mcq-opt" onclick="mc(this,'w','t4')"><span class="mcq-opt-letter">D</span>The trace table has too few columns</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 1 — Full Trace</span><span class="exam-marks">8 marks</span></div>
+    <div class="exam-context">
+<pre style="margin:0.3rem 0;font-size:12.5px;">a ← 1
+b ← 20
+total ← 0
+WHILE a ≤ b
+    IF a MOD 2 = 0
+        THEN total ← total + a
+    ENDIF
+    a ← a + 1
+ENDWHILE
+OUTPUT total</pre>
+      Note: MOD gives the remainder after division. E.g. 4 MOD 2 = 0; 5 MOD 2 = 1.
+    </div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Complete a trace table for the first 6 iterations (a = 1 to 6). Include columns for: a, b, a MOD 2, condition (a MOD 2=0), total, and output. [5]</div>
+    <textarea class="answer-input code-ans" style="min-height:220px;" placeholder="a  | b  | a MOD 2 | a MOD 2=0? | total | output&#10;1  | 20 |    1    |   FALSE    |   0   |&#10;2  | 20 |    0    |   TRUE     |   2   |&#10;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Without continuing the full trace, state the final output value and explain what the algorithm calculates. [2]</div>
+    <textarea class="answer-input" placeholder="Output = ... The algorithm calculates..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>A student changes the condition to <code>WHILE a &lt; b</code>. How does this change the final output? Explain why. [1]</div>
+    <textarea class="answer-input" placeholder="The output would change to... because..."></textarea>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Correct rows: a=1: total=0 (1 MOD 2=1, odd, skip); a=2: total=2 (2 MOD 2=0, add); a=3: total=2 (odd); a=4: total=6 (4 MOD 2=0, add 4); a=5: total=6; a=6: total=12 — award [1] per 2 correct rows, max [4]; plus correct column headings [1]</li>
+      <li>(b) Final output = 110 (sum of all even numbers from 2 to 20: 2+4+6+8+10+12+14+16+18+20=110) [1]; The algorithm sums all even integers from 1 to 20 [1]</li>
+      <li>(c) With <code>a &lt; b</code>, loop ends when a=20 (20&lt;20 is FALSE so 20 is NOT processed); output = 90 (misses adding 20) [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 2 — Bug Finding</span><span class="exam-marks">7 marks</span></div>
+    <div class="exam-context">
+      A student writes an algorithm to find the factorial of n (n! = n × (n−1) × … × 1). For input n=5, the expected answer is 120. The student's algorithm gives 0.
+<pre style="margin:0.5rem 0;font-size:12.5px;">n      ← 5
+result ← 0      ← BUG?
+i      ← 1
+WHILE i ≤ n
+    result ← result * i
+    i ← i + 1
+ENDWHILE
+OUTPUT result</pre>
+    </div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Produce a trace table for this algorithm with n=5. Show all variables (n, result, i) and the condition. [4]</div>
+    <textarea class="answer-input code-ans" style="min-height:200px;" placeholder="n | result | i | i≤n?&#10;5 |   0    | 1 | TRUE&#10;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Identify the bug and state the correction. [2]</div>
+    <textarea class="answer-input" placeholder="Bug: result is initialised to ... which causes ... because ...&#10;Correction: change result ← ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>State the output when the bug is fixed and n=5. [1]</div>
+    <textarea class="answer-input" style="min-height:45px;" placeholder="Output = ..."></textarea>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Init row: n=5, result=0, i=1 [1]; Iteration 1: result=0×1=0, i=2; Iteration 2: result=0×2=0, i=3; Iteration 3: result=0×3=0, i=4; Iteration 4: result=0×4=0, i=5; Iteration 5: result=0×5=0, i=6; Condition 6≤5 FALSE → OUTPUT 0 — award [1] per correct pair of rows, max [3]</li>
+      <li>(b) Bug: result is initialised to 0; multiplying 0 by anything always gives 0 [1]; Correction: change <code>result ← 0</code> to <code>result ← 1</code> (the multiplicative identity) [1]</li>
+      <li>(c) Output = 120 (1×2×3×4×5 = 120) [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================= WS2: TRACE TABLE WORKSHEET ============================= -->
+<div class="section" id="ws2">
+  <div class="lo-header"><span class="lo-badge">WS 2</span><h2>Worksheet — Trace Tables Practice <span class="lo-code">11.5.1.4</span></h2></div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Basic Trace <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. Trace this algorithm with n=3. Complete the full table and state the output.</div>
+      <pre>x ← 1
+y ← 0
+WHILE x ≤ n
+    y ← y + (x * x)
+    x ← x + 1
+ENDWHILE
+OUTPUT y</pre>
+      <div class="task-hint">x*x means x squared. Work out each value of x×x before adding to y.</div>
+      <textarea class="answer-input code-ans" style="min-height:200px;" placeholder="n | x | y | x≤n? | x*x | Output&#10;3 | 1 | 0 | TRUE |  1  |&#10;..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 1</h5><ul>
+      <li>Init: n=3, x=1, y=0 [1]</li>
+      <li>x=1: x≤3 TRUE; y = 0+1=1; x=2 [1]</li>
+      <li>x=2: x≤3 TRUE; y = 1+4=5; x=3 [1]</li>
+      <li>x=3: x≤3 TRUE; y = 5+9=14; x=4 [1]</li>
+      <li>x=4: 4≤3 FALSE → loop exits; OUTPUT = <strong>14</strong> [1]</li>
+      <li>The algorithm computes 1²+2²+3² = 1+4+9 = 14 [bonus understanding]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Nested IF Trace <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">2. Trace this algorithm with inputs: temperature=22, raining=FALSE. State which message is output.</div>
+      <pre>temperature ← 22
+raining     ← FALSE
+IF temperature > 25 AND raining = FALSE
+    THEN message ← "Hot and sunny — wear sunscreen"
+ELSE IF temperature > 15 AND raining = FALSE
+    THEN message ← "Warm and dry — light jacket"
+ELSE IF raining = TRUE
+    THEN message ← "Take an umbrella"
+ELSE
+    message ← "Cold — wear a coat"
+ENDIF
+OUTPUT message</pre>
+      <textarea class="answer-input code-ans" style="min-height:160px;" placeholder="Step | temperature | raining | Condition | message | Output&#10;..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 2</h5><ul>
+      <li>Init: temperature=22, raining=FALSE [1]</li>
+      <li>Condition 1: temperature&gt;25 AND raining=FALSE → 22&gt;25 is FALSE → whole condition FALSE [1]</li>
+      <li>Condition 2: temperature&gt;15 AND raining=FALSE → 22&gt;15 TRUE AND FALSE=FALSE TRUE → overall TRUE [1]</li>
+      <li>message ← "Warm and dry — light jacket" [1]</li>
+      <li>OUTPUT = <strong>"Warm and dry — light jacket"</strong> [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — Loop Count &amp; Output <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">3. Without tracing every iteration fully, answer these questions about the algorithm below. Then verify your answer by tracing iterations 1, 2, and the last iteration.</div>
+      <pre>count ← 100
+total ← 0
+WHILE count > 0
+    total ← total + count
+    count ← count - 10
+ENDWHILE
+OUTPUT total</pre>
+      <p style="font-size:14px;margin:8px 0;">a) How many times does the loop body execute? <input type="text" class="answer-line" style="width:60px;display:inline;"></p>
+      <p style="font-size:14px;margin:8px 0;">b) What is count's value when the loop exits? <input type="text" class="answer-line" style="width:60px;display:inline;"></p>
+      <p style="font-size:14px;margin:8px 0;">c) What is the final output? <input type="text" class="answer-line" style="width:100px;display:inline;"></p>
+      <p style="font-size:14px;margin:8px 0 6px;">d) Trace iterations 1, 2, and the last one to verify:</p>
+      <textarea class="answer-input code-ans" style="min-height:140px;" placeholder="Iter | count (start) | total after addition | count after subtraction&#10;1    |      100      |                      |&#10;2    |               |                      |&#10;Last |               |                      |"></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 3</h5><ul>
+      <li>(a) 10 iterations (count goes 100,90,80,70,60,50,40,30,20,10 → all &gt;0; count becomes 0 and loop exits) [1]</li>
+      <li>(b) count = 0 when loop exits (after 10th iteration, count=10-10=0; 0&gt;0 is FALSE) [1]</li>
+      <li>(c) total = 100+90+80+70+60+50+40+30+20+10 = <strong>550</strong> [2]</li>
+      <li>(d) Iter 1: count=100 → total=100 → count=90 [1]; Iter 2: count=90 → total=190 → count=80 [1]; Last (iter 10): count=10 → total=540+10=550 → count=0 [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 4 — Debug Two Bugs <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">4. This algorithm is supposed to reverse a string (e.g. "HELLO" → "OLLEH"). For input "ABCD" the expected output is "DCBA" but the algorithm outputs "DCBA" (correct!) for some inputs but wrong for others. Trace with "ABC" (length 3) to understand its behaviour, then identify any remaining logic errors.</div>
+      <pre>word    ← "ABC"
+length  ← 3
+result  ← ""
+i       ← length
+WHILE i ≥ 1
+    result ← result + word[i]
+    i ← i - 1
+ENDWHILE
+OUTPUT result</pre>
+      <textarea class="answer-input code-ans" style="min-height:180px;" placeholder="Trace for 'ABC':&#10;word | length | result | i | i≥1? | word[i]&#10;...&#10;&#10;Is there a bug? ..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">5. This algorithm searches a list for a target value and outputs its position. The list is [10, 30, 20, 50, 40] and target is 50. Expected output: 4. But the code outputs nothing. Find the bug.</div>
+      <pre>list   ← [10, 30, 20, 50, 40]
+target ← 50
+i      ← 1
+found  ← FALSE
+WHILE i ≤ 5
+    IF list[i] = target
+        THEN found ← TRUE
+    ENDIF
+    i ← i + 1
+ENDWHILE
+IF found = TRUE
+    THEN OUTPUT i       ← BUG: what is i at this point?
+ENDIF</pre>
+      <textarea class="answer-input" style="min-height:120px;" placeholder="Trace briefly to find what value i has when we reach the OUTPUT line...&#10;Bug: ...&#10;Fix: ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 4 &amp; 5</h5><ul>
+      <li>4. Correct trace: i=3→result="C"; i=2→result="CB"; i=1→result="CBA"; i=0→0≥1 FALSE→OUTPUT "CBA" [2]; No bug for this algorithm — it correctly reverses any string by reading from last character to first [1]</li>
+      <li>5. Trace: i goes 1,2,3,4 (list[4]=50=target → found=TRUE), i becomes 5, then 5≤5 TRUE so loop continues, list[5]=40≠50, i becomes 6, 6≤5 FALSE → loop exits [2]; Bug: when OUTPUT i executes, i = 6 (the value it had when the loop condition became false), NOT 4 (the position where target was found) [1]; Fix: add a variable <code>position ← i</code> inside the IF block when found is set TRUE, then OUTPUT position instead of i [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 5 — Assembly Trace Table <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">6. Produce a trace table for this assembly program. Show ACC and mem[202] after each instruction. mem[200]=6, mem[201]=2.</div>
+      <pre>001  LDD 200
+002  ADD 201
+003  STO 202
+004  LDD 202
+005  CMP #10
+006  JPE DONE
+007  INC ACC
+008  STO 202
+DONE: END</pre>
+      <textarea class="answer-input code-ans" style="min-height:230px;" placeholder="Line | Instruction | ACC  | mem[202] | Notes&#10;001  | LDD 200     |  6   |    —     | load 6 from addr 200&#10;002  | ADD 201     |      |          |&#10;..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 5</h5><ul>
+      <li>001: ACC=6 (load 6 from addr 200) [1]</li>
+      <li>002: ACC=8 (6+2, ADD 201 adds mem[201]=2) [1]</li>
+      <li>003: mem[202]=8 (STO 202 writes ACC=8) [1]</li>
+      <li>004: ACC=8 (LDD 202 reloads mem[202]=8) [1]</li>
+      <li>005: CMP #8 vs 10 → NOT equal; ACC unchanged [1]</li>
+      <li>006: JPE DONE — condition NOT met (8≠10) → do NOT jump; continue to 007 [1]</li>
+      <li>007: ACC=9 (INC ACC: 8+1) [1]</li>
+      <li>008: mem[202]=9 (STO 202) [1]</li>
+      <li>DONE: END — program terminates. Final ACC=9, mem[202]=9 [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 6 — Write Your Own Algorithm &amp; Trace <span class="diff-badge ext">Extension</span></div>
+    <div class="task">
+      <div class="task-q">7. Write your own pseudocode algorithm that takes a list of 5 exam scores and calculates the average. Then create a trace table for the first 3 iterations with scores [70, 85, 60, 90, 55].</div>
+      <textarea class="answer-input code-ans" style="min-height:260px;" placeholder="Algorithm:&#10;scores ← [70, 85, 60, 90, 55]&#10;total ← 0&#10;i ← 1&#10;WHILE ...&#10;    ...&#10;ENDWHILE&#10;average ← total / 5&#10;OUTPUT average&#10;&#10;Trace table (first 3 iterations):&#10;i | scores[i] | total | i≤5?&#10;..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 6</h5><ul>
+      <li>Algorithm: scores ← [70,85,60,90,55]; total ← 0; i ← 1; WHILE i ≤ 5: total ← total + scores[i]; i ← i + 1; ENDWHILE; average ← total / 5; OUTPUT average [3 — award 1 for correct loop, 1 for accumulation, 1 for average calculation]</li>
+      <li>Trace iteration 1: i=1, scores[1]=70, total=70, i=2 [1]; Iteration 2: i=2, scores[2]=85, total=155, i=3 [1]; Iteration 3: i=3, scores[3]=60, total=215, i=4 [1]</li>
+      <li>Full trace would give total=360, average=360/5=<strong>72</strong> [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================= LO3: EXPERT SYSTEMS ============================= -->
+<div class="section" id="lo3">
+  <div class="lo-header"><span class="lo-badge">LO 3</span><h2>Create a Simple Expert System <span class="lo-code">12.5.1.2</span></h2></div>
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Define an expert system and give real-world examples</li>
+    <li>Describe the three components: knowledge base, inference engine, user interface</li>
+    <li>Write and interpret IF…THEN rules in a knowledge base</li>
+    <li>Explain forward chaining and backward chaining reasoning strategies</li>
+    <li>Evaluate advantages and limitations of expert systems</li>
+    <li>Understand how Prolog implements expert systems through facts and rules</li>
+  </ul></div>
+
+  <div class="card">
+    <h3>📌 What is an Expert System?</h3>
+    <p class="theory-p">An <span class="key-term">expert system</span> is a computer program that mimics the decision-making ability of a human specialist in a narrow domain. It captures expert knowledge as structured data (rules and facts) so that non-experts can access expert-level guidance without needing a human expert present. Expert systems were among the first successful applications of <span class="key-term">Artificial Intelligence (AI)</span>.</p>
+    <p class="theory-p">The key idea is <strong>knowledge capture</strong>: human expertise that usually exists only in a specialist's head is formalised into rules, stored in the computer, and then reasoned over automatically. The system can then answer questions, make diagnoses, or recommend actions based entirely on those captured rules.</p>
+    <div class="example-box">
+      <strong>🌍 Famous Real-World Examples</strong>
+      <strong>MYCIN (1970s, Stanford):</strong> Diagnosed bacterial blood infections and recommended antibiotics. Performed at specialist physician level — one of AI's earliest successes.<br><br>
+      <strong>DENDRAL (1960s):</strong> Identified chemical compounds from mass spectrometry data — helped chemists without requiring a specialist present.<br><br>
+      <strong>Modern examples:</strong> Medical symptom checkers (NHS 111), bank loan approval systems, credit card fraud detection, network fault diagnosis, legal advice systems, university admission systems.
+    </div>
+    <div class="compare-grid">
+      <div class="compare-col col-a"><h4>✅ Advantages</h4><ul>
+        <li>Available 24/7 — no human expert needed</li>
+        <li>Consistent — same rules applied every time</li>
+        <li>Safe for dangerous environments (nuclear, chemical)</li>
+        <li>Knowledge is preserved when human experts retire</li>
+        <li>Can train non-experts to handle complex decisions</li>
+        <li>Can process many rules simultaneously and quickly</li>
+      </ul></div>
+      <div class="compare-col col-b"><h4>🔵 Limitations</h4><ul>
+        <li>Cannot learn from new situations automatically</li>
+        <li>Limited to its specific narrow domain</li>
+        <li>Knowledge base can become outdated</li>
+        <li>Knowledge acquisition is slow and expensive</li>
+        <li>Lacks human intuition and common sense</li>
+        <li>May give incorrect advice if rules are incomplete</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🏗 The Three Components of an Expert System</h3>
+    <div class="es-diagram">
+      <div class="es-arrow">👤 User submits a query / answers questions</div>
+      <div class="es-layer"><div class="es-box es-ui">🖥️ User Interface<br><small>Collects facts · Shows results</small></div></div>
+      <div class="es-arrow">⬆️ facts entered ⬇️ recommendations shown</div>
+      <div class="es-layer"><div class="es-box es-inf">⚙️ Inference Engine<br><small>Applies rules · Reasons to conclusion</small></div></div>
+      <div class="es-arrow">⬆️ queries rules ⬇️ fires matching rules</div>
+      <div class="es-layer"><div class="es-box es-kb">📚 Knowledge Base<br><small>Facts · IF…THEN Rules</small></div></div>
+    </div>
+    <table class="theory-table">
+      <tr><th>Component</th><th>Role</th><th>Contains / Examples</th></tr>
+      <tr><td><strong>Knowledge Base</strong></td><td>Stores everything the system "knows" — the expert's knowledge expressed formally as facts and rules.</td><td><strong>Facts:</strong> "The patient has a fever." "Battery voltage = low."<br><strong>Rules:</strong> IF fever = TRUE AND cough = TRUE THEN possible_diagnosis = flu</td></tr>
+      <tr><td><strong>Inference Engine</strong></td><td>The reasoning mechanism. Takes user inputs, selects which rules to apply, resolves conflicts, and chains rules together to reach a conclusion.</td><td>Uses forward or backward chaining. Decides rule priority when multiple rules match. Drives the question-asking process.</td></tr>
+      <tr><td><strong>User Interface</strong></td><td>The part the user sees. Asks questions to gather facts, displays conclusions, may also explain <em>why</em> a conclusion was reached.</td><td>"Do you have a fever? (Yes/No)" → "Likely diagnosis: influenza. Recommendation: rest and fluids."</td></tr>
+    </table>
+    <div class="think-box"><strong>🧠 Optional 4th Component — Explanation Facility</strong>Some expert systems include an explanation module that tells the user <em>which rules fired and in what order</em>. For example: "I diagnosed influenza because: Rule 1 (fever+cough → flu_possible) fired AND Rule 2 (flu_possible+runny_nose → influenza) fired." This is critical in medical/legal systems where users must be able to trust and audit the reasoning.</div>
+  </div>
+
+  <div class="card">
+    <h3>📚 Writing Rules — IF…THEN in Detail</h3>
+    <p class="theory-p">Rules in a knowledge base follow the form: <strong>IF</strong> &lt;condition(s)&gt; <strong>THEN</strong> &lt;conclusion&gt;. Conditions can be joined with AND, OR, NOT. The conclusion of one rule can become the condition of another (rule chaining). Here is a complete car fault diagnosis rule set:</p>
+    <div class="rule-box"><span class="rule-if">IF</span> engine_turns_over = FALSE AND battery_flat = TRUE <span class="rule-then">THEN</span> fault = "flat battery — charge or replace"</div>
+    <div class="rule-box"><span class="rule-if">IF</span> engine_turns_over = TRUE AND engine_starts = FALSE <span class="rule-then">THEN</span> area = "fuel_or_ignition"</div>
+    <div class="rule-box"><span class="rule-if">IF</span> area = "fuel_or_ignition" AND fuel_empty = TRUE <span class="rule-then">THEN</span> fault = "out of fuel"</div>
+    <div class="rule-box"><span class="rule-if">IF</span> area = "fuel_or_ignition" AND fuel_empty = FALSE <span class="rule-then">THEN</span> fault = "ignition fault — book mechanic"</div>
+    <div class="rule-box"><span class="rule-if">IF</span> engine_starts = TRUE AND smoke_colour = "blue" <span class="rule-then">THEN</span> fault = "burning oil — check engine"</div>
+    <p class="theory-p" style="margin-top:1rem;">Notice how Rules 3 and 4 depend on <code>area = "fuel_or_ignition"</code> — a conclusion produced by Rule 2. This is <span class="key-term">rule chaining</span>: conclusions become inputs to further rules, enabling multi-step reasoning just like a human expert thinks through a problem step by step.</p>
+  </div>
+
+  <div class="card">
+    <h3>⚙️ Forward and Backward Chaining</h3>
+    <table class="theory-table">
+      <tr><th>Strategy</th><th>Direction</th><th>Process</th><th>Used When</th></tr>
+      <tr><td><strong>Forward Chaining</strong><br>(data-driven)</td><td>Facts → Conclusions</td><td>Start with all known facts. Apply every rule whose conditions are satisfied. New conclusions become new facts. Keep firing rules until no more can trigger. Present final conclusion.</td><td>When you have lots of input data and want to see what conclusions follow. E.g., real-time monitoring, sensor data analysis.</td></tr>
+      <tr><td><strong>Backward Chaining</strong><br>(goal-driven)</td><td>Goal → Required Facts</td><td>Start with a goal (hypothesis). Work backwards: what facts would prove this goal? Ask user for those facts. If all are confirmed, goal is proven. Otherwise, try alternative rules.</td><td>When there is a specific hypothesis to confirm. E.g., "Does this patient have diabetes?" — gather only the evidence needed to confirm/deny.</td></tr>
+    </table>
+    <div class="act-box"><strong>📋 Forward Chaining Worked Example</strong>
+      <strong>Known facts:</strong> fever=TRUE, cough=TRUE, runny_nose=TRUE<br><br>
+      Rule 1: IF fever AND cough THEN flu_possible=TRUE → <strong>FIRES</strong><br>
+      New fact added: flu_possible=TRUE<br><br>
+      Rule 2: IF flu_possible AND runny_nose THEN diagnosis="influenza" → <strong>FIRES</strong><br>
+      New fact: diagnosis="influenza"<br><br>
+      Rule 3: IF diagnosis="influenza" THEN advise="rest + paracetamol + fluids" → <strong>FIRES</strong><br><br>
+      <strong>Output to user:</strong> "Likely: Influenza. Advice: rest, paracetamol, and fluids."
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 1 — Expert Systems Theory</span><span class="exam-marks">11 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Define the term "expert system". [2]</div>
+    <textarea class="answer-input" placeholder="An expert system is..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Name and describe all three main components of an expert system. [6]</div>
+    <textarea class="answer-input" style="min-height:140px;" placeholder="1. Knowledge Base: ...&#10;2. Inference Engine: ...&#10;3. User Interface: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Explain the difference between forward chaining and backward chaining. [2]</div>
+    <textarea class="answer-input" placeholder="Forward chaining: ...&#10;Backward chaining: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>Give ONE advantage and ONE disadvantage of using an expert system in a hospital to assist with patient diagnosis. [1]</div>
+    <textarea class="answer-input" placeholder="Advantage: ...&#10;Disadvantage: ..."></textarea>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) A computer program [1] designed to replicate the decision-making ability of a human expert in a specific narrow domain, using stored rules and facts [1]</li>
+      <li>(b) Knowledge base — stores all expert knowledge as facts and IF…THEN rules [2]; Inference engine — applies rules from the knowledge base to the given facts to derive conclusions / controls reasoning process / determines which rules fire [2]; User interface — allows users to input information (answer questions) and receive recommendations / conclusions [2]</li>
+      <li>(c) Forward chaining — starts from known facts and applies rules to derive new facts/conclusions (data-driven) [1]; backward chaining — starts from a goal/hypothesis and works backwards to find what facts would support it (goal-driven) [1]</li>
+      <li>(d) Advantage: available 24/7 / consistent / can be used in dangerous environments / knowledge preserved [1]; Disadvantage: cannot learn from new cases / may be outdated / lacks common sense / expensive to build / may give wrong advice if rules incomplete [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 2 — Designing and Applying Rules</span><span class="exam-marks">9 marks</span></div>
+    <div class="exam-context">A bank wants an expert system to decide whether to approve a loan application. Here are the rules:<br><br>
+      Rule 1: IF income ≥ 3000 AND credit_score ≥ 700 THEN eligible = TRUE<br>
+      Rule 2: IF eligible = TRUE AND loan_amount ≤ 10000 THEN decision = "APPROVED"<br>
+      Rule 3: IF eligible = TRUE AND loan_amount &gt; 10000 THEN decision = "REFER_TO_MANAGER"<br>
+      Rule 4: IF income &lt; 3000 OR credit_score &lt; 700 THEN eligible = FALSE<br>
+      Rule 5: IF eligible = FALSE THEN decision = "DECLINED"
+    </div>
+    <div class="exam-q"><span class="exam-qnum">a</span>A customer has income=3500, credit_score=720, loan_amount=8000. State which rules fire (in order) and give the final decision. [3]</div>
+    <textarea class="answer-input" placeholder="Rule 1: fires? ... because ...&#10;Rule 2/3: fires? ...&#10;Final decision: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>A second customer has income=2500, credit_score=750, loan_amount=5000. State the final decision and explain why. [2]</div>
+    <textarea class="answer-input" placeholder="Decision: ... because..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Write a new rule for this system: if the customer has been a customer for more than 5 years AND decision = "DECLINED", then change to "REVIEW". [2]</div>
+    <textarea class="answer-input code-ans" placeholder="IF ... THEN ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>Explain why the knowledge acquisition stage of building this system is challenging. [2]</div>
+    <textarea class="answer-input" placeholder="Knowledge acquisition is challenging because..."></textarea>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) Rule 1: fires (income=3500≥3000 AND credit_score=720≥700) → eligible=TRUE [1]; Rule 2: fires (eligible=TRUE AND loan_amount=8000≤10000) → decision="APPROVED" [1]; Final decision: APPROVED [1]</li>
+      <li>(b) Rule 4 fires (income=2500 &lt; 3000) → eligible=FALSE [1]; Rule 5 fires → decision="DECLINED" [1]</li>
+      <li>(c) IF years_as_customer &gt; 5 AND decision = "DECLINED" THEN decision = "REVIEW" [2] (award 1 if structure correct but condition slightly off)</li>
+      <li>(d) Expert knowledge is often tacit/implicit — bank managers struggle to articulate every factor they consider [1]; different experts may have different rules / rules may conflict / edge cases are hard to capture / requires extensive interviews and testing [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================= LO4: PROLOG ============================= -->
+<div class="section" id="lo4">
+  <div class="lo-header"><span class="lo-badge">LO 4</span><h2>Prolog — Logic Programming for Expert Systems <span class="lo-code">12.5.1.2</span></h2></div>
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Explain what Prolog is and how it relates to expert systems</li>
+    <li>Understand and write Prolog facts and rules</li>
+    <li>Understand how Prolog uses backward chaining (unification) to answer queries</li>
+    <li>Write and interpret simple Prolog queries and predict their output</li>
+    <li>Model a simple expert system knowledge base in Prolog</li>
+  </ul></div>
+
+  <div class="card">
+    <h3>📌 What is Prolog?</h3>
+    <p class="theory-p"><span class="key-term">Prolog</span> (PROgramming in LOGic) is a <span class="key-term">declarative programming language</span> specifically designed for AI and logic-based applications, including expert systems. Unlike Python or Java (where you tell the computer <em>how</em> to do something step by step), in Prolog you declare <em>what is true</em> and then ask questions. The Prolog engine figures out the answers automatically.</p>
+    <p class="theory-p">Prolog is ideal for expert systems because its knowledge base is written directly as <strong>facts</strong> and <strong>rules</strong> — exactly the same structure used by the IF…THEN knowledge bases we studied. The Prolog engine acts as the inference engine, using <span class="key-term">backward chaining</span> (it tries to prove a goal by finding supporting facts/rules) and <span class="key-term">unification</span> (matching patterns to instantiate variables).</p>
+    <div class="example-box">
+      <strong>🌍 Prolog in Expert Systems</strong>
+      Prolog was used in early expert systems like APES (a Prolog-based expert system shell). It is still used today in natural language processing, automated theorem proving, and knowledge representation. Many modern AI systems use Prolog-like logic under the hood.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🧱 Prolog Syntax — Facts, Rules, and Queries</h3>
+    <p class="theory-p">Prolog programs consist of three things:</p>
+    <table class="theory-table">
+      <tr><th>Element</th><th>Syntax</th><th>Meaning</th><th>Example</th></tr>
+      <tr><td><strong>Fact</strong></td><td><code>predicate(arg1, arg2).</code></td><td>States something that is unconditionally true. Always ends with a full stop.</td><td><code>parent(tom, bob).</code> — Tom is a parent of Bob.</td></tr>
+      <tr><td><strong>Rule</strong></td><td><code>head :- body.</code></td><td>States that the head is true <em>if</em> the body is true. <code>:-</code> means "if". Comma means AND.</td><td><code>grandparent(X,Z) :- parent(X,Y), parent(Y,Z).</code></td></tr>
+      <tr><td><strong>Query</strong></td><td><code>?- goal.</code></td><td>A question posed to the Prolog engine. It tries to prove the goal is true.</td><td><code>?- parent(tom, bob).</code> → <code>true.</code></td></tr>
+    </table>
+
+    <div class="prolog-box">
+      <strong>🔮 Prolog Naming Rules — Critical!</strong>
+      <strong>Atoms (constants):</strong> start with a lowercase letter — e.g. <code>tom</code>, <code>bob</code>, <code>flu</code>, <code>approved</code><br>
+      <strong>Variables:</strong> start with an Uppercase letter or underscore — e.g. <code>X</code>, <code>Person</code>, <code>_Temp</code><br>
+      <strong>Predicates:</strong> the name of the relationship — e.g. <code>parent</code>, <code>has_symptom</code>, <code>recommend</code><br>
+      <strong>Every fact and rule ends with a full stop!</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🔍 Worked Example 1 — Family Relationships</h3>
+    <p class="theory-p">This classic example shows how Prolog facts and rules work together. We define parent relationships and then derive grandparent and ancestor relationships using rules.</p>
+<pre><span class="cm">/* FACTS — things we declare to be true */</span>
+<span class="prolog-atom">parent</span>(<span class="prolog-atom">tom</span>, <span class="prolog-atom">bob</span>)<span class="op">.</span>      <span class="cm">% tom is parent of bob</span>
+<span class="prolog-atom">parent</span>(<span class="prolog-atom">tom</span>, <span class="prolog-atom">liz</span>)<span class="op">.</span>      <span class="cm">% tom is parent of liz</span>
+<span class="prolog-atom">parent</span>(<span class="prolog-atom">bob</span>, <span class="prolog-atom">ann</span>)<span class="op">.</span>      <span class="cm">% bob is parent of ann</span>
+<span class="prolog-atom">parent</span>(<span class="prolog-atom">bob</span>, <span class="prolog-atom">pat</span>)<span class="op">.</span>      <span class="cm">% bob is parent of pat</span>
+
+<span class="cm">/* RULES — derived truths */</span>
+<span class="prolog-atom">grandparent</span>(<span class="prolog-var">X</span>, <span class="prolog-var">Z</span>) <span class="prolog-kw">:-</span>
+    <span class="prolog-atom">parent</span>(<span class="prolog-var">X</span>, <span class="prolog-var">Y</span>),       <span class="cm">% X is parent of some Y (comma = AND)</span>
+    <span class="prolog-atom">parent</span>(<span class="prolog-var">Y</span>, <span class="prolog-var">Z</span>)<span class="op">.</span>        <span class="cm">% and Y is parent of Z → then X is grandparent of Z</span>
+
+<span class="prolog-atom">ancestor</span>(<span class="prolog-var">X</span>, <span class="prolog-var">Y</span>) <span class="prolog-kw">:-</span>
+    <span class="prolog-atom">parent</span>(<span class="prolog-var">X</span>, <span class="prolog-var">Y</span>)<span class="op">.</span>        <span class="cm">% base case: parent is an ancestor</span>
+<span class="prolog-atom">ancestor</span>(<span class="prolog-var">X</span>, <span class="prolog-var">Y</span>) <span class="prolog-kw">:-</span>
+    <span class="prolog-atom">parent</span>(<span class="prolog-var">X</span>, <span class="prolog-var">Z</span>),
+    <span class="prolog-atom">ancestor</span>(<span class="prolog-var">Z</span>, <span class="prolog-var">Y</span>)<span class="op">.</span>      <span class="cm">% recursive case: ancestor through chain</span></pre>
+
+    <p class="theory-p"><strong>Queries and Results:</strong></p>
+    <div class="prolog-query">
+      <span class="prompt">?- </span><span class="query">parent(tom, bob).</span><br>
+      <span class="result">true.</span><br><br>
+      <span class="prompt">?- </span><span class="query">parent(tom, ann).</span><br>
+      <span class="no">false.</span>  <span class="cm">% tom is NOT directly a parent of ann</span><br><br>
+      <span class="prompt">?- </span><span class="query">grandparent(tom, ann).</span><br>
+      <span class="result">true.</span>  <span class="cm">% tom→bob→ann, so tom IS grandparent of ann</span><br><br>
+      <span class="prompt">?- </span><span class="query">grandparent(tom, X).</span><br>
+      <span class="result">X = ann ;</span><br>
+      <span class="result">X = pat .</span>  <span class="cm">% Prolog finds ALL solutions</span><br><br>
+      <span class="prompt">?- </span><span class="query">ancestor(tom, pat).</span><br>
+      <span class="result">true.</span>  <span class="cm">% tom is ancestor of pat (via bob)</span>
+    </div>
+
+    <div class="think-box"><strong>🧠 How Prolog Proves <code>grandparent(tom, ann)</code></strong>
+      Prolog uses backward chaining: to prove grandparent(tom, ann), it looks for a rule.<br>
+      It finds: grandparent(X,Z) :- parent(X,Y), parent(Y,Z).<br>
+      It unifies: X=tom, Z=ann. Now must prove: parent(tom, Y) AND parent(Y, ann).<br>
+      It tries parent(tom, bob) — TRUE. Now: parent(bob, ann) — TRUE. ✅ Proved!
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🔍 Worked Example 2 — Expert System in Prolog: Medical Diagnosis</h3>
+    <p class="theory-p">This Prolog program models a simple medical diagnosis expert system. The knowledge base contains facts about patient symptoms and rules that derive diagnoses.</p>
+<pre><span class="cm">/* FACTS — symptoms for each patient */</span>
+<span class="prolog-atom">has_symptom</span>(<span class="prolog-atom">ali</span>, <span class="prolog-atom">fever</span>)<span class="op">.</span>
+<span class="prolog-atom">has_symptom</span>(<span class="prolog-atom">ali</span>, <span class="prolog-atom">cough</span>)<span class="op">.</span>
+<span class="prolog-atom">has_symptom</span>(<span class="prolog-atom">ali</span>, <span class="prolog-atom">runny_nose</span>)<span class="op">.</span>
+<span class="prolog-atom">has_symptom</span>(<span class="prolog-atom">sara</span>, <span class="prolog-atom">rash</span>)<span class="op">.</span>
+<span class="prolog-atom">has_symptom</span>(<span class="prolog-atom">sara</span>, <span class="prolog-atom">fever</span>)<span class="op">.</span>
+<span class="prolog-atom">has_symptom</span>(<span class="prolog-atom">carlos</span>, <span class="prolog-atom">cough</span>)<span class="op">.</span>
+<span class="prolog-atom">has_symptom</span>(<span class="prolog-atom">carlos</span>, <span class="prolog-atom">chest_pain</span>)<span class="op">.</span>
+
+<span class="cm">/* RULES — IF symptoms THEN diagnosis */</span>
+<span class="prolog-atom">diagnose</span>(<span class="prolog-var">Patient</span>, <span class="prolog-atom">influenza</span>) <span class="prolog-kw">:-</span>
+    <span class="prolog-atom">has_symptom</span>(<span class="prolog-var">Patient</span>, <span class="prolog-atom">fever</span>),
+    <span class="prolog-atom">has_symptom</span>(<span class="prolog-var">Patient</span>, <span class="prolog-atom">cough</span>),
+    <span class="prolog-atom">has_symptom</span>(<span class="prolog-var">Patient</span>, <span class="prolog-atom">runny_nose</span>)<span class="op">.</span>
+
+<span class="prolog-atom">diagnose</span>(<span class="prolog-var">Patient</span>, <span class="prolog-atom">measles</span>) <span class="prolog-kw">:-</span>
+    <span class="prolog-atom">has_symptom</span>(<span class="prolog-var">Patient</span>, <span class="prolog-atom">rash</span>),
+    <span class="prolog-atom">has_symptom</span>(<span class="prolog-var">Patient</span>, <span class="prolog-atom">fever</span>)<span class="op">.</span>
+
+<span class="prolog-atom">diagnose</span>(<span class="prolog-var">Patient</span>, <span class="prolog-atom">bronchitis</span>) <span class="prolog-kw">:-</span>
+    <span class="prolog-atom">has_symptom</span>(<span class="prolog-var">Patient</span>, <span class="prolog-atom">cough</span>),
+    <span class="prolog-atom">has_symptom</span>(<span class="prolog-var">Patient</span>, <span class="prolog-atom">chest_pain</span>)<span class="op">.</span>
+
+<span class="cm">/* TREATMENT RULES — chain off diagnosis */</span>
+<span class="prolog-atom">treat</span>(<span class="prolog-var">Patient</span>, <span class="prolog-atom">rest_and_fluids</span>) <span class="prolog-kw">:-</span>
+    <span class="prolog-atom">diagnose</span>(<span class="prolog-var">Patient</span>, <span class="prolog-atom">influenza</span>)<span class="op">.</span>
+<span class="prolog-atom">treat</span>(<span class="prolog-var">Patient</span>, <span class="prolog-atom">see_doctor_urgently</span>) <span class="prolog-kw">:-</span>
+    <span class="prolog-atom">diagnose</span>(<span class="prolog-var">Patient</span>, <span class="prolog-atom">measles</span>)<span class="op">.</span>
+<span class="prolog-atom">treat</span>(<span class="prolog-var">Patient</span>, <span class="prolog-atom">antibiotics_and_rest</span>) <span class="prolog-kw">:-</span>
+    <span class="prolog-atom">diagnose</span>(<span class="prolog-var">Patient</span>, <span class="prolog-atom">bronchitis</span>)<span class="op">.</span></pre>
+
+    <p class="theory-p"><strong>Queries and Results:</strong></p>
+    <div class="prolog-query">
+      <span class="prompt">?- </span><span class="query">diagnose(ali, influenza).</span><br>
+      <span class="result">true.</span>  <span class="cm">% ali has fever, cough, runny_nose → flu confirmed</span><br><br>
+      <span class="prompt">?- </span><span class="query">diagnose(ali, D).</span><br>
+      <span class="result">D = influenza.</span>  <span class="cm">% finds what diagnosis applies to ali</span><br><br>
+      <span class="prompt">?- </span><span class="query">treat(sara, T).</span><br>
+      <span class="result">T = see_doctor_urgently.</span>  <span class="cm">% sara has measles → treatment found</span><br><br>
+      <span class="prompt">?- </span><span class="query">diagnose(P, measles).</span><br>
+      <span class="result">P = sara.</span>  <span class="cm">% which patient has measles?</span><br><br>
+      <span class="prompt">?- </span><span class="query">diagnose(carlos, influenza).</span><br>
+      <span class="no">false.</span>  <span class="cm">% carlos doesn't have runny_nose, so rule fails</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🔍 Worked Example 3 — Expert System: School Subject Advisor</h3>
+<pre><span class="cm">/* FACTS — student profiles */</span>
+<span class="prolog-atom">grade</span>(<span class="prolog-atom">asel</span>, <span class="prolog-atom">maths</span>, <span class="prolog-atom">a</span>)<span class="op">.</span>
+<span class="prolog-atom">grade</span>(<span class="prolog-atom">asel</span>, <span class="prolog-atom">science</span>, <span class="prolog-atom">b</span>)<span class="op">.</span>
+<span class="prolog-atom">interest</span>(<span class="prolog-atom">asel</span>, <span class="prolog-atom">computing</span>)<span class="op">.</span>
+
+<span class="prolog-atom">grade</span>(<span class="prolog-atom">dana</span>, <span class="prolog-atom">english</span>, <span class="prolog-atom">a</span>)<span class="op">.</span>
+<span class="prolog-atom">interest</span>(<span class="prolog-atom">dana</span>, <span class="prolog-atom">arts</span>)<span class="op">.</span>
+
+<span class="cm">/* RULES — subject recommendations */</span>
+<span class="prolog-atom">recommend</span>(<span class="prolog-var">Student</span>, <span class="prolog-atom">computer_science</span>) <span class="prolog-kw">:-</span>
+    <span class="prolog-atom">interest</span>(<span class="prolog-var">Student</span>, <span class="prolog-atom">computing</span>),
+    <span class="prolog-atom">grade</span>(<span class="prolog-var">Student</span>, <span class="prolog-atom">maths</span>, <span class="prolog-atom">a</span>)<span class="op">.</span>
+
+<span class="prolog-atom">recommend</span>(<span class="prolog-var">Student</span>, <span class="prolog-atom">english_literature</span>) <span class="prolog-kw">:-</span>
+    <span class="prolog-atom">interest</span>(<span class="prolog-var">Student</span>, <span class="prolog-atom">arts</span>),
+    <span class="prolog-atom">grade</span>(<span class="prolog-var">Student</span>, <span class="prolog-atom">english</span>, <span class="prolog-atom">a</span>)<span class="op">.</span>
+
+<span class="prolog-atom">recommend</span>(<span class="prolog-var">Student</span>, <span class="prolog-atom">physics</span>) <span class="prolog-kw">:-</span>
+    <span class="prolog-atom">grade</span>(<span class="prolog-var">Student</span>, <span class="prolog-atom">science</span>, <span class="prolog-atom">a</span>)<span class="op">.</span>
+<span class="prolog-atom">recommend</span>(<span class="prolog-var">Student</span>, <span class="prolog-atom">physics</span>) <span class="prolog-kw">:-</span>
+    <span class="prolog-atom">grade</span>(<span class="prolog-var">Student</span>, <span class="prolog-atom">science</span>, <span class="prolog-atom">b</span>)<span class="op">.</span></pre>
+
+    <div class="prolog-query">
+      <span class="prompt">?- </span><span class="query">recommend(asel, S).</span><br>
+      <span class="result">S = computer_science ;</span><br>
+      <span class="result">S = physics.</span>  <span class="cm">% asel qualifies for both!</span><br><br>
+      <span class="prompt">?- </span><span class="query">recommend(dana, S).</span><br>
+      <span class="result">S = english_literature.</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📊 Prolog vs Traditional IF…THEN Expert Systems</h3>
+    <table class="theory-table">
+      <tr><th>Feature</th><th>IF…THEN Expert System</th><th>Prolog Program</th></tr>
+      <tr><td>Knowledge representation</td><td>IF…THEN rules in a knowledge base</td><td>Facts and rules using predicate logic</td></tr>
+      <tr><td>Inference method</td><td>Separate inference engine (forward or backward)</td><td>Built-in backward chaining + unification</td></tr>
+      <tr><td>Variables</td><td>Named slots in rules (e.g. patient=X)</td><td>Uppercase variables unified automatically</td></tr>
+      <tr><td>Multiple answers</td><td>Typically returns first match</td><td>Finds ALL solutions via backtracking</td></tr>
+      <tr><td>Query language</td><td>Usually a GUI or form</td><td>Direct logic queries (?- goal.)</td></tr>
+      <tr><td>Best for</td><td>User-friendly production systems</td><td>Logic-heavy knowledge bases, prototyping</td></tr>
+    </table>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Prolog</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>In Prolog, what does <code>:-</code> mean?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','p1')"><span class="mcq-opt-letter">A</span>Is equal to</div>
+        <div class="mcq-opt" onclick="mc(this,'c','p1')"><span class="mcq-opt-letter">B</span>"If" — the head is true if the body is true</div>
+        <div class="mcq-opt" onclick="mc(this,'w','p1')"><span class="mcq-opt-letter">C</span>Is not equal to</div>
+        <div class="mcq-opt" onclick="mc(this,'w','p1')"><span class="mcq-opt-letter">D</span>Assigns a value to a variable</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Which of the following is a valid Prolog VARIABLE (not an atom)?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','p2')"><span class="mcq-opt-letter">A</span><code>fever</code></div>
+        <div class="mcq-opt" onclick="mc(this,'c','p2')"><span class="mcq-opt-letter">B</span><code>Patient</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','p2')"><span class="mcq-opt-letter">C</span><code>diagnose</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','p2')"><span class="mcq-opt-letter">D</span><code>flu_possible</code></div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>Given the fact <code>parent(tom, bob).</code> and rule <code>grandparent(X,Z) :- parent(X,Y), parent(Y,Z).</code> plus fact <code>parent(bob, ann).</code> — what does <code>?- grandparent(tom, ann).</code> return?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'c','p3')"><span class="mcq-opt-letter">A</span>true.</div>
+        <div class="mcq-opt" onclick="mc(this,'w','p3')"><span class="mcq-opt-letter">B</span>false.</div>
+        <div class="mcq-opt" onclick="mc(this,'w','p3')"><span class="mcq-opt-letter">C</span>Error — no rule for grandparent</div>
+        <div class="mcq-opt" onclick="mc(this,'w','p3')"><span class="mcq-opt-letter">D</span>tom.</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">4</span>In a Prolog program modelling a medical expert system, what is the difference between a Prolog fact and a Prolog rule?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','p4')"><span class="mcq-opt-letter">A</span>Facts are queries; rules are answers</div>
+        <div class="mcq-opt" onclick="mc(this,'c','p4')"><span class="mcq-opt-letter">B</span>Facts state something unconditionally true; rules state something true only if conditions (the body) are satisfied</div>
+        <div class="mcq-opt" onclick="mc(this,'w','p4')"><span class="mcq-opt-letter">C</span>Facts contain variables; rules do not</div>
+        <div class="mcq-opt" onclick="mc(this,'w','p4')"><span class="mcq-opt-letter">D</span>Facts end with :- ; rules end with .</div>
+      </div>
+    </div>
+    <div class="gap-task">
+      <p>Fill in: In Prolog, a <input class="gap-input" id="pg1"> states an unconditional truth (e.g. <code>parent(tom, bob).</code>). A <input class="gap-input" id="pg2"> has a head and body connected by <code>:-</code>. Variables in Prolog start with an <input class="gap-input" id="pg3"> letter. Prolog uses <input class="gap-input" id="pg4"> chaining to prove goals. A comma in a rule body means <input class="gap-input" id="pg5">.</p>
+      <div style="font-size:12px;color:#888;margin-bottom:8px;">Word bank: <em>fact / rule / uppercase / backward / AND</em></div>
+      <button class="check-btn" onclick="checkGaps(['pg1','pg2','pg3','pg4','pg5'],['fact','rule','uppercase','backward','and'],'pgFb')">✓ Check</button>
+      <div class="feedback" id="pgFb"></div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 1 — Reading Prolog</span><span class="exam-marks">8 marks</span></div>
+    <div class="exam-context">
+      Study the following Prolog program:
+<pre style="margin:0.4rem 0;font-size:12.5px;">animal(dog).
+animal(cat).
+animal(eagle).
+flies(eagle).
+flies(bat).
+has_fur(dog).
+has_fur(cat).
+
+mammal(X) :- animal(X), has_fur(X).
+bird(X)   :- animal(X), flies(X).
+pet(X)    :- mammal(X).</pre>
+    </div>
+    <div class="exam-q"><span class="exam-qnum">a</span>State what the fact <code>has_fur(dog).</code> means in plain English. [1]</div>
+    <textarea class="answer-input" style="min-height:45px;" placeholder="It states that..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Explain what the rule <code>mammal(X) :- animal(X), has_fur(X).</code> means. [2]</div>
+    <textarea class="answer-input" placeholder="This rule states that X is a mammal if..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>State the result of the query <code>?- mammal(cat).</code> and explain why. [2]</div>
+    <textarea class="answer-input" placeholder="Result: ... because..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>State the result of the query <code>?- bird(dog).</code> and explain why. [1]</div>
+    <textarea class="answer-input" style="min-height:50px;" placeholder="Result: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">e</span>Write ONE new Prolog fact to add <code>bat</code> to the knowledge base as an animal, and ONE new rule that defines something as a flying_mammal if it both flies and is a mammal. [2]</div>
+    <textarea class="answer-input code-ans" placeholder="Fact: ...&#10;Rule: flying_mammal(X) :- ..."></textarea>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) It states that the dog has fur / dog is an animal that has fur — unconditionally true [1]</li>
+      <li>(b) X is a mammal IF X is an animal AND X has fur [1]; the comma means AND / both conditions must be true for the rule to succeed [1]</li>
+      <li>(c) true. [1]; because cat is an animal (animal(cat) fact exists) AND cat has fur (has_fur(cat) fact exists) — both conditions of the mammal rule are satisfied [1]</li>
+      <li>(d) false. [1]; dog is an animal but flies(dog) does not exist in the knowledge base, so the bird rule fails for dog</li>
+      <li>(e) Fact: <code>animal(bat).</code> [1]; Rule: <code>flying_mammal(X) :- flies(X), mammal(X).</code> [1] (accept comma in either order)</li>
+    </ul></div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 2 — Writing Prolog</span><span class="exam-marks">10 marks</span></div>
+    <div class="exam-context">A library expert system needs to recommend books. The facts about books and readers are given below. You need to write the rules.</div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Write Prolog facts for the following: Book "dune" has genre "sci_fi". Book "hamlet" has genre "drama". Reader "asel" likes genre "sci_fi". Reader "bob" likes genre "drama". [4]</div>
+    <textarea class="answer-input code-ans" style="min-height:100px;" placeholder="genre(dune, sci_fi).&#10;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Write a Prolog rule that defines <code>recommend(Reader, Book)</code>: a book should be recommended to a reader if the book's genre matches the reader's preferred genre. [2]</div>
+    <textarea class="answer-input code-ans" style="min-height:60px;" placeholder="recommend(Reader, Book) :- ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>State the result of the query <code>?- recommend(asel, B).</code> given your facts and rule. [1]</div>
+    <textarea class="answer-input style="min-height:45px;" placeholder="B = ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>Explain what the query <code>?- recommend(R, hamlet).</code> asks, and state its result. [2]</div>
+    <textarea class="answer-input placeholder="This query asks... Result: ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">e</span>Explain in one sentence how this Prolog program acts as an expert system. [1]</div>
+    <textarea class="answer-input" style="min-height:50px;" placeholder="This acts as an expert system because..."></textarea>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) genre(dune, sci_fi). [1]; genre(hamlet, drama). [1]; likes(asel, sci_fi). [1]; likes(bob, drama). [1]</li>
+      <li>(b) recommend(Reader, Book) :- likes(Reader, G), genre(Book, G). [2] (award 1 if correct structure but predicate names differ slightly)</li>
+      <li>(c) B = dune. [1]</li>
+      <li>(d) The query asks which reader (R) should be recommended the book hamlet [1]; Result: R = bob. [1]</li>
+      <li>(e) The program stores knowledge (book genres and reader preferences as facts/rules) and automatically reasons to produce recommendations — replicating a librarian's expert advice [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================= WS3: EXPERT SYSTEMS & PROLOG WORKSHEET ============================= -->
+<div class="section" id="ws3">
+  <div class="lo-header"><span class="lo-badge">WS 3</span><h2>Worksheet — Expert Systems &amp; Prolog Practice <span class="lo-code">12.5.1.2</span></h2></div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Expert System Components <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1a. Match each description to the correct expert system component (Knowledge Base / Inference Engine / User Interface).</div>
+      <p style="font-size:14px;margin:8px 0;">i) "Contains the rule: IF blood_sugar &gt; 11 AND symptomatic THEN possible_diabetes = TRUE" → <input type="text" class="answer-line" placeholder="Component:"></p>
+      <p style="font-size:14px;margin:8px 0;">ii) "Displays the question: Do you experience frequent urination? (Yes/No)" → <input type="text" class="answer-line" placeholder="Component:"></p>
+      <p style="font-size:14px;margin:8px 0;">iii) "Determines which rules apply to the patient's symptoms and chains them to reach a diagnosis" → <input type="text" class="answer-line" placeholder="Component:"></p>
+    </div>
+    <div class="task">
+      <div class="task-q">1b. State TWO real-world applications of expert systems and for each one, explain what human expertise the system replaces.</div>
+      <textarea class="answer-input" style="min-height:100px;" placeholder="1. Application: ... — replaces expertise in: ...&#10;2. Application: ... — replaces expertise in: ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 1</h5><ul>
+      <li>1a i) Knowledge Base [1]; ii) User Interface [1]; iii) Inference Engine [1]</li>
+      <li>1b: Any two valid applications e.g. Medical diagnosis (MYCIN) — replaces specialist physician [1]; Bank loan approval — replaces loan officer [1]; Legal advice — replaces solicitor [1]; Car fault diagnosis — replaces mechanic [1]; Tax calculation — replaces accountant [1] — award 1 per correct application + explanation</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Writing IF…THEN Rules <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">2a. Write IF…THEN rules for a simple weather advice system:</div>
+      <p style="font-size:14px;margin:8px 0 4px;">i) If it is raining AND temperature is below 10°C → advise "wear a raincoat and boots"</p>
+      <input type="text" class="answer-line" placeholder="IF ... THEN ...">
+      <p style="font-size:14px;margin:8px 0 4px;">ii) If UV_index is above 6 AND it is sunny → advise "wear sunscreen"</p>
+      <input type="text" class="answer-line" placeholder="IF ... THEN ...">
+      <p style="font-size:14px;margin:8px 0 4px;">iii) If advice = "wear sunscreen" AND outdoor_activity = TRUE → also_advise "wear a hat"</p>
+      <input type="text" class="answer-line" placeholder="IF ... THEN ...">
+    </div>
+    <div class="task">
+      <div class="task-q">2b. Rule iii) uses a technique called rule chaining. Explain what rule chaining is and why it is useful in an expert system.</div>
+      <textarea class="answer-input" style="min-height:80px;" placeholder="Rule chaining is when..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 2</h5><ul>
+      <li>2a i) IF raining = TRUE AND temperature &lt; 10 THEN advice = "wear a raincoat and boots" [1]</li>
+      <li>2a ii) IF UV_index &gt; 6 AND sunny = TRUE THEN advice = "wear sunscreen" [1]</li>
+      <li>2a iii) IF advice = "wear sunscreen" AND outdoor_activity = TRUE THEN also_advice = "wear a hat" [1]</li>
+      <li>2b: Rule chaining is when the conclusion of one rule becomes the condition/input for another rule [1]; it is useful because it allows multi-step reasoning — the system can derive complex conclusions through a chain of simpler rules, just as a human expert thinks through a problem step by step [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — Applying Rules (Forward Chaining) <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">3. A vehicle fault expert system has these rules. A user inputs these facts: engine_turns_over=FALSE, battery_charge=LOW, fuel_level=ADEQUATE. Trace which rules fire (in order) and state the final fault diagnosis.</div>
+      <pre style="font-size:13px;">Rule A: IF engine_turns_over=FALSE AND battery_charge=LOW THEN battery_flat=TRUE
+Rule B: IF battery_flat=TRUE THEN fault="Replace battery"
+Rule C: IF engine_turns_over=TRUE AND fuel_level=LOW THEN fault="Refuel vehicle"
+Rule D: IF engine_turns_over=TRUE AND fuel_level=ADEQUATE THEN area="ignition"
+Rule E: IF area="ignition" THEN fault="Book mechanic for ignition check"</pre>
+      <textarea class="answer-input" style="min-height:150px;" placeholder="Known facts at start: engine_turns_over=FALSE, battery_charge=LOW, fuel_level=ADEQUATE&#10;&#10;Rule A fires? ... because ...&#10;New fact added: ...&#10;Rule B fires? ... because ...&#10;Final fault: ...&#10;Rules C, D, E fire? ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 3</h5><ul>
+      <li>Rule A: fires — conditions engine_turns_over=FALSE ✓ AND battery_charge=LOW ✓ → new fact: battery_flat=TRUE [2]</li>
+      <li>Rule B: fires — battery_flat=TRUE ✓ → fault="Replace battery" [1]</li>
+      <li>Rule C: does NOT fire — engine_turns_over=TRUE needed but is FALSE [1]</li>
+      <li>Rule D: does NOT fire — same reason [1]</li>
+      <li>Rule E: does NOT fire — area="ignition" was never established [1]</li>
+      <li>Final diagnosis: <strong>fault = "Replace battery"</strong> [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 4 — Reading Prolog Facts &amp; Rules <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">4a. Translate each Prolog statement into a plain English sentence.</div>
+      <p style="font-size:13.5px;margin:8px 0;font-family:var(--font-mono);">i) <code>likes(sara, football).</code></p>
+      <input type="text" class="answer-line" placeholder="Plain English: ...">
+      <p style="font-size:13.5px;margin:8px 0;font-family:var(--font-mono);">ii) <code>speaks(ali, kazakh). speaks(ali, english).</code></p>
+      <input type="text" class="answer-line" placeholder="Plain English: ...">
+      <p style="font-size:13.5px;margin:8px 0;font-family:var(--font-mono);">iii) <code>eligible(X) :- age(X, A), A >= 18.</code></p>
+      <textarea class="answer-input" style="min-height:55px;" placeholder="This rule means: X is eligible if ..."></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">4b. Given these Prolog facts and rule, state the result of each query:</div>
+      <pre style="font-size:12.5px;">has_symptom(leila, sore_throat).
+has_symptom(leila, fever).
+has_symptom(omar, cough).
+diagnose(P, strep_throat) :- has_symptom(P, sore_throat), has_symptom(P, fever).
+diagnose(P, common_cold)  :- has_symptom(P, cough).</pre>
+      <p style="font-size:14px;margin:8px 0;">i) <code>?- diagnose(leila, strep_throat).</code> → <input type="text" class="answer-line" style="width:200px;display:inline;"></p>
+      <p style="font-size:14px;margin:8px 0;">ii) <code>?- diagnose(leila, common_cold).</code> → <input type="text" class="answer-line" style="width:200px;display:inline;"></p>
+      <p style="font-size:14px;margin:8px 0;">iii) <code>?- diagnose(omar, D).</code> → <input type="text" class="answer-line" style="width:200px;display:inline;"></p>
+      <p style="font-size:14px;margin:8px 0;">iv) <code>?- diagnose(P, strep_throat).</code> → <input type="text" class="answer-line" style="width:200px;display:inline;"></p>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 4</h5><ul>
+      <li>4a i) Sara likes football [1]</li>
+      <li>4a ii) Ali speaks Kazakh AND Ali speaks English [1]</li>
+      <li>4a iii) X is eligible if X has an age A AND A is greater than or equal to 18 [2]</li>
+      <li>4b i) true. (leila has both sore_throat and fever) [1]</li>
+      <li>4b ii) false. (leila does not have has_symptom(leila, cough) — no fact for it) [1]</li>
+      <li>4b iii) D = common_cold. (omar has cough → common_cold rule fires) [1]</li>
+      <li>4b iv) P = leila. (only leila has both sore_throat and fever) [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 5 — Writing Prolog Code <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">5. Write a Prolog knowledge base for a simple restaurant recommender expert system. Requirements: at least 3 restaurant facts with cuisine type, at least 2 customer preference facts, and a rule that recommends a restaurant to a customer if the restaurant's cuisine matches the customer's preference. Then write two queries and state their expected results.</div>
+      <div class="task-hint">Structure: cuisine(restaurant_name, cuisine_type). prefers(customer_name, cuisine_type). recommend(Customer, Restaurant) :- ...</div>
+      <textarea class="answer-input code-ans" style="min-height:250px;" placeholder="/* Facts */&#10;cuisine(pizza_palace, italian).&#10;cuisine(sushi_city, japanese).&#10;cuisine(..., ...).&#10;&#10;prefers(asel, italian).&#10;prefers(..., ...).&#10;&#10;/* Rule */&#10;recommend(Customer, Restaurant) :-&#10;    ...&#10;&#10;/* Queries */&#10;?- recommend(asel, R).    % expected: ...&#10;?- recommend(R, sushi_city). % expected: ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 5</h5><ul>
+      <li>3 restaurant facts in form cuisine(name, type). [2 — 1 per 2 correct facts]</li>
+      <li>2 customer preference facts in form prefers(name, type). [1]</li>
+      <li>Rule: recommend(Customer, Restaurant) :- prefers(Customer, C), cuisine(Restaurant, C). [3 — award 1 for correct head, 1 for prefers condition, 1 for cuisine condition with shared variable C]</li>
+      <li>Two valid queries with correct expected results based on their own facts [2]</li>
+    </ul>
+    <div class="tip">💡 The key insight is that the variable C must appear in BOTH prefers and cuisine — this is how Prolog matches "same cuisine type". If you use two different variables, the match won't work.</div>
+    </div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 6 — Design Your Own Expert System <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">6. Design a complete mini expert system for diagnosing problems with a smartphone (e.g. won't turn on, no sound, cracked screen, battery drains fast). Write:<br>
+      a) At least 5 IF…THEN rules (knowledge base)<br>
+      b) A description of what questions the user interface would ask<br>
+      c) The same rules expressed as Prolog facts and rules</div>
+      <textarea class="answer-input code-ans" style="min-height:300px;" placeholder="a) IF...THEN Rules:&#10;Rule 1: IF screen_on=FALSE AND battery_level=0 THEN problem='flat battery'&#10;Rule 2: ...&#10;...&#10;&#10;b) User Interface Questions:&#10;1. Does the phone turn on? (Yes/No)&#10;2. ...&#10;&#10;c) Prolog Version:&#10;symptom(myphone, screen_off).&#10;...&#10;diagnose(Phone, flat_battery) :- ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 6</h5><ul>
+      <li>(a) 5 valid IF…THEN rules in correct format, covering different smartphone faults [5 — 1 per valid rule]</li>
+      <li>(b) At least 4 sensible yes/no questions matching the conditions in the rules; questions should be clear enough for a non-expert user to answer [2]</li>
+      <li>(c) Prolog facts declaring symptoms or device properties [2]; at least 3 diagnose rules that match the IF…THEN rules, using correct Prolog syntax (:-, comma, full stops, uppercase variables) [3]</li>
+    </ul>
+    <div class="tip">💡 Excellent answers will show rule chaining — where the conclusion of one rule (e.g. hardware_fault=TRUE) is used as a condition in another rule (e.g. IF hardware_fault AND dropped = TRUE THEN advice="check internal damage").</div>
+    </div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 7 — Evaluation Essay <span class="diff-badge ext">Extension</span></div>
+    <div class="task">
+      <div class="task-q">7. A hospital is considering replacing junior doctors' initial patient triage (first assessment) with an expert system. Write a structured evaluation discussing: TWO advantages, TWO disadvantages, ONE ethical consideration, and your final recommendation with justification.</div>
+      <div class="task-hint">Think about: patient safety, 24/7 availability, rare conditions, legal responsibility, cost, and what happens when the system makes an error.</div>
+      <textarea class="answer-input" style="min-height:280px;" placeholder="Advantages:&#10;1. ...&#10;2. ...&#10;&#10;Disadvantages:&#10;1. ...&#10;2. ...&#10;&#10;Ethical consideration:&#10;...&#10;&#10;Recommendation:&#10;..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockAndMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme — Task 7</h5><ul>
+      <li>Advantage 1: Available 24/7 — reduces waiting times especially at night/weekends when fewer doctors available [1+1 for development]</li>
+      <li>Advantage 2: Consistent — applies same rules to every patient, no bias, no fatigue errors [1+1]</li>
+      <li>Disadvantage 1: Cannot learn from unusual/rare cases not in knowledge base — could give dangerous incorrect advice for novel presentations [1+1]</li>
+      <li>Disadvantage 2: Knowledge base may become outdated as medical guidelines change; requires constant expert maintenance [1+1]</li>
+      <li>Ethical consideration: Who is legally responsible if the expert system makes a fatal error — the hospital? The software developer? The doctor who approved its use? [2]</li>
+      <li>Recommendation: Must be justified and balanced — e.g. "Use as a support tool alongside doctors, not as a replacement, especially for complex or high-risk cases" [2]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ============================= TRUE/FALSE QUIZ ============================= -->
+<div class="section" id="tf_sec">
+  <div class="lo-header"><span class="lo-badge">✅ Quiz</span><h2>True / False Quiz — All Topics</h2></div>
+  <div class="tf-scoreboard">
+    <div class="tf-score-item"><div class="tf-num-big" id="tfScore">0</div><div class="tf-lbl">Correct</div></div>
+    <div class="tf-score-item"><div class="tf-num-big" id="tfTotal">0</div><div class="tf-lbl">Answered</div></div>
+    <div class="tf-score-item"><div class="tf-num-big" id="tfPct">0%</div><div class="tf-lbl">Accuracy</div></div>
+    <div class="tf-bar-wrap"><div class="tf-bar-bg"><div class="tf-bar" id="tfBar"></div></div></div>
+    <button class="reset-btn" onclick="buildTF()">🔀 Shuffle &amp; Reset</button>
+  </div>
+  <div id="tfContainer"></div>
+</div>
+
+</div>
+
+<script>
+function showSection(id,btn){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));const sec=document.getElementById(id);if(sec)sec.classList.add('active');if(btn)btn.classList.add('active');}
+function mc(el,res,grp){const c=el.closest('.mcq-options');if(c.querySelector('.correct')||c.querySelector('.wrong'))return;if(res==='c'){el.classList.add('correct');}else{el.classList.add('wrong');c.querySelectorAll('.mcq-opt').forEach(o=>{if(o.getAttribute('onclick')&&o.getAttribute('onclick').includes("'c'"))o.classList.add('correct');});}}
+function checkGaps(ids,answers,fbId){let ok=0;ids.forEach((id,i)=>{const el=document.getElementById(id);if(!el)return;const v=el.value.trim().toLowerCase().replace(/\s+/g,' ');const a=answers[i].toLowerCase();if(v===a){el.classList.remove('kc-wrong');el.classList.add('kc-correct');ok++;}else{el.classList.remove('kc-correct');el.classList.add('kc-wrong');}});const fb=document.getElementById(fbId);if(fb){fb.style.display='block';if(ok===ids.length){fb.className='feedback correct';fb.textContent='🎉 All '+ok+' correct!';}else{fb.className='feedback wrong';fb.textContent=ok+'/'+ids.length+' correct. Check highlighted gaps.';}}}
+function lockAndMS(btn){const sec=btn.closest('.exam-section,.ws-section');const ms=btn.nextElementSibling;if(ms.style.display==='block'){ms.style.display='none';btn.textContent=btn.textContent.replace('🙈','📋').replace('Hide','Show');}else{if(sec){sec.querySelectorAll('textarea.answer-input,input.answer-line').forEach(el=>{el.disabled=true;el.style.background='#f0f0f0';el.style.color='#555';el.style.cursor='not-allowed';el.style.borderColor='#ccc';});}ms.style.display='block';btn.textContent=btn.textContent.replace('📋','🙈').replace('Show','Hide');btn.style.background='#D85A30';}}
+
+const tfQ=[
+  // Assembly
+  {q:"Assembly language uses short codes called mnemonics (e.g. LDD, ADD) to represent machine code instructions.",ans:true},
+  {q:"LDM #8 loads the value stored at memory address 8 into the accumulator.",ans:false,hint:"LDM with # means 'load immediate' — it puts the literal number 8 directly into ACC. To load from address 8, use LDD 8."},
+  {q:"The Program Counter (PC) holds the address of the next instruction to be fetched, and automatically increments after each fetch.",ans:true},
+  {q:"STO copies the value from RAM into the accumulator.",ans:false,hint:"STO does the opposite — it writes the ACC value TO memory. LDD reads FROM memory into ACC."},
+  {q:"An assembler translates assembly language into machine code.",ans:true},
+  {q:"JPN jumps to a new address regardless of any comparison result.",ans:false,hint:"JPN (Jump if Not equal) only jumps if the last CMP result was NOT equal. JMP is the unconditional jump."},
+  {q:"After DEC ACC, the updated value is automatically saved back to whatever memory address was used in the last LDD.",ans:false,hint:"DEC ACC only changes the ACC register. Memory is never updated automatically — you must explicitly use STO to write the new value back."},
+  {q:"CMP #5 changes the ACC to 5.",ans:false,hint:"CMP only sets comparison flags for use by JPE/JPN. The ACC value is completely unchanged."},
+  {q:"Assembly language programs are generally faster to execute than equivalent programs written in Python.",ans:true},
+  {q:"The MAR (Memory Address Register) holds the actual data fetched from RAM.",ans:false,hint:"MAR holds the memory address to access. The MDR (Memory Data Register) holds the actual data read from or written to that address."},
+  // Trace Tables
+  {q:"In a trace table, you should only write a value when that variable changes — leave other cells empty.",ans:true},
+  {q:"A trace table can be used to find logic errors in an algorithm.",ans:true},
+  {q:"An off-by-one error means the loop runs one iteration too many or too few.",ans:true},
+  {q:"Using WHILE i < 5 starting from i=1 gives 5 iterations.",ans:false,hint:"i < 5 with i starting at 1: loop runs for i=1,2,3,4 (4 iterations). When i=5, condition is FALSE. Use i ≤ 5 for 5 iterations."},
+  {q:"An algorithm with variables a, b, c and no output needs exactly 3 columns in its trace table.",ans:false,hint:"3 variable columns is correct if there's no output. But if the algorithm outputs something, you also need an output column. The question says 'no output' so 3 is technically correct — but always add output and condition columns when present."},
+  {q:"Initialising result ← 0 in a multiplication-by-repeated-addition algorithm is correct.",ans:true},
+  {q:"Initialising result ← 0 in a factorial algorithm (using multiplication) is a logic error.",ans:true},
+  // Expert Systems
+  {q:"An expert system is designed to replicate the decision-making ability of a human expert in a specific narrow domain.",ans:true},
+  {q:"The inference engine stores all the IF…THEN rules and facts.",ans:false,hint:"The knowledge base stores rules and facts. The inference engine is the reasoning mechanism that applies them to reach conclusions."},
+  {q:"Forward chaining starts from known facts and derives conclusions (data-driven).",ans:true},
+  {q:"Backward chaining starts from a goal and works backwards to find supporting evidence.",ans:true},
+  {q:"Traditional expert systems can automatically learn and update their knowledge base from new cases.",ans:false,hint:"This is a key limitation of traditional expert systems — they cannot learn automatically. Knowledge must be updated manually by a knowledge engineer."},
+  {q:"Rule chaining is when the conclusion of one rule becomes a condition in another rule.",ans:true},
+  {q:"Knowledge acquisition — gathering expert knowledge to build the knowledge base — is the easiest stage of building an expert system.",ans:false,hint:"Knowledge acquisition is widely considered the hardest stage. Experts often struggle to articulate tacit knowledge, rules may conflict, and edge cases are hard to capture."},
+  // Prolog
+  {q:"In Prolog, :- means 'if' — the head of a rule is true if the body is true.",ans:true},
+  {q:"In Prolog, atoms (constants) start with an uppercase letter.",ans:false,hint:"Atoms start with a LOWERCASE letter (e.g. tom, fever). Variables start with an Uppercase letter or underscore (e.g. X, Patient)."},
+  {q:"Every Prolog fact and rule must end with a full stop.",ans:true},
+  {q:"In a Prolog rule body, a comma between two goals means AND — both must be true.",ans:true},
+  {q:"Prolog uses forward chaining as its primary inference strategy.",ans:false,hint:"Prolog uses backward chaining (goal-driven reasoning) combined with unification. It starts from the query goal and works backwards to find supporting facts/rules."},
+  {q:"The query ?- parent(tom, X). in Prolog asks: who is tom a parent of?",ans:true},
+  {q:"A Prolog rule with a variable such as diagnose(Patient, flu) :- ... can only apply to one specific patient named Patient.",ans:false,hint:"In Prolog, uppercase names are variables that can be unified with any value. Patient is a variable — the rule applies to any patient for whom the body conditions are satisfied."},
+];
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+let tfAns=0,tfCor=0,tfShuf=[];
+function buildTF(){tfShuf=shuffle([...tfQ]);tfAns=0;tfCor=0;updateTF();const c=document.getElementById('tfContainer');c.innerHTML='';tfShuf.forEach((q,i)=>{c.innerHTML+=`<div class="tf-card" id="tfc${i}"><div class="tf-num">${i+1}</div><div class="tf-body"><div class="tf-q">${q.q}</div><div class="tf-btns"><button class="tf-btn tf-true" onclick="answerTF(${i},true)">✓ TRUE</button><button class="tf-btn tf-false" onclick="answerTF(${i},false)">✗ FALSE</button></div><div class="tf-fb" id="tffb${i}" style="display:none;"></div></div></div>`;});}
+function answerTF(i,chosen){const q=tfShuf[i];const card=document.getElementById('tfc'+i);const fb=document.getElementById('tffb'+i);if(card.classList.contains('tf-done'))return;card.classList.add('tf-done');card.querySelectorAll('.tf-btn').forEach(b=>b.disabled=true);const ok=(chosen===q.ans);if(ok){tfCor++;card.style.borderColor='#1D9E75';card.style.background='#F0FAF5';fb.style.display='block';fb.className='tf-fb tf-fb-correct';fb.innerHTML='✅ Correct!';}else{card.style.borderColor='#D85A30';card.style.background='#FDF2EF';fb.style.display='block';fb.className='tf-fb tf-fb-wrong';fb.innerHTML=`❌ Incorrect — <strong>${q.ans?'TRUE':'FALSE'}</strong>.${q.hint?' <em>'+q.hint+'</em>':''}`;}card.querySelectorAll('.tf-btn').forEach(b=>{if((b.classList.contains('tf-true')&&chosen===true)||(b.classList.contains('tf-false')&&chosen===false)){b.style.opacity='1';b.style.background=ok?'#1D9E75':'#D85A30';b.style.color='white';}else b.style.opacity='0.4';});tfAns++;updateTF();}
+function updateTF(){document.getElementById('tfScore').textContent=tfCor;document.getElementById('tfTotal').textContent=tfAns;const pct=tfAns>0?Math.round((tfCor/tfAns)*100):0;document.getElementById('tfPct').textContent=pct+'%';document.getElementById('tfBar').style.width=(tfAns>0?(tfAns/tfShuf.length*100):0)+'%';document.getElementById('tfBar').style.background=pct>=80?'linear-gradient(90deg,#1D9E75,#185FA5)':pct>=60?'linear-gradient(90deg,#EF9F27,#D85A30)':'linear-gradient(90deg,#D85A30,#993C1D)';}
+document.addEventListener('DOMContentLoaded',buildTF);
+</script>
+</body>
+</html>

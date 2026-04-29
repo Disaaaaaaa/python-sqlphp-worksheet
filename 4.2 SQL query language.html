@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Supabase Auth -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="auth-guard.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS — SQL Query Language</title>
+<style>
+:root{
+  --green:#1D9E75;--blue:#185FA5;--purple:#3C3489;--orange:#D85A30;--amber:#BA7517;
+  --font-sans:system-ui,-apple-system,sans-serif;
+  --font-mono:'Courier New',Courier,monospace;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);color:#1a1a1a;background:#f0f2f5;min-height:100vh;}
+.page{max-width:980px;margin:0 auto;padding:1rem 0.75rem 5rem;}
+
+/* ── HERO ───────────────────────────────────────── */
+.hero{background:linear-gradient(135deg,#0A2640 0%,#185FA5 45%,#6B2D8B 80%,#D85A30 100%);border-radius:22px;padding:2.8rem 2.2rem 2.2rem;margin-bottom:1.6rem;color:white;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-50px;right:-50px;width:220px;height:220px;background:rgba(255,255,255,0.05);border-radius:50%;}
+.hero::after{content:'';position:absolute;bottom:-70px;left:-40px;width:260px;height:260px;background:rgba(255,255,255,0.04);border-radius:50%;}
+.hero-inner{position:relative;z-index:1;}
+.hero-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;opacity:.7;margin-bottom:.5rem;}
+.hero h1{font-size:28px;font-weight:800;margin-bottom:.5rem;line-height:1.25;}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#7BFFD4,#A8CFFF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:14.5px;opacity:.88;max-width:620px;line-height:1.6;}
+.hero-tags{display:flex;gap:8px;margin-top:1.2rem;flex-wrap:wrap;}
+.htag{background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);border-radius:20px;padding:5px 14px;font-size:11.5px;font-weight:600;backdrop-filter:blur(4px);}
+
+/* ── NAV ────────────────────────────────────────── */
+.nav{display:flex;gap:5px;margin-bottom:1.5rem;flex-wrap:wrap;background:white;padding:10px;border-radius:var(--radius);box-shadow:0 2px 12px rgba(0,0,0,0.08);}
+.nav-btn{background:#f4f4f6;border:1.5px solid #e2e2e6;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:600;cursor:pointer;color:#555;transition:all .2s;white-space:nowrap;}
+.nav-btn:hover{background:#185FA5;color:white;border-color:#185FA5;transform:translateY(-1px);box-shadow:0 4px 12px rgba(24,95,165,.3);}
+.nav-btn.active{background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-color:transparent;box-shadow:0 4px 14px rgba(29,158,117,.35);}
+.section{display:none;}.section.active{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── LO HEADER ──────────────────────────────────── */
+.lo-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:1.6rem;padding-bottom:1.1rem;border-bottom:2.5px solid #e8e8e8;flex-wrap:wrap;}
+.lo-pill{display:flex;flex-direction:column;gap:4px;flex-shrink:0;}
+.lo-badge{background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-radius:10px;padding:7px 18px;font-size:13px;font-weight:700;box-shadow:0 3px 10px rgba(29,158,117,.3);text-align:center;}
+.lo-badge.ddl-badge{background:linear-gradient(135deg,#6B2D8B,#3C3489);}
+.lo-badge.dml-badge{background:linear-gradient(135deg,#0A7C5A,#185FA5);}
+.lo-badge.select-badge{background:linear-gradient(135deg,#D85A30,#BA7517);}
+.lo-badge.dict-badge{background:linear-gradient(135deg,#185FA5,#3C3489);}
+.lo-code-row{display:flex;gap:5px;flex-wrap:wrap;}
+.lo-code{font-size:10.5px;background:#EEEDFE;color:#26215C;border-radius:7px;padding:3px 9px;font-weight:700;border:1px solid #AFA9EC;display:inline-block;}
+.lo-title{flex:1;}
+.lo-title h2{font-size:20px;font-weight:700;line-height:1.35;margin-bottom:.25rem;}
+.lo-title p{font-size:13px;color:#666;line-height:1.5;}
+
+/* ── OUTCOMES ───────────────────────────────────── */
+.outcomes-box{background:linear-gradient(135deg,#F0FAF6,#E6F4FB);border:1.5px solid #5DCAA5;border-radius:var(--radius);padding:1.2rem 1.4rem;margin-bottom:1.3rem;}
+.outcomes-box h4{font-size:11.5px;font-weight:800;color:#085041;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.7rem;}
+.outcomes-box ul{list-style:none;}
+.outcomes-box ul li{font-size:13px;color:#0C447C;padding:4px 0 4px 22px;position:relative;line-height:1.55;}
+.outcomes-box ul li::before{content:'🎯';position:absolute;left:0;font-size:11px;top:5px;}
+
+/* ── CARDS ──────────────────────────────────────── */
+.card{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:1.5rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.card h3{font-size:16px;font-weight:700;margin-bottom:1rem;color:#111;display:flex;align-items:center;gap:8px;}
+.card h3 .icon{font-size:20px;}
+
+/* ── CALLOUT BOXES ──────────────────────────────── */
+.theory-p{font-size:14px;line-height:1.85;color:#333;margin-bottom:.9rem;}
+.key-term{font-weight:700;color:#185FA5;background:#E6F1FB;padding:1px 5px;border-radius:4px;}
+.key-term.green{color:#0A7C5A;background:#E6F9F1;}
+.key-term.red{color:#C0392B;background:#FDEDEB;}
+.key-term.purple{color:#6B2D8B;background:#F3ECFD;}
+
+.callout{border-radius:12px;padding:1rem 1.1rem;margin:.9rem 0;font-size:13.5px;line-height:1.7;}
+.callout .callout-label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;margin-bottom:.45rem;display:flex;align-items:center;gap:5px;}
+.callout.tip{background:#FFF8E6;border:1.5px solid #F5C842;}
+.callout.tip .callout-label{color:#8A6000;}
+.callout.info{background:#E6F4FB;border:1.5px solid #7ABBDD;}
+.callout.info .callout-label{color:#185FA5;}
+.callout.warn{background:#FFF0DC;border:1.5px solid #EF9F27;}
+.callout.warn .callout-label{color:#BA7517;}
+.callout.danger{background:#FDEDEB;border:1.5px solid #E8A48B;}
+.callout.danger .callout-label{color:#C0392B;}
+.callout.success{background:#EAF3DE;border:1.5px solid #7DC55A;}
+.callout.success .callout-label{color:#27500A;}
+.callout.purple{background:#F3ECFD;border:1.5px solid #C89FE8;}
+.callout.purple .callout-label{color:#6B2D8B;}
+
+/* ── CODE BLOCKS ─────────────────────────────────── */
+.code-wrap{position:relative;margin:.9rem 0;}
+.code-label{position:absolute;top:0;right:0;background:rgba(255,255,255,.12);color:rgba(255,255,255,.75);font-size:10px;font-weight:700;padding:3px 9px;border-radius:0 10px 0 8px;text-transform:uppercase;letter-spacing:.5px;font-family:var(--font-mono);}
+pre{background:#16213E;color:#E0E0E0;border-radius:12px;padding:1.2rem 1rem;font-family:var(--font-mono);font-size:12.5px;line-height:1.8;overflow-x:auto;}
+pre.bad{background:#2A0F0F;border:1.5px solid #7A2020;}
+pre.good{background:#0A1F0A;border:1.5px solid #1D7A2A;}
+.kw{color:#569CD6;}.fn{color:#DCDCAA;}.str{color:#CE9178;}.cm{color:#6A9955;font-style:italic;}.num{color:#B5CEA8;}.var{color:#9CDCFE;}.op{color:#D4D4D4;}.err{color:#F44747;text-decoration:wavy underline #F44747;}.fix{color:#4EC9B0;}.good-kw{color:#7FBF7F;}.hi{background:rgba(255,220,0,.15);border-radius:3px;padding:1px 2px;}
+code{background:#f0f2f6;color:#C0392B;padding:1px 6px;border-radius:4px;font-family:var(--font-mono);font-size:12.5px;}
+code.green{color:#0A7C5A;background:#EAF6F1;}
+code.blue{color:#185FA5;background:#E6F1FB;}
+
+/* ── COMPARE GRID ───────────────────────────────── */
+.compare-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:.9rem 0;}
+.compare-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:.9rem 0;}
+.cbox{border-radius:12px;padding:1.1rem;}
+.cbox h4{font-size:13.5px;font-weight:700;margin-bottom:.6rem;}
+.cbox ul{list-style:none;}
+.cbox ul li{font-size:13px;padding:4px 0 4px 17px;position:relative;border-bottom:1px solid rgba(0,0,0,.06);line-height:1.5;}
+.cbox ul li:last-child{border-bottom:none;}
+.cbox ul li::before{position:absolute;left:0;font-weight:700;}
+.cbox.good-box{background:linear-gradient(135deg,#E1F5EE,#C5EEE0);border:1.5px solid #5DCAA5;}
+.cbox.good-box h4{color:#085041;}.cbox.good-box li::before{content:'✓';color:#1D9E75;}
+.cbox.bad-box{background:linear-gradient(135deg,#FDEDEB,#FAD5D0);border:1.5px solid #E8A48B;}
+.cbox.bad-box h4{color:#7A1A1A;}.cbox.bad-box li::before{content:'✗';color:#C0392B;}
+.cbox.blue-box{background:linear-gradient(135deg,#E6F1FB,#CCDEEF);border:1.5px solid #85B7EB;}
+.cbox.blue-box h4{color:#0C447C;}.cbox.blue-box li::before{content:'→';color:#185FA5;}
+.cbox.amber-box{background:linear-gradient(135deg,#FFF5E0,#FFE9B5);border:1.5px solid #F5C842;}
+.cbox.amber-box h4{color:#6A4000;}.cbox.amber-box li::before{content:'⚠';color:#BA7517;font-size:11px;}
+.cbox.purple-box{background:linear-gradient(135deg,#F3ECFD,#E5D5FA);border:1.5px solid #C89FE8;}
+.cbox.purple-box h4{color:#4B1A7A;}.cbox.purple-box li::before{content:'◆';color:#6B2D8B;font-size:9px;}
+
+/* ── BEFORE/AFTER CODE COMPARE ───────────────────── */
+.before-after{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.9rem 0;}
+.ba-col .ba-label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;padding:5px 10px;border-radius:8px 8px 0 0;text-align:center;}
+.ba-col.ba-bad .ba-label{background:#7A2020;color:white;}
+.ba-col.ba-good .ba-label{background:#1D7A2A;color:white;}
+.ba-col pre{margin:0;border-radius:0 0 10px 10px;}
+.ba-col.ba-bad pre{background:#2A0F0F;}
+.ba-col.ba-good pre{background:#0A1F0A;}
+
+/* ── MCQ ─────────────────────────────────────────── */
+.mcq-block{margin-bottom:1.4rem;}
+.mcq-q{font-size:14px;font-weight:600;margin-bottom:.75rem;line-height:1.5;}
+.qnum{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-radius:50%;width:24px;height:24px;font-size:11.5px;font-weight:700;margin-right:7px;flex-shrink:0;}
+.mcq-options{display:grid;gap:7px;}
+.mcq-opt{background:#f7f8fa;border:2px solid #e5e7eb;border-radius:10px;padding:10px 13px;font-size:13px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:9px;line-height:1.5;}
+.mcq-opt:hover{border-color:var(--blue);background:#E6F1FB;}
+.mcq-opt.correct{background:#EAF3DE;border-color:var(--green);color:#27500A;}
+.mcq-opt.wrong{background:#FDEDEB;border-color:#E8A48B;color:#4A1B0C;}
+.mcq-opt.correct::before{content:'✓';font-weight:800;color:var(--green);}
+.mcq-opt.wrong::before{content:'✗';font-weight:800;color:#C0392B;}
+.opt-l{width:23px;height:23px;border-radius:50%;background:#e2e5ea;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+
+/* ── GAP FILL ────────────────────────────────────── */
+.gap-task .gap-p{font-size:14px;line-height:2.9;margin-bottom:.5rem;}
+.gap-input{border:none;border-bottom:2.5px solid var(--blue);background:transparent;width:130px;text-align:center;font-size:13px;outline:none;color:var(--blue);font-weight:600;padding:0 4px;font-family:var(--font-mono);transition:all .2s;}
+.gap-input.kc-correct{border-color:var(--green);color:var(--green);background:#EAF3DE;border-radius:4px;}
+.gap-input.kc-wrong{border-color:#C0392B;color:#C0392B;background:#FDEDEB;border-radius:4px;}
+.wordbank{font-size:12px;color:#777;font-style:italic;background:#f4f4f6;padding:5px 10px;border-radius:7px;margin-bottom:8px;line-height:1.6;}
+
+/* ── KC SECTION ──────────────────────────────────── */
+.kc-section{background:white;border:2px solid #378ADD;border-radius:var(--radius);padding:1.4rem;margin-bottom:1.2rem;}
+.kc-header{display:flex;align-items:center;gap:9px;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:2px solid #E6F1FB;flex-wrap:wrap;}
+.kc-badge{background:linear-gradient(135deg,#378ADD,var(--blue));color:white;border-radius:9px;padding:6px 14px;font-size:13px;font-weight:700;}
+
+/* ── EXAM ────────────────────────────────────────── */
+.exam-section{background:white;border:2px solid var(--blue);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.2rem;position:relative;}
+.exam-header{display:flex;align-items:center;gap:9px;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:2px solid #e8e8e8;flex-wrap:wrap;}
+.exam-badge{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;border-radius:9px;padding:6px 14px;font-size:13px;font-weight:700;}
+.exam-marks{margin-left:auto;background:#FAEEDA;color:#633806;border-radius:9px;padding:5px 12px;font-size:13px;font-weight:700;}
+.exam-context{background:#f8f9fa;border-radius:10px;padding:.9rem 1rem;margin-bottom:.9rem;font-size:13.5px;line-height:1.7;}
+.exam-q{font-size:14px;font-weight:600;margin:11px 0 7px;line-height:1.5;}
+.exam-qnum{display:inline-flex;align-items:center;justify-content:center;background:var(--blue);color:white;border-radius:50%;width:22px;height:22px;font-size:11px;font-weight:700;margin-right:7px;}
+.answer-input{width:100%;border:1.5px solid #dce0e8;border-radius:10px;padding:9px 12px;font-size:13px;background:#fafbfc;color:#333;font-family:var(--font-sans);resize:vertical;min-height:65px;outline:none;transition:border-color .2s;}
+.answer-input:focus{border-color:var(--blue);background:white;box-shadow:0 0 0 3px rgba(24,95,165,.08);}
+.answer-input:disabled{background:#f0f0f0;color:#666;border-color:#ddd;cursor:not-allowed;}
+.answer-input.code-ans{font-family:var(--font-mono);font-size:12.5px;}
+.answer-line{width:100%;border:none;border-bottom:2px solid #dce0e8;background:transparent;padding:5px 2px;font-size:13px;color:#333;font-family:var(--font-sans);outline:none;margin-bottom:8px;}
+.answer-line:focus{border-color:var(--blue);}
+.answer-line:disabled{color:#666;border-color:#ddd;cursor:not-allowed;}
+.mark-scheme{background:#EAF3DE;border:1.5px solid #7DC55A;border-radius:11px;padding:1rem;margin-top:.8rem;display:none;}
+.mark-scheme h5{color:#1D9E75;font-size:13px;font-weight:700;margin-bottom:8px;}
+.mark-scheme ul{list-style:none;}
+.mark-scheme ul li{font-size:12.5px;color:#27500A;padding:3px 0 3px 16px;position:relative;line-height:1.65;}
+.mark-scheme ul li::before{content:'✓';position:absolute;left:0;color:var(--green);font-weight:700;}
+.mark-scheme .tip{background:#FFF8E6;border:1px solid #EF9F27;border-radius:8px;padding:7px 11px;margin-top:8px;font-size:12px;color:#412402;}
+.show-ms-btn{background:var(--green);color:white;border:none;border-radius:9px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;margin-top:9px;transition:all .2s;}
+.show-ms-btn:hover{background:#0F6E56;transform:translateY(-1px);}
+.check-btn{background:linear-gradient(135deg,var(--green),#0F6E56);color:white;border:none;border-radius:10px;padding:10px 24px;font-size:14px;font-weight:700;cursor:pointer;margin-top:9px;box-shadow:0 4px 12px rgba(29,158,117,.3);transition:all .2s;}
+.check-btn:hover{transform:translateY(-1px);}
+.feedback{font-size:13px;margin-top:8px;padding:8px 12px;border-radius:9px;display:none;}
+.feedback.correct{background:#EAF3DE;color:#27500A;border:1px solid #7DC55A;}
+.feedback.wrong{background:#FDEDEB;color:#4A1B0C;border:1px solid #E8A48B;}
+
+/* ── WORKSHEET ───────────────────────────────────── */
+.ws-section{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:1.4rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.ws-title{font-size:15.5px;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.diff-badge{font-size:10.5px;padding:3px 10px;border-radius:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.diff-badge.easy{background:#EAF3DE;color:#27500A;}
+.diff-badge.medium{background:#FAEEDA;color:#633806;}
+.diff-badge.hard{background:#FDEDEB;color:#4A1B0C;}
+.diff-badge.ext{background:#EEEDFE;color:#26215C;}
+.task{margin-bottom:1.1rem;padding-bottom:1.1rem;border-bottom:1px dashed #e5e7eb;}
+.task:last-child{border-bottom:none;padding-bottom:0;}
+.task-q{font-size:14px;font-weight:600;margin-bottom:5px;line-height:1.5;}
+.task-hint{font-size:12px;color:#777;font-style:italic;background:#f7f8fa;padding:5px 10px;border-radius:7px;margin-bottom:7px;}
+
+/* ── SQL SYNTAX PILL ─────────────────────────────── */
+.rule-pill{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,#F3ECFD,#E8D9FA);border:1.5px solid #C89FE8;border-radius:20px;padding:5px 14px;font-size:13px;font-weight:600;color:#4B1A7A;margin:3px;}
+.rule-pill .emoji{font-size:15px;}
+
+/* ── TABLE STYLES ────────────────────────────────── */
+table.test-table{width:100%;border-collapse:collapse;font-size:13px;margin:.9rem 0;border-radius:12px;overflow:hidden;}
+table.test-table th{padding:10px 13px;text-align:left;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px;}
+table.test-table th.h-normal{background:#185FA5;color:white;}
+table.test-table th.h-extreme{background:#0A7C5A;color:white;}
+table.test-table th.h-erroneous{background:#C0392B;color:white;}
+table.test-table th.h-shared{background:#3C3489;color:white;}
+table.test-table td{padding:9px 13px;border-bottom:1px solid #f0f0f0;vertical-align:top;line-height:1.55;}
+table.test-table tr:nth-child(even) td{background:#fafafa;}
+table.test-table tr:last-child td{border-bottom:none;}
+table.test-table .pass{color:#1D9E75;font-weight:700;}
+table.test-table .fail{color:#C0392B;font-weight:700;}
+
+/* ── DATA GRID EXAMPLE ───────────────────────────── */
+.db-table{width:100%;border-collapse:collapse;font-size:12.5px;margin:.7rem 0;border-radius:10px;overflow:hidden;}
+.db-table th{background:linear-gradient(135deg,#185FA5,#3C3489);color:white;padding:8px 12px;font-weight:700;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;}
+.db-table td{padding:7px 12px;border-bottom:1px solid #e8e8e8;font-family:var(--font-mono);font-size:12px;}
+.db-table tr:nth-child(even) td{background:#f5f7fb;}
+.db-table tr:last-child td{border-bottom:none;}
+.db-table .highlight-row td{background:#FFF8E6;border-left:3px solid #F5C842;}
+.db-table .result-row td{background:#E6F9F1;border-left:3px solid #1D9E75;font-weight:600;}
+
+.table-name-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#E6F1FB,#CCDEEF);border:1.5px solid #85B7EB;border-radius:10px;padding:4px 12px;font-size:12px;font-weight:700;color:#0C447C;margin-bottom:6px;}
+
+/* ── TF QUIZ ─────────────────────────────────────── */
+.tf-scoreboard{background:linear-gradient(135deg,#E6F1FB,#D0E6F7);border:2px solid #85B7EB;border-radius:var(--radius);padding:1.2rem;margin-bottom:1.2rem;display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+.tf-score-item .tf-num-big{font-size:32px;font-weight:800;color:var(--blue);}
+.tf-score-item .tf-lbl{font-size:11px;color:#555;font-weight:600;}
+.tf-bar-wrap{flex:1;min-width:100px;}
+.tf-bar-bg{background:#d5dbe6;border-radius:10px;height:10px;overflow:hidden;}
+.tf-bar{height:10px;border-radius:10px;width:0%;transition:width .5s,background .4s;}
+.tf-card{background:white;border:2px solid #e5e7eb;border-radius:var(--radius);padding:1.1rem 1.2rem;margin-bottom:9px;display:flex;gap:12px;align-items:flex-start;transition:all .3s;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.tf-num{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;border-radius:8px;min-width:31px;height:31px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;flex-shrink:0;}
+.tf-body{flex:1;}
+.tf-q{font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:9px;line-height:1.6;}
+.tf-btns{display:flex;gap:7px;}
+.tf-btn{border:none;border-radius:9px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;}
+.tf-true{background:#EAF3DE;color:#27500A;}
+.tf-true:hover:not(:disabled){background:var(--green);color:white;transform:translateY(-1px);}
+.tf-false{background:#FDEDEB;color:#4A1B0C;}
+.tf-false:hover:not(:disabled){background:#C0392B;color:white;transform:translateY(-1px);}
+.tf-btn:disabled{cursor:not-allowed;}
+.tf-fb{font-size:13px;margin-top:7px;padding:7px 10px;border-radius:8px;line-height:1.5;}
+.tf-fb.correct{background:#EAF3DE;color:#27500A;border:1px solid #7DC55A;}
+.tf-fb.wrong{background:#FDEDEB;color:#4A1B0C;border:1px solid #E8A48B;}
+.reset-btn{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;border:none;border-radius:10px;padding:9px 22px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.reset-btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(24,95,165,.4);}
+
+/* ── STEP LIST ────────────────────────────────────── */
+.step-list{counter-reset:stp;list-style:none;margin:.9rem 0;}
+.step-list li{counter-increment:stp;padding:7px 0 7px 38px;position:relative;font-size:13.5px;line-height:1.6;border-bottom:1px solid #f0f0f0;}
+.step-list li:last-child{border-bottom:none;}
+.step-list li::before{content:counter(stp);position:absolute;left:0;top:7px;background:linear-gradient(135deg,var(--blue),var(--green));color:white;border-radius:50%;width:25px;height:25px;text-align:center;line-height:25px;font-size:11.5px;font-weight:700;}
+
+/* ── DECORATIVE SECTION DIVIDER ──────────────────── */
+.sec-divider{display:flex;align-items:center;gap:12px;margin:1.5rem 0 .5rem;color:#999;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+.sec-divider::before,.sec-divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#e0e0e0,transparent);}
+
+@media(max-width:650px){
+  .compare-2,.compare-3,.before-after{grid-template-columns:1fr;}
+  .hero h1{font-size:22px;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ════════════════════ HERO ════════════════════ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Computer Science · Grade 11</div>
+    <h1>4.2 <em>SQL Query Language</em><br>Databases &amp; Data Dictionaries</h1>
+    <p>Master SQL DDL commands (CREATE, ALTER, DROP), single-table DML operations (SELECT, INSERT, UPDATE, DELETE), multi-table SELECT queries, and understand the purpose of a data dictionary.</p>
+    <div class="hero-tags">
+      <span class="htag">🏗️ 11.4.2.3 DDL: CREATE, ALTER, DROP</span>
+      <span class="htag">✏️ 11.4.2.4 DML: SELECT, UPDATE, INSERT, DELETE</span>
+      <span class="htag">🔗 11.4.2.5 Multi-table SELECT</span>
+      <span class="htag">📖 11.4.2.1 Data Dictionary</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ NAV ════════════════════ -->
+<div class="nav">
+  <button class="nav-btn" onclick="window.location.href='index.html'" style="background: #185FA5; color: white; border: none;">🏠 Dashboard</button>
+  <button class="nav-btn" onclick="window.location.href='pseudocode_guide.html'" style="background: #0A4C7A; color: white; border: none;">📜 Pseudocode</button>
+  <button class="nav-btn active" onclick="show('lo1',this)">🏗️ LO1 — DDL</button>
+  <button class="nav-btn" onclick="show('ws1',this)">📄 WS1 — DDL</button>
+  <button class="nav-btn" onclick="show('lo2',this)">✏️ LO2 — DML Single Table</button>
+  <button class="nav-btn" onclick="show('ws2',this)">📄 WS2 — DML</button>
+  <button class="nav-btn" onclick="show('lo3',this)">🔗 LO3 — Multi-table SELECT</button>
+  <button class="nav-btn" onclick="show('ws3',this)">📄 WS3 — Multi-table</button>
+  <button class="nav-btn" onclick="show('lo4',this)">📖 LO4 — Data Dictionary</button>
+  <button class="nav-btn" onclick="show('tf_sec',this)">✅ Quiz</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO1 — DDL: CREATE, ALTER, DROP
+══════════════════════════════════════════════════════ -->
+<div class="section active" id="lo1">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge ddl-badge">LO 1</div>
+      <div class="lo-code-row"><span class="lo-code">11.4.2.3</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>DDL — CREATE, ALTER, and DROP</h2>
+      <p>Data Definition Language commands that define and modify the structure of database tables</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Explain the difference between DDL and DML in SQL</li>
+    <li>Write a CREATE TABLE statement with appropriate data types and constraints</li>
+    <li>Use ALTER TABLE to add, modify, and drop columns</li>
+    <li>Use DROP TABLE to remove a table from a database</li>
+    <li>Identify appropriate data types: INTEGER, VARCHAR, CHAR, DATE, BOOLEAN, DECIMAL</li>
+    <li>Apply constraints: PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE, DEFAULT</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">💡</span>DDL vs DML — The Two Halves of SQL</h3>
+    <p class="theory-p">SQL (Structured Query Language) is divided into two main categories of commands. <span class="key-term">DDL (Data Definition Language)</span> defines and changes the <strong>structure</strong> of a database — what tables exist, what columns they have, and what rules apply. <span class="key-term purple">DML (Data Manipulation Language)</span> works with the <strong>data inside</strong> those structures — reading, inserting, updating, and deleting rows.</p>
+
+    <div class="compare-2">
+      <div class="cbox purple-box">
+        <h4>🏗️ DDL — Defines Structure</h4>
+        <ul>
+          <li><code>CREATE TABLE</code> — creates a new table</li>
+          <li><code>ALTER TABLE</code> — modifies an existing table</li>
+          <li><code>DROP TABLE</code> — permanently deletes a table</li>
+          <li>Changes the schema (blueprint) of the database</li>
+        </ul>
+      </div>
+      <div class="cbox blue-box">
+        <h4>✏️ DML — Manipulates Data</h4>
+        <ul>
+          <li><code>SELECT</code> — reads/retrieves rows</li>
+          <li><code>INSERT INTO</code> — adds new rows</li>
+          <li><code>UPDATE</code> — modifies existing rows</li>
+          <li><code>DELETE FROM</code> — removes rows</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout tip"><div class="callout-label">💡 Analogy</div>DDL is like designing and building rooms in a house (the structure). DML is like moving furniture in and out of those rooms (the contents). You must design the rooms (DDL) before you can put furniture in them (DML).</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🏗️</span>CREATE TABLE — Building a New Table</h3>
+    <p class="theory-p">The <span class="key-term">CREATE TABLE</span> statement defines a new table by specifying its name, the columns it contains, the data type of each column, and any constraints (rules) that apply.</p>
+
+    <div class="callout info"><div class="callout-label">📋 Syntax Template</div>
+    <code>CREATE TABLE TableName (</code><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<code>columnName DataType CONSTRAINT,</code><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<code>columnName DataType CONSTRAINT,</code><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<code>...</code><br>
+    <code>);</code></div>
+
+    <div class="sec-divider">Common SQL Data Types</div>
+
+    <table class="test-table">
+      <tr><th class="h-shared">Data Type</th><th class="h-shared">Description</th><th class="h-shared">Example</th></tr>
+      <tr><td><code>INTEGER</code> or <code>INT</code></td><td>Whole number (no decimal)</td><td><code>studentID INTEGER</code></td></tr>
+      <tr><td><code>VARCHAR(n)</code></td><td>Variable-length text, max n characters</td><td><code>lastName VARCHAR(50)</code></td></tr>
+      <tr><td><code>CHAR(n)</code></td><td>Fixed-length text, always n characters</td><td><code>genderCode CHAR(1)</code></td></tr>
+      <tr><td><code>DATE</code></td><td>Calendar date (YYYY-MM-DD)</td><td><code>enrollDate DATE</code></td></tr>
+      <tr><td><code>DECIMAL(p,s)</code></td><td>Decimal number: p digits total, s after point</td><td><code>price DECIMAL(8,2)</code></td></tr>
+      <tr><td><code>BOOLEAN</code></td><td>TRUE or FALSE value</td><td><code>isActive BOOLEAN</code></td></tr>
+    </table>
+
+    <div class="sec-divider">Common Constraints</div>
+
+    <table class="test-table">
+      <tr><th class="h-shared">Constraint</th><th class="h-shared">Meaning</th></tr>
+      <tr><td><code>PRIMARY KEY</code></td><td>Uniquely identifies each row; cannot be NULL; only one per table</td></tr>
+      <tr><td><code>FOREIGN KEY</code></td><td>Links to the primary key of another table (referential integrity)</td></tr>
+      <tr><td><code>NOT NULL</code></td><td>Column must always have a value — blank/NULL not allowed</td></tr>
+      <tr><td><code>UNIQUE</code></td><td>All values in this column must be different (but can be NULL)</td></tr>
+      <tr><td><code>DEFAULT value</code></td><td>Automatically uses this value if no value is provided on INSERT</td></tr>
+    </table>
+
+    <div class="sec-divider">Worked Example — CREATE TABLE</div>
+<pre><span class="cm">-- Create a Students table</span>
+<span class="kw">CREATE TABLE</span> Students (
+    studentID   <span class="fn">INTEGER</span>      <span class="kw">PRIMARY KEY</span>,
+    firstName   <span class="fn">VARCHAR</span>(<span class="num">30</span>)  <span class="kw">NOT NULL</span>,
+    lastName    <span class="fn">VARCHAR</span>(<span class="num">30</span>)  <span class="kw">NOT NULL</span>,
+    email       <span class="fn">VARCHAR</span>(<span class="num">100</span>) <span class="kw">UNIQUE</span>,
+    dateOfBirth <span class="fn">DATE</span>,
+    isEnrolled  <span class="fn">BOOLEAN</span>      <span class="kw">DEFAULT</span> <span class="kw">TRUE</span>
+);</pre>
+
+<pre><span class="cm">-- Create a Courses table</span>
+<span class="kw">CREATE TABLE</span> Courses (
+    courseID    <span class="fn">INTEGER</span>      <span class="kw">PRIMARY KEY</span>,
+    courseName  <span class="fn">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,
+    credits     <span class="fn">INTEGER</span>      <span class="kw">NOT NULL</span>,
+    teacherID   <span class="fn">INTEGER</span>,
+    <span class="kw">FOREIGN KEY</span> (teacherID) <span class="kw">REFERENCES</span> Teachers(teacherID)
+);</pre>
+
+    <div class="callout warn"><div class="callout-label">⚠️ PRIMARY KEY Rules</div>
+    A primary key must be <strong>unique</strong> (no two rows have the same value) and <strong>NOT NULL</strong> (it must always exist). In a well-designed database, the primary key is usually a numeric ID that never changes. Never use names or emails as primary keys — they can change.</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🔧</span>ALTER TABLE — Modifying an Existing Table</h3>
+    <p class="theory-p"><span class="key-term">ALTER TABLE</span> changes the structure of an existing table without losing the data already in it. You can add new columns, modify column definitions, or drop (remove) columns entirely.</p>
+
+    <div class="compare-3">
+      <div class="cbox good-box">
+        <h4>➕ ADD COLUMN</h4>
+        <ul>
+          <li>Adds a new column to an existing table</li>
+          <li>Existing rows get NULL or DEFAULT value</li>
+        </ul>
+      </div>
+      <div class="cbox amber-box">
+        <h4>✏️ MODIFY / ALTER COLUMN</h4>
+        <ul>
+          <li>Changes the data type or constraint of an existing column</li>
+          <li>Can cause data loss if incompatible</li>
+        </ul>
+      </div>
+      <div class="cbox bad-box">
+        <h4>🗑️ DROP COLUMN</h4>
+        <ul>
+          <li>Removes a column and all its data permanently</li>
+          <li>Cannot be undone!</li>
+        </ul>
+      </div>
+    </div>
+
+<pre><span class="cm">-- Add a new column to Students</span>
+<span class="kw">ALTER TABLE</span> Students
+    <span class="kw">ADD</span> phoneNumber <span class="fn">VARCHAR</span>(<span class="num">15</span>);
+
+<span class="cm">-- Modify an existing column (MySQL syntax)</span>
+<span class="kw">ALTER TABLE</span> Students
+    <span class="kw">MODIFY</span> firstName <span class="fn">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>;
+
+<span class="cm">-- Drop (remove) a column</span>
+<span class="kw">ALTER TABLE</span> Students
+    <span class="kw">DROP COLUMN</span> phoneNumber;</pre>
+
+    <div class="callout danger"><div class="callout-label">🚫 ALTER TABLE Caution</div>
+    DROP COLUMN permanently deletes all data in that column for every row. MODIFY COLUMN can fail or truncate data if you shorten a VARCHAR that already contains longer values. Always back up data before using ALTER TABLE in a production database.</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🗑️</span>DROP TABLE — Permanently Deleting a Table</h3>
+    <p class="theory-p"><span class="key-term">DROP TABLE</span> completely removes a table from the database — both the structure and all the data inside it are permanently deleted. This cannot be undone.</p>
+
+<pre><span class="cm">-- Permanently delete the Students table</span>
+<span class="kw">DROP TABLE</span> Students;
+
+<span class="cm">-- Safe version: only drops if the table exists</span>
+<span class="kw">DROP TABLE IF EXISTS</span> Students;</pre>
+
+    <div class="callout danger"><div class="callout-label">⚠️ DROP TABLE vs DELETE FROM</div>
+    <code>DROP TABLE</code> removes the table structure AND all data — the table no longer exists.<br>
+    <code>DELETE FROM</code> removes rows of data but the table structure remains intact and ready for new data.<br>
+    <code>DROP TABLE</code> is DDL; <code>DELETE FROM</code> is DML.</div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — DDL</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>Which SQL command would you use to add a new column to an existing table?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','d1')"><span class="opt-l">A</span><code>CREATE TABLE</code></div>
+        <div class="mcq-opt" onclick="mc(this,'c','d1')"><span class="opt-l">B</span><code>ALTER TABLE ... ADD</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','d1')"><span class="opt-l">C</span><code>DROP TABLE</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','d1')"><span class="opt-l">D</span><code>INSERT INTO</code></div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>What is the difference between DROP TABLE and DELETE FROM?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','d2')"><span class="opt-l">A</span>They do exactly the same thing</div>
+        <div class="mcq-opt" onclick="mc(this,'c','d2')"><span class="opt-l">B</span>DROP TABLE removes the table structure and all data; DELETE FROM removes only data rows, keeping the table structure</div>
+        <div class="mcq-opt" onclick="mc(this,'w','d2')"><span class="opt-l">C</span>DROP TABLE removes data; DELETE FROM removes the structure</div>
+        <div class="mcq-opt" onclick="mc(this,'w','d2')"><span class="opt-l">D</span>DELETE FROM permanently removes the table; DROP TABLE is reversible</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>Which data type would be MOST appropriate for storing a student's ID number (e.g., 10042)?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','d3')"><span class="opt-l">A</span><code>VARCHAR(10)</code></div>
+        <div class="mcq-opt" onclick="mc(this,'c','d3')"><span class="opt-l">B</span><code>INTEGER</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','d3')"><span class="opt-l">C</span><code>DATE</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','d3')"><span class="opt-l">D</span><code>BOOLEAN</code></div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">4</span>A column defined as PRIMARY KEY automatically enforces which two properties?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','d4')"><span class="opt-l">A</span>DEFAULT value and UNIQUE</div>
+        <div class="mcq-opt" onclick="mc(this,'c','d4')"><span class="opt-l">B</span>UNIQUE (no duplicates) and NOT NULL (must have a value)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','d4')"><span class="opt-l">C</span>FOREIGN KEY and NOT NULL</div>
+        <div class="mcq-opt" onclick="mc(this,'w','d4')"><span class="opt-l">D</span>UNIQUE and DEFAULT 0</div>
+      </div>
+    </div>
+    <div class="gap-task">
+      <p class="gap-p">SQL is split into <input class="gap-input" id="g_d1"> (defines structure) and <input class="gap-input" id="g_d2"> (manipulates data). The command to create a new table is <input class="gap-input" id="g_d3">. To add a column to an existing table you use <input class="gap-input" id="g_d4">. A column that uniquely identifies every row is called a <input class="gap-input" id="g_d5">.</p>
+      <div class="wordbank">Word bank: <em>DDL / DML / CREATE TABLE / ALTER TABLE / PRIMARY KEY</em></div>
+      <button class="check-btn" onclick="checkGaps(['g_d1','g_d2','g_d3','g_d4','g_d5'],['ddl','dml','create table','alter table','primary key'],'fb_d1')">✓ Check Answers</button>
+      <div class="feedback" id="fb_d1"></div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 1 — CREATE TABLE</span><span class="exam-marks">10 marks</span></div>
+    <div class="exam-context">A school wishes to store data about its library books. Each book has a unique ISBN (13 digits, stored as text), a title (up to 100 characters), an author name (up to 60 characters), a publication year (integer), and a price (decimal, up to 999.99). Books must always have an ISBN and a title.</div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Write a CREATE TABLE statement for a table called Books with appropriate data types and constraints for all five fields. [5]</div>
+    <textarea class="answer-input code-ans" style="min-height:160px;" placeholder="CREATE TABLE Books (&#10;    isbn        CHAR(13) ...,&#10;    ...&#10;);"></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>After creating the table, the school decides to add a column to record whether each book is currently available for loan (true/false). Write the ALTER TABLE statement. [2]</div>
+    <textarea class="answer-input code-ans" style="min-height:65px;" placeholder="ALTER TABLE Books ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>The school decides to remove the price column. Write the statement to do this. [1]</div>
+    <textarea class="answer-input code-ans" style="min-height:55px;" placeholder="ALTER TABLE ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>Explain the difference between VARCHAR and CHAR data types and state which is more appropriate for the ISBN field. [2]</div>
+    <textarea class="answer-input" placeholder="VARCHAR is... CHAR is... For ISBN..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) <code>isbn CHAR(13) PRIMARY KEY</code> [1]; <code>title VARCHAR(100) NOT NULL</code> [1]; <code>author VARCHAR(60)</code> [1]; <code>publicationYear INTEGER</code> [1]; <code>price DECIMAL(6,2)</code> or DECIMAL(5,2) [1] — accept reasonable variations in decimal precision</li>
+      <li>(b) <code>ALTER TABLE Books ADD isAvailable BOOLEAN DEFAULT TRUE;</code> [2] — 1 mark for correct ALTER TABLE ADD syntax, 1 mark for BOOLEAN type</li>
+      <li>(c) <code>ALTER TABLE Books DROP COLUMN price;</code> [1]</li>
+      <li>(d) VARCHAR stores variable-length text up to the maximum — only uses space needed; CHAR stores fixed-length text — always pads to n characters [1]; ISBN is always exactly 13 characters so CHAR(13) is more efficient and appropriate [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     WS1 — DDL WORKSHEET
+══════════════════════════════════════════════════════ -->
+<div class="section" id="ws1">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge ddl-badge">WS 1</div></div>
+    <div class="lo-title"><h2>Worksheet — DDL Practice</h2><p>Writing and analysing CREATE, ALTER, and DROP statements</p></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Choose the Right Data Type <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. For each field, state the most appropriate SQL data type and briefly justify your choice.</div>
+      <table class="test-table" style="margin:.5rem 0;">
+        <tr><th class="h-shared">Field</th><th class="h-shared">Best Data Type</th><th class="h-shared">Reason</th></tr>
+        <tr><td>A student's age (e.g., 16)</td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+        <tr><td>A country code (always 2 letters, e.g., "KZ")</td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+        <tr><td>A product description (up to 500 characters)</td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+        <tr><td>An order date (e.g., 2025-09-01)</td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+        <tr><td>A salary (e.g., 75000.50)</td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+        <tr><td>Whether a user has verified their email (yes/no)</td><td><input type="text" class="answer-line" style="margin:0"></td><td><input type="text" class="answer-line" style="margin:0"></td></tr>
+      </table>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Age → INTEGER — whole number, no decimal [1]</li>
+      <li>Country code → CHAR(2) — always exactly 2 characters, fixed length [1]</li>
+      <li>Product description → VARCHAR(500) — variable length text up to 500 chars [1]</li>
+      <li>Order date → DATE — stores calendar date in YYYY-MM-DD format [1]</li>
+      <li>Salary → DECIMAL(8,2) or DECIMAL(10,2) — decimal number with 2 decimal places [1]</li>
+      <li>Email verified → BOOLEAN — only TRUE or FALSE [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Write CREATE TABLE Statements <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2a. Write the SQL to create a table called <code>Teachers</code> with: teacherID (primary key, integer), firstName (text up to 30 chars, required), lastName (text up to 30 chars, required), subject (text up to 50 chars), salary (decimal, up to 99999.99), startDate (date).</div>
+      <textarea class="answer-input code-ans" style="min-height:180px;" placeholder="CREATE TABLE Teachers (&#10;    ...&#10;);"></textarea>
+    </div>
+    <div class="task">
+      <div class="task-q">2b. Write the SQL to create an <code>Enrolments</code> table that links students to courses. It should have: enrolmentID (primary key, integer), studentID (integer, foreign key referencing Students), courseID (integer, foreign key referencing Courses), enrolDate (date, required).</div>
+      <textarea class="answer-input code-ans" style="min-height:200px;" placeholder="CREATE TABLE Enrolments (&#10;    ...&#10;    FOREIGN KEY (studentID) REFERENCES Students(studentID),&#10;    ...&#10;);"></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>2a: CREATE TABLE Teachers [½]; teacherID INTEGER PRIMARY KEY [1]; firstName VARCHAR(30) NOT NULL [1]; lastName VARCHAR(30) NOT NULL [1]; subject VARCHAR(50) [½]; salary DECIMAL(7,2) or similar [½]; startDate DATE [½]</li>
+      <li>2b: CREATE TABLE Enrolments [½]; enrolmentID INTEGER PRIMARY KEY [1]; studentID INTEGER with FOREIGN KEY REFERENCES Students(studentID) [1]; courseID INTEGER with FOREIGN KEY REFERENCES Courses(courseID) [1]; enrolDate DATE NOT NULL [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — ALTER and DROP <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">3. The Products table currently has: productID, productName, price. Write the SQL for each of the following changes:</div>
+      <p style="font-size:13.5px;margin:7px 0 4px;">a) Add a column <code>stockQuantity</code> (integer, default 0)</p>
+      <textarea class="answer-input code-ans" style="min-height:55px;" placeholder="ALTER TABLE ..."></textarea>
+      <p style="font-size:13.5px;margin:10px 0 4px;">b) Change the <code>price</code> column to allow up to 8 digits with 2 decimal places (it was DECIMAL(5,2))</p>
+      <textarea class="answer-input code-ans" style="min-height:55px;" placeholder="ALTER TABLE ..."></textarea>
+      <p style="font-size:13.5px;margin:10px 0 4px;">c) Add a UNIQUE constraint to the <code>productName</code> column</p>
+      <textarea class="answer-input code-ans" style="min-height:55px;" placeholder="ALTER TABLE ..."></textarea>
+      <p style="font-size:13.5px;margin:10px 0 4px;">d) The entire Products table is no longer needed. Write the SQL to remove it safely.</p>
+      <textarea class="answer-input code-ans" style="min-height:55px;" placeholder="DROP ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>a) <code>ALTER TABLE Products ADD stockQuantity INTEGER DEFAULT 0;</code> [1]</li>
+      <li>b) <code>ALTER TABLE Products MODIFY price DECIMAL(8,2);</code> (MySQL) or <code>ALTER COLUMN price DECIMAL(8,2)</code> (other dialects) [1]</li>
+      <li>c) <code>ALTER TABLE Products ADD UNIQUE (productName);</code> or <code>ADD CONSTRAINT UNIQUE (productName)</code> [1]</li>
+      <li>d) <code>DROP TABLE IF EXISTS Products;</code> or <code>DROP TABLE Products;</code> [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO2 — DML: SELECT, INSERT, UPDATE, DELETE (Single Table)
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo2">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge dml-badge">LO 2</div>
+      <div class="lo-code-row"><span class="lo-code">11.4.2.4</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>DML — SELECT, INSERT, UPDATE, DELETE</h2>
+      <p>Using SQL to read and manipulate data within a single database table</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Write SELECT queries with WHERE, ORDER BY, and aggregate functions</li>
+    <li>Use INSERT INTO to add new rows to a table</li>
+    <li>Use UPDATE … SET … WHERE to modify existing data</li>
+    <li>Use DELETE FROM … WHERE to remove specific rows</li>
+    <li>Explain the critical importance of the WHERE clause in UPDATE and DELETE</li>
+    <li>Use comparison operators: =, &lt;&gt;, &lt;, &gt;, &lt;=, &gt;= and logical operators AND, OR, NOT</li>
+    <li>Use LIKE for pattern matching and IN for list matching</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">📋</span>Sample Database — Students &amp; Courses</h3>
+    <p class="theory-p">All examples in this section use the following table. Refer back to it when tracing query results.</p>
+    <div class="table-name-badge">🗄️ Table: Students</div>
+    <table class="db-table">
+      <tr><th>studentID</th><th>firstName</th><th>lastName</th><th>grade</th><th>score</th><th>city</th><th>isEnrolled</th></tr>
+      <tr><td>1</td><td>Amir</td><td>Seitkali</td><td>11</td><td>88</td><td>Almaty</td><td>TRUE</td></tr>
+      <tr><td>2</td><td>Dana</td><td>Yergali</td><td>12</td><td>72</td><td>Astana</td><td>TRUE</td></tr>
+      <tr><td>3</td><td>Bekzat</td><td>Nurlan</td><td>11</td><td>95</td><td>Almaty</td><td>TRUE</td></tr>
+      <tr><td>4</td><td>Asel</td><td>Jumanova</td><td>12</td><td>61</td><td>Shymkent</td><td>FALSE</td></tr>
+      <tr><td>5</td><td>Nurzhan</td><td>Kasymov</td><td>11</td><td>78</td><td>Astana</td><td>TRUE</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🔍</span>SELECT — Reading Data</h3>
+    <p class="theory-p">The <span class="key-term">SELECT</span> statement retrieves data from a table. It is the most frequently used SQL command. You can select all columns, specific columns, filter rows with WHERE, sort results with ORDER BY, and use aggregate functions to compute summaries.</p>
+
+    <div class="callout info"><div class="callout-label">📋 SELECT Syntax</div>
+    <code>SELECT column1, column2 FROM TableName</code><br>
+    <code>WHERE condition</code><br>
+    <code>ORDER BY columnName ASC|DESC;</code><br><br>
+    Use <code>SELECT *</code> to retrieve all columns.</div>
+
+    <div class="sec-divider">SELECT Examples</div>
+
+<pre><span class="cm">-- Select all columns and rows</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> Students;
+
+<span class="cm">-- Select specific columns only</span>
+<span class="kw">SELECT</span> firstName, lastName, score <span class="kw">FROM</span> Students;
+
+<span class="cm">-- Filter: only grade 11 students</span>
+<span class="kw">SELECT</span> firstName, lastName <span class="kw">FROM</span> Students
+<span class="kw">WHERE</span> grade = <span class="num">11</span>;
+
+<span class="cm">-- Filter with AND: grade 11 AND score above 80</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> Students
+<span class="kw">WHERE</span> grade = <span class="num">11</span> <span class="kw">AND</span> score > <span class="num">80</span>;
+
+<span class="cm">-- Sort by score descending (highest first)</span>
+<span class="kw">SELECT</span> firstName, score <span class="kw">FROM</span> Students
+<span class="kw">ORDER BY</span> score <span class="kw">DESC</span>;</pre>
+
+    <div class="sec-divider">WHERE Clause Operators</div>
+
+    <table class="test-table">
+      <tr><th class="h-shared">Operator</th><th class="h-shared">Meaning</th><th class="h-shared">Example</th></tr>
+      <tr><td><code>=</code></td><td>Equal to</td><td><code>WHERE grade = 11</code></td></tr>
+      <tr><td><code>&lt;&gt;</code> or <code>!=</code></td><td>Not equal to</td><td><code>WHERE city &lt;&gt; 'Almaty'</code></td></tr>
+      <tr><td><code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code></td><td>Comparison</td><td><code>WHERE score >= 70</code></td></tr>
+      <tr><td><code>BETWEEN x AND y</code></td><td>Inclusive range</td><td><code>WHERE score BETWEEN 60 AND 80</code></td></tr>
+      <tr><td><code>LIKE 'A%'</code></td><td>Pattern match (% = any chars)</td><td><code>WHERE firstName LIKE 'A%'</code></td></tr>
+      <tr><td><code>IN (list)</code></td><td>Matches any value in list</td><td><code>WHERE city IN ('Almaty','Astana')</code></td></tr>
+      <tr><td><code>IS NULL</code></td><td>Value is empty/missing</td><td><code>WHERE email IS NULL</code></td></tr>
+    </table>
+
+    <div class="sec-divider">Aggregate Functions</div>
+
+<pre><span class="cm">-- COUNT: how many enrolled students?</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> Students <span class="kw">WHERE</span> isEnrolled = <span class="kw">TRUE</span>;
+
+<span class="cm">-- AVG: average score</span>
+<span class="kw">SELECT</span> <span class="fn">AVG</span>(score) <span class="kw">FROM</span> Students;
+
+<span class="cm">-- MAX and MIN scores</span>
+<span class="kw">SELECT</span> <span class="fn">MAX</span>(score), <span class="fn">MIN</span>(score) <span class="kw">FROM</span> Students;
+
+<span class="cm">-- SUM of all scores</span>
+<span class="kw">SELECT</span> <span class="fn">SUM</span>(score) <span class="kw">FROM</span> Students;</pre>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">➕</span>INSERT INTO — Adding New Rows</h3>
+    <p class="theory-p">The <span class="key-term">INSERT INTO</span> statement adds one or more new rows to a table. You can either specify which columns receive values (recommended) or provide values for all columns in order.</p>
+
+<pre><span class="cm">-- Insert specifying column names (recommended)</span>
+<span class="kw">INSERT INTO</span> Students (studentID, firstName, lastName, grade, score, city, isEnrolled)
+<span class="kw">VALUES</span> (<span class="num">6</span>, <span class="str">'Zarina'</span>, <span class="str">'Akhmetova'</span>, <span class="num">11</span>, <span class="num">84</span>, <span class="str">'Almaty'</span>, <span class="kw">TRUE</span>);
+
+<span class="cm">-- Insert multiple rows at once</span>
+<span class="kw">INSERT INTO</span> Students (studentID, firstName, lastName, grade, score, city, isEnrolled)
+<span class="kw">VALUES</span>
+    (<span class="num">7</span>, <span class="str">'Almas'</span>, <span class="str">'Bekov'</span>, <span class="num">12</span>, <span class="num">90</span>, <span class="str">'Astana'</span>, <span class="kw">TRUE</span>),
+    (<span class="num">8</span>, <span class="str">'Gulnaz'</span>, <span class="str">'Sultanova'</span>, <span class="num">11</span>, <span class="num">67</span>, <span class="str">'Aktobe'</span>, <span class="kw">FALSE</span>);</pre>
+
+    <div class="callout warn"><div class="callout-label">⚠️ INSERT Rules</div>
+    Always specify column names when inserting — if the table structure changes later, your INSERT will still work. The values must match the column data types and any constraints (e.g. NOT NULL, UNIQUE, PRIMARY KEY must be unique).</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">✏️</span>UPDATE — Modifying Existing Data</h3>
+    <p class="theory-p">The <span class="key-term">UPDATE</span> statement changes values in existing rows. <strong>The WHERE clause is critical</strong> — without it, every single row in the table will be updated.</p>
+
+    <div class="callout danger"><div class="callout-label">🚨 Always Use WHERE with UPDATE</div>
+    <code>UPDATE Students SET grade = 12;</code> — <strong>NO WHERE CLAUSE</strong> — updates EVERY student's grade to 12. This is almost certainly a catastrophic mistake. Always add a WHERE condition to target only the rows you intend to change.</div>
+
+<pre><span class="cm">-- Update one student's score (studentID = 4)</span>
+<span class="kw">UPDATE</span> Students
+<span class="kw">SET</span> score = <span class="num">75</span>
+<span class="kw">WHERE</span> studentID = <span class="num">4</span>;
+
+<span class="cm">-- Update multiple columns at once</span>
+<span class="kw">UPDATE</span> Students
+<span class="kw">SET</span> score = <span class="num">80</span>, isEnrolled = <span class="kw">TRUE</span>
+<span class="kw">WHERE</span> studentID = <span class="num">4</span>;
+
+<span class="cm">-- Update all grade 11 students' enrolled status</span>
+<span class="kw">UPDATE</span> Students
+<span class="kw">SET</span> isEnrolled = <span class="kw">TRUE</span>
+<span class="kw">WHERE</span> grade = <span class="num">11</span>;</pre>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🗑️</span>DELETE FROM — Removing Rows</h3>
+    <p class="theory-p">The <span class="key-term">DELETE FROM</span> statement removes rows from a table. Like UPDATE, <strong>the WHERE clause is essential</strong> — omitting it deletes every row in the table.</p>
+
+<pre><span class="cm">-- Delete one specific student</span>
+<span class="kw">DELETE FROM</span> Students
+<span class="kw">WHERE</span> studentID = <span class="num">4</span>;
+
+<span class="cm">-- Delete all unenrolled students</span>
+<span class="kw">DELETE FROM</span> Students
+<span class="kw">WHERE</span> isEnrolled = <span class="kw">FALSE</span>;
+
+<span class="cm">-- DANGER: This deletes ALL rows (table stays, data gone)</span>
+<span class="cm">-- DELETE FROM Students;   ← never do this accidentally!</span></pre>
+
+    <div class="callout info"><div class="callout-label">📋 DELETE FROM vs DROP TABLE</div>
+    <code>DELETE FROM Students;</code> — removes all data rows; the table structure still exists and can receive new data.<br>
+    <code>DROP TABLE Students;</code> — removes the entire table including its structure; the table no longer exists.</div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — DML</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>Using the Students table, which query returns only students from Almaty with a score above 85?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','m1')"><span class="opt-l">A</span><code>SELECT * FROM Students WHERE city = 'Almaty' OR score > 85;</code></div>
+        <div class="mcq-opt" onclick="mc(this,'c','m1')"><span class="opt-l">B</span><code>SELECT * FROM Students WHERE city = 'Almaty' AND score > 85;</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','m1')"><span class="opt-l">C</span><code>SELECT * FROM Students WHERE city = 'Almaty', score > 85;</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','m1')"><span class="opt-l">D</span><code>SELECT city = 'Almaty' AND score > 85 FROM Students;</code></div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>A student runs: <code>UPDATE Students SET score = 100;</code>. What happens?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','m2')"><span class="opt-l">A</span>Nothing — UPDATE requires a WHERE clause to work at all</div>
+        <div class="mcq-opt" onclick="mc(this,'c','m2')"><span class="opt-l">B</span>Every student's score is set to 100 — all rows are updated</div>
+        <div class="mcq-opt" onclick="mc(this,'w','m2')"><span class="opt-l">C</span>Only the first student's score is updated</div>
+        <div class="mcq-opt" onclick="mc(this,'w','m2')"><span class="opt-l">D</span>An error is produced because no WHERE clause was given</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>Which aggregate function counts the total number of rows in a result?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','m3')"><span class="opt-l">A</span><code>SUM(*)</code></div>
+        <div class="mcq-opt" onclick="mc(this,'c','m3')"><span class="opt-l">B</span><code>COUNT(*)</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','m3')"><span class="opt-l">C</span><code>TOTAL(*)</code></div>
+        <div class="mcq-opt" onclick="mc(this,'w','m3')"><span class="opt-l">D</span><code>NUM(*)</code></div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">4</span>What does the LIKE operator with % do in a WHERE clause?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','m4')"><span class="opt-l">A</span>Matches an exact string value</div>
+        <div class="mcq-opt" onclick="mc(this,'c','m4')"><span class="opt-l">B</span>Matches a pattern where % stands for any sequence of characters</div>
+        <div class="mcq-opt" onclick="mc(this,'w','m4')"><span class="opt-l">C</span>Computes a percentage of the column values</div>
+        <div class="mcq-opt" onclick="mc(this,'w','m4')"><span class="opt-l">D</span>Adds up values like SUM</div>
+      </div>
+    </div>
+    <div class="gap-task">
+      <p class="gap-p">To add a new row to a table you use <input class="gap-input" id="g_m1">. To change values in existing rows you use <input class="gap-input" id="g_m2">. To remove specific rows you use <input class="gap-input" id="g_m3">. Without a <input class="gap-input" id="g_m4"> clause, UPDATE and DELETE affect all rows. To sort results use <input class="gap-input" id="g_m5">.</p>
+      <div class="wordbank">Word bank: <em>INSERT INTO / UPDATE / DELETE FROM / WHERE / ORDER BY</em></div>
+      <button class="check-btn" onclick="checkGaps(['g_m1','g_m2','g_m3','g_m4','g_m5'],['insert into','update','delete from','where','order by'],'fb_m1')">✓ Check Answers</button>
+      <div class="feedback" id="fb_m1"></div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Single Table DML</span><span class="exam-marks">12 marks</span></div>
+    <div class="exam-context">
+      Use the Students table shown in the theory section for all queries below.<br>
+      Recall: Students(studentID, firstName, lastName, grade, score, city, isEnrolled)
+    </div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Write a SELECT query to retrieve the firstName and score of all grade 11 students, ordered by score from highest to lowest. [3]</div>
+    <textarea class="answer-input code-ans" style="min-height:70px;" placeholder="SELECT ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Write an INSERT statement to add a new student: ID=9, firstName='Aigerim', lastName='Bekova', grade=12, score=82, city='Almaty', isEnrolled=TRUE. [2]</div>
+    <textarea class="answer-input code-ans" style="min-height:70px;" placeholder="INSERT INTO ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Asel Jumanova (studentID=4) has re-enrolled and her score has been updated to 74. Write the UPDATE statement. [2]</div>
+    <textarea class="answer-input code-ans" style="min-height:70px;" placeholder="UPDATE ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">d</span>Write a DELETE statement to remove all students with a score below 65. [2]</div>
+    <textarea class="answer-input code-ans" style="min-height:65px;" placeholder="DELETE ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">e</span>Write a query to find the average score of students from Astana. [1]</div>
+    <textarea class="answer-input code-ans" style="min-height:55px;" placeholder="SELECT AVG..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">f</span>Explain why it is dangerous to write UPDATE or DELETE statements without a WHERE clause. [2]</div>
+    <textarea class="answer-input" placeholder="Without WHERE..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) SELECT firstName, score [1]; FROM Students WHERE grade = 11 [1]; ORDER BY score DESC [1]</li>
+      <li>(b) INSERT INTO Students (studentID, firstName, lastName, grade, score, city, isEnrolled) VALUES (9, 'Aigerim', 'Bekova', 12, 82, 'Almaty', TRUE) [2] — 1 for correct syntax, 1 for all values correct</li>
+      <li>(c) UPDATE Students SET score = 74, isEnrolled = TRUE WHERE studentID = 4 [2] — 1 for SET clause, 1 for correct WHERE</li>
+      <li>(d) DELETE FROM Students WHERE score &lt; 65 [2] — 1 for DELETE FROM, 1 for correct WHERE condition</li>
+      <li>(e) SELECT AVG(score) FROM Students WHERE city = 'Astana'; [1]</li>
+      <li>(f) Without WHERE, every row in the table is affected [1]; an UPDATE sets the same value in every row / a DELETE removes every row — the data change cannot be undone and will destroy all data or corrupt the entire table [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     WS2 — DML WORKSHEET
+══════════════════════════════════════════════════════ -->
+<div class="section" id="ws2">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge dml-badge">WS 2</div></div>
+    <div class="lo-title"><h2>Worksheet — DML Practice</h2><p>Practise writing and analysing SELECT, INSERT, UPDATE, and DELETE queries</p></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Trace the Query Results <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. Using the Students table from LO2, write what each query returns.</div>
+      <p style="font-size:13.5px;margin:7px 0 4px;"><strong>Query A:</strong> <code>SELECT firstName, lastName FROM Students WHERE score >= 80 ORDER BY lastName ASC;</code></p>
+      <textarea class="answer-input" style="min-height:70px;" placeholder="Rows returned: ..."></textarea>
+      <p style="font-size:13.5px;margin:10px 0 4px;"><strong>Query B:</strong> <code>SELECT COUNT(*) FROM Students WHERE grade = 11;</code></p>
+      <textarea class="answer-input" style="min-height:55px;" placeholder="Result: ..."></textarea>
+      <p style="font-size:13.5px;margin:10px 0 4px;"><strong>Query C:</strong> <code>SELECT * FROM Students WHERE city IN ('Almaty', 'Astana') AND isEnrolled = TRUE;</code></p>
+      <textarea class="answer-input" style="min-height:70px;" placeholder="Rows returned: ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Query A: Bekzat Nurlan (95), Amir Seitkali (88) — scores ≥80, sorted by lastName A→Z: Nurlan, Seitkali [2]</li>
+      <li>Query B: 3 (students with grade=11: Amir, Bekzat, Nurzhan) [1]</li>
+      <li>Query C: Amir Seitkali (Almaty, enrolled), Bekzat Nurlan (Almaty, enrolled), Dana Yergali (Astana, enrolled), Nurzhan Kasymov (Astana, enrolled) — Asel excluded (Shymkent, not enrolled) [2]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Write the Queries <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. Write the SQL for each requirement. Use the Students table.</div>
+      <p style="font-size:13.5px;margin:7px 0 4px;">a) Find all students whose firstName starts with the letter 'A'.</p>
+      <textarea class="answer-input code-ans" style="min-height:55px;" placeholder="SELECT ..."></textarea>
+      <p style="font-size:13.5px;margin:10px 0 4px;">b) Find the highest score among grade 12 students.</p>
+      <textarea class="answer-input code-ans" style="min-height:55px;" placeholder="SELECT MAX..."></textarea>
+      <p style="font-size:13.5px;margin:10px 0 4px;">c) Add a new student: ID=10, Zaid Mukhanov, grade 11, score 91, city Almaty, enrolled TRUE.</p>
+      <textarea class="answer-input code-ans" style="min-height:55px;" placeholder="INSERT INTO ..."></textarea>
+      <p style="font-size:13.5px;margin:10px 0 4px;">d) Nurzhan Kasymov (ID=5) has moved to Shymkent. Update his city.</p>
+      <textarea class="answer-input code-ans" style="min-height:55px;" placeholder="UPDATE ..."></textarea>
+      <p style="font-size:13.5px;margin:10px 0 4px;">e) Remove all students from the database who are not enrolled (isEnrolled = FALSE).</p>
+      <textarea class="answer-input code-ans" style="min-height:55px;" placeholder="DELETE ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>a) SELECT * FROM Students WHERE firstName LIKE 'A%'; [1]</li>
+      <li>b) SELECT MAX(score) FROM Students WHERE grade = 12; [1]</li>
+      <li>c) INSERT INTO Students (studentID, firstName, lastName, grade, score, city, isEnrolled) VALUES (10, 'Zaid', 'Mukhanov', 11, 91, 'Almaty', TRUE); [1]</li>
+      <li>d) UPDATE Students SET city = 'Shymkent' WHERE studentID = 5; [1]</li>
+      <li>e) DELETE FROM Students WHERE isEnrolled = FALSE; [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — Find the Error <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">3. Each query below contains an error. Identify the error and write the corrected version.</div>
+      <p style="font-size:13.5px;margin:7px 0 4px;"><strong>Query A:</strong> <code>SELECT firstName lastName FROM Students WHERE grade = 11;</code></p>
+      <textarea class="answer-input code-ans" style="min-height:70px;" placeholder="Error: ... Corrected: SELECT firstName, lastName ..."></textarea>
+      <p style="font-size:13.5px;margin:10px 0 4px;"><strong>Query B:</strong> <code>UPDATE Students SET score = 90 grade = 11;</code></p>
+      <textarea class="answer-input code-ans" style="min-height:70px;" placeholder="Error: ... Corrected: ..."></textarea>
+      <p style="font-size:13.5px;margin:10px 0 4px;"><strong>Query C:</strong> <code>DELETE Students WHERE studentID = 3;</code></p>
+      <textarea class="answer-input code-ans" style="min-height:70px;" placeholder="Error: ... Corrected: ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Query A: missing comma between firstName and lastName [1]; corrected: SELECT firstName, lastName FROM Students WHERE grade = 11; [1]</li>
+      <li>Query B: missing WHERE keyword — should be <code>WHERE grade = 11</code>, not just <code>grade = 11</code> [1]; corrected: UPDATE Students SET score = 90 WHERE grade = 11; [1]</li>
+      <li>Query C: missing FROM keyword [1]; corrected: DELETE FROM Students WHERE studentID = 3; [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO3 — MULTI-TABLE SELECT (JOIN)
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo3">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge select-badge">LO 3</div>
+      <div class="lo-code-row"><span class="lo-code">11.4.2.5</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>SELECT Across Multiple Tables — JOINs</h2>
+      <p>Combining data from two or more related tables using JOIN operations</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Explain why data is stored across multiple tables (normalisation / avoiding redundancy)</li>
+    <li>Understand how a FOREIGN KEY links two tables</li>
+    <li>Write an INNER JOIN query to combine rows from two related tables</li>
+    <li>Use table aliases and qualified column names (table.column) to avoid ambiguity</li>
+    <li>Apply WHERE and ORDER BY in multi-table queries</li>
+    <li>Understand the difference between INNER JOIN, LEFT JOIN, and RIGHT JOIN</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">🔗</span>Why Multiple Tables?</h3>
+    <p class="theory-p">In a well-designed relational database, data is split across multiple tables to avoid <span class="key-term">redundancy</span> (storing the same data multiple times). For example, instead of storing a teacher's full name in every course record, we store it once in a Teachers table and just reference the teacherID in the Courses table. This is called <span class="key-term green">normalisation</span>.</p>
+
+    <div class="callout info"><div class="callout-label">📋 Sample Multi-Table Database</div>
+    The examples in this section use three related tables:</div>
+
+    <div class="table-name-badge">🗄️ Table: Students</div>
+    <table class="db-table">
+      <tr><th>studentID</th><th>firstName</th><th>lastName</th><th>grade</th></tr>
+      <tr><td>1</td><td>Amir</td><td>Seitkali</td><td>11</td></tr>
+      <tr><td>2</td><td>Dana</td><td>Yergali</td><td>12</td></tr>
+      <tr><td>3</td><td>Bekzat</td><td>Nurlan</td><td>11</td></tr>
+    </table>
+
+    <div class="table-name-badge" style="margin-top:1rem;">🗄️ Table: Enrolments</div>
+    <table class="db-table">
+      <tr><th>enrolmentID</th><th>studentID (FK)</th><th>courseID (FK)</th><th>enrolDate</th></tr>
+      <tr><td>1</td><td>1</td><td>101</td><td>2024-09-01</td></tr>
+      <tr><td>2</td><td>1</td><td>102</td><td>2024-09-01</td></tr>
+      <tr><td>3</td><td>2</td><td>101</td><td>2024-09-01</td></tr>
+      <tr><td>4</td><td>3</td><td>103</td><td>2024-09-02</td></tr>
+    </table>
+
+    <div class="table-name-badge" style="margin-top:1rem;">🗄️ Table: Courses</div>
+    <table class="db-table">
+      <tr><th>courseID</th><th>courseName</th><th>credits</th></tr>
+      <tr><td>101</td><td>Computer Science</td><td>4</td></tr>
+      <tr><td>102</td><td>Mathematics</td><td>4</td></tr>
+      <tr><td>103</td><td>Physics</td><td>3</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🔀</span>INNER JOIN — Combining Matching Rows</h3>
+    <p class="theory-p">An <span class="key-term">INNER JOIN</span> returns only the rows where there is a matching value in both tables. It is the most common type of JOIN. The join condition specifies which columns must match — usually a foreign key in one table matching the primary key in another.</p>
+
+    <div class="callout info"><div class="callout-label">📋 INNER JOIN Syntax</div>
+    <code>SELECT table1.col, table2.col</code><br>
+    <code>FROM table1</code><br>
+    <code>INNER JOIN table2 ON table1.commonColumn = table2.commonColumn</code><br>
+    <code>WHERE condition</code><br>
+    <code>ORDER BY column;</code></div>
+
+    <div class="sec-divider">Worked Examples</div>
+
+<pre><span class="cm">-- List all students with their enrolled course names</span>
+<span class="kw">SELECT</span> Students.firstName, Students.lastName, Courses.courseName
+<span class="kw">FROM</span> Enrolments
+<span class="kw">INNER JOIN</span> Students <span class="kw">ON</span> Enrolments.studentID = Students.studentID
+<span class="kw">INNER JOIN</span> Courses  <span class="kw">ON</span> Enrolments.courseID  = Courses.courseID;</pre>
+
+    <div class="table-name-badge">📊 Result</div>
+    <table class="db-table">
+      <tr><th>firstName</th><th>lastName</th><th>courseName</th></tr>
+      <tr class="result-row"><td>Amir</td><td>Seitkali</td><td>Computer Science</td></tr>
+      <tr class="result-row"><td>Amir</td><td>Seitkali</td><td>Mathematics</td></tr>
+      <tr class="result-row"><td>Dana</td><td>Yergali</td><td>Computer Science</td></tr>
+      <tr class="result-row"><td>Bekzat</td><td>Nurlan</td><td>Physics</td></tr>
+    </table>
+
+<pre><span class="cm">-- Using table aliases (shorter names) for readability</span>
+<span class="kw">SELECT</span> s.firstName, s.lastName, c.courseName
+<span class="kw">FROM</span> Enrolments e
+<span class="kw">INNER JOIN</span> Students s <span class="kw">ON</span> e.studentID = s.studentID
+<span class="kw">INNER JOIN</span> Courses  c <span class="kw">ON</span> e.courseID  = c.courseID
+<span class="kw">WHERE</span> c.courseName = <span class="str">'Computer Science'</span>
+<span class="kw">ORDER BY</span> s.lastName;</pre>
+
+    <div class="callout warn"><div class="callout-label">⚠️ Ambiguous Column Names</div>
+    When two tables have a column with the same name (e.g., both have <code>studentID</code>), you <strong>must</strong> qualify the column name with the table name: <code>Students.studentID</code> or <code>s.studentID</code> using an alias. Without qualification, the database will report an ambiguity error.</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">↔️</span>Types of JOIN</h3>
+    <div class="compare-3">
+      <div class="cbox blue-box">
+        <h4>🔵 INNER JOIN</h4>
+        <ul>
+          <li>Returns only rows with a match in BOTH tables</li>
+          <li>Most commonly used</li>
+          <li>Unmatched rows from either table are excluded</li>
+        </ul>
+      </div>
+      <div class="cbox good-box">
+        <h4>🟢 LEFT JOIN</h4>
+        <ul>
+          <li>All rows from the LEFT table</li>
+          <li>Matching rows from the RIGHT table</li>
+          <li>Unmatched right rows appear as NULL</li>
+          <li>Useful: "all students, even those not enrolled"</li>
+        </ul>
+      </div>
+      <div class="cbox amber-box">
+        <h4>🟡 RIGHT JOIN</h4>
+        <ul>
+          <li>All rows from the RIGHT table</li>
+          <li>Matching rows from the LEFT table</li>
+          <li>Unmatched left rows appear as NULL</li>
+          <li>Useful: "all courses, even those with no students"</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Multi-table SELECT</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>What does INNER JOIN return?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','j1')"><span class="opt-l">A</span>All rows from both tables, including unmatched rows</div>
+        <div class="mcq-opt" onclick="mc(this,'c','j1')"><span class="opt-l">B</span>Only rows that have a matching value in both joined tables</div>
+        <div class="mcq-opt" onclick="mc(this,'w','j1')"><span class="opt-l">C</span>All rows from the left table only</div>
+        <div class="mcq-opt" onclick="mc(this,'w','j1')"><span class="opt-l">D</span>Only duplicate rows between the two tables</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Why must you use qualified column names (e.g., Students.studentID) in a JOIN query?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','j2')"><span class="opt-l">A</span>To make the query run faster</div>
+        <div class="mcq-opt" onclick="mc(this,'c','j2')"><span class="opt-l">B</span>To avoid ambiguity when two tables have a column with the same name</div>
+        <div class="mcq-opt" onclick="mc(this,'w','j2')"><span class="opt-l">C</span>SQL requires this syntax for all SELECT statements</div>
+        <div class="mcq-opt" onclick="mc(this,'w','j2')"><span class="opt-l">D</span>To select only one column per table</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>In a JOIN query, what does the ON clause specify?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','j3')"><span class="opt-l">A</span>Which columns to display in the result</div>
+        <div class="mcq-opt" onclick="mc(this,'w','j3')"><span class="opt-l">B</span>The sort order of the results</div>
+        <div class="mcq-opt" onclick="mc(this,'c','j3')"><span class="opt-l">C</span>The condition linking rows between the two tables (typically primary key = foreign key)</div>
+        <div class="mcq-opt" onclick="mc(this,'w','j3')"><span class="opt-l">D</span>The table to perform the JOIN on</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Multi-table SELECT</span><span class="exam-marks">10 marks</span></div>
+    <div class="exam-context">A database for an online shop has three tables:<br>
+    <code>Customers(customerID, firstName, lastName, city)</code><br>
+    <code>Orders(orderID, customerID, orderDate, total)</code><br>
+    <code>Products(productID, productName, category, price)</code><br>
+    <code>OrderItems(itemID, orderID, productID, quantity)</code></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Write a query to display the firstName, lastName of each customer alongside the orderDate and total of all their orders. [4]</div>
+    <textarea class="answer-input code-ans" style="min-height:120px;" placeholder="SELECT c.firstName, c.lastName, ...&#10;FROM ...&#10;INNER JOIN ...&#10;..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>Write a query to find the names (firstName, lastName) of customers who have placed orders totalling more than 500. [3]</div>
+    <textarea class="answer-input code-ans" style="min-height:100px;" placeholder="SELECT ...&#10;...&#10;WHERE Orders.total > 500;"></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Explain why data is stored across multiple related tables rather than in one large table. [3]</div>
+    <textarea class="answer-input" placeholder="Data is stored in multiple tables because..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) SELECT c.firstName, c.lastName, o.orderDate, o.total [1]; FROM Customers c [½]; INNER JOIN Orders o ON c.customerID = o.customerID [2]; correct use of aliases or qualified names [½]</li>
+      <li>(b) SELECT c.firstName, c.lastName [1]; FROM Customers c INNER JOIN Orders o ON c.customerID = o.customerID [1]; WHERE o.total > 500 [1]</li>
+      <li>(c) Avoids data redundancy — customer name stored once, not repeated in every order [1]; updating data in one place updates all references (data integrity) [1]; smaller, focused tables are easier to maintain and query efficiently [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     WS3 — MULTI-TABLE WORKSHEET
+══════════════════════════════════════════════════════ -->
+<div class="section" id="ws3">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge select-badge">WS 3</div></div>
+    <div class="lo-title"><h2>Worksheet — Multi-table SELECT Practice</h2><p>Writing JOIN queries to combine data across related tables</p></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 1 — Trace a JOIN Result <span class="diff-badge easy">Easy</span></div>
+    <div class="task">
+      <div class="task-q">1. Using the three tables from LO3 (Students, Enrolments, Courses), trace what the following query returns:</div>
+      <pre style="background:#16213E;border-radius:10px;font-size:12.5px;padding:.9rem;margin:.5rem 0;color:#E0E0E0;">SELECT s.firstName, c.courseName, c.credits
+FROM Enrolments e
+INNER JOIN Students s ON e.studentID = s.studentID
+INNER JOIN Courses  c ON e.courseID  = c.courseID
+WHERE s.grade = 11
+ORDER BY s.firstName;</pre>
+      <textarea class="answer-input" style="min-height:120px;" placeholder="Trace which rows match grade=11 in Enrolments, then list the results..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Grade 11 students: Amir (ID=1), Bekzat (ID=3) [1]</li>
+      <li>Amir → enrolmentID 1 (CS, 4 credits) and 2 (Maths, 4 credits) [1]</li>
+      <li>Bekzat → enrolmentID 4 (Physics, 3 credits) [1]</li>
+      <li>Sorted by firstName A→Z: Amir/CS, Amir/Maths, Bekzat/Physics [1]</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 2 — Write JOIN Queries <span class="diff-badge medium">Medium</span></div>
+    <div class="task">
+      <div class="task-q">2. Use the school database: Students, Enrolments, Courses (from LO3). Write the SQL for each requirement.</div>
+      <p style="font-size:13.5px;margin:7px 0 4px;">a) List the firstName, lastName of all students enrolled in the course named 'Mathematics'.</p>
+      <textarea class="answer-input code-ans" style="min-height:100px;" placeholder="SELECT ...&#10;FROM ...&#10;INNER JOIN ...&#10;WHERE ..."></textarea>
+      <p style="font-size:13.5px;margin:10px 0 4px;">b) Count how many students are enrolled in each course. Show the courseName and the count.</p>
+      <textarea class="answer-input code-ans" style="min-height:100px;" placeholder="SELECT c.courseName, COUNT(*) ...&#10;FROM ...&#10;GROUP BY ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>a) SELECT s.firstName, s.lastName FROM Enrolments e INNER JOIN Students s ON e.studentID = s.studentID INNER JOIN Courses c ON e.courseID = c.courseID WHERE c.courseName = 'Mathematics'; — result: Amir Seitkali [3]</li>
+      <li>b) SELECT c.courseName, COUNT(*) AS studentCount FROM Enrolments e INNER JOIN Courses c ON e.courseID = c.courseID GROUP BY c.courseID, c.courseName; [3] — award marks for correct JOIN, COUNT, GROUP BY</li>
+    </ul></div>
+  </div>
+
+  <div class="ws-section">
+    <div class="ws-title">Task 3 — Design a Relational Database <span class="diff-badge hard">Hard</span></div>
+    <div class="task">
+      <div class="task-q">3. A hospital needs to store data about Patients and Doctors, and which doctor is assigned to which patient. Design the tables (with appropriate columns, data types, and keys), then write a JOIN query to list every patient's full name alongside their assigned doctor's full name.</div>
+      <div class="task-hint">Think: what are the entities? How are they related? What is the linking/junction table?</div>
+      <textarea class="answer-input code-ans" style="min-height:300px;" placeholder="-- Table designs:&#10;CREATE TABLE Patients ( ... );&#10;CREATE TABLE Doctors ( ... );&#10;CREATE TABLE Assignments ( ... );&#10;&#10;-- JOIN query:&#10;SELECT ...&#10;FROM ...&#10;INNER JOIN ...&#10;INNER JOIN ..."></textarea>
+    </div>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Patients table with appropriate PK (patientID), firstName, lastName, dateOfBirth, etc. [1]</li>
+      <li>Doctors table with doctorID PK, firstName, lastName, speciality, etc. [1]</li>
+      <li>Assignments/linking table with both FKs: patientID REFERENCES Patients, doctorID REFERENCES Doctors [2]</li>
+      <li>JOIN query: SELECT p.firstName, p.lastName, d.firstName, d.lastName FROM Assignments a INNER JOIN Patients p ON a.patientID = p.patientID INNER JOIN Doctors d ON a.doctorID = d.doctorID [3]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     LO4 — DATA DICTIONARY
+══════════════════════════════════════════════════════ -->
+<div class="section" id="lo4">
+  <div class="lo-header">
+    <div class="lo-pill">
+      <div class="lo-badge dict-badge">LO 4</div>
+      <div class="lo-code-row"><span class="lo-code">11.4.2.1</span></div>
+    </div>
+    <div class="lo-title">
+      <h2>The Data Dictionary</h2>
+      <p>Understanding the purpose and contents of a database's built-in metadata system</p>
+    </div>
+  </div>
+
+  <div class="outcomes-box"><h4>🎯 Expected Outcomes</h4><ul>
+    <li>Define the term "data dictionary" precisely</li>
+    <li>Explain what information is stored in a data dictionary</li>
+    <li>Explain why a data dictionary is important for database management</li>
+    <li>Describe how a data dictionary supports integrity, security, and development</li>
+    <li>Distinguish between a data dictionary and the actual data stored in tables</li>
+  </ul></div>
+
+  <div class="card">
+    <h3><span class="icon">📖</span>What is a Data Dictionary?</h3>
+    <p class="theory-p">A <span class="key-term">data dictionary</span> (also called a <span class="key-term purple">system catalogue</span> or <span class="key-term purple">metadata repository</span>) is a centralised repository that stores <strong>information about the database itself</strong> — not the actual user data, but descriptions of the data: what tables exist, what columns each table has, what data types are used, what constraints apply, who has access, and how tables relate to each other.</p>
+    <p class="theory-p">Think of it as the <strong>blueprint and manual for the database</strong>. Just as a building blueprint describes the structure without being the building itself, a data dictionary describes the database without containing the actual business data.</p>
+
+    <div class="callout tip"><div class="callout-label">💡 Key Distinction</div>
+    The database stores data like "Amir Seitkali, score 88, grade 11".<br>
+    The data dictionary stores metadata like "the Students table has a column called 'firstName' of type VARCHAR(30), which is NOT NULL".</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">📋</span>What Does a Data Dictionary Contain?</h3>
+    <p class="theory-p">A typical data dictionary records the following information for each element of the database:</p>
+
+    <table class="test-table">
+      <tr><th class="h-shared">Category</th><th class="h-shared">Information Stored</th><th class="h-shared">Example</th></tr>
+      <tr><td><strong>Tables</strong></td><td>Table names, descriptions, creation dates</td><td>Table "Students" — stores enrolled student records</td></tr>
+      <tr><td><strong>Columns / Fields</strong></td><td>Column name, data type, size, whether NULL is allowed, default value</td><td>Column "score" — INTEGER, NOT NULL, default 0</td></tr>
+      <tr><td><strong>Primary Keys</strong></td><td>Which column(s) uniquely identify each row</td><td>studentID is the primary key of Students</td></tr>
+      <tr><td><strong>Foreign Keys</strong></td><td>Which columns reference other tables and how</td><td>Enrolments.studentID references Students.studentID</td></tr>
+      <tr><td><strong>Relationships</strong></td><td>How tables are linked (one-to-many, many-to-many)</td><td>One Student can have many Enrolments</td></tr>
+      <tr><td><strong>Constraints</strong></td><td>All rules applying to data (UNIQUE, NOT NULL, CHECK)</td><td>email must be UNIQUE in Students</td></tr>
+      <tr><td><strong>Indexes</strong></td><td>Which columns are indexed for fast searching</td><td>Index on lastName for fast name lookups</td></tr>
+      <tr><td><strong>User permissions</strong></td><td>Who can read, insert, update, delete from each table</td><td>User "student_app" can only SELECT from Students</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🎯</span>Why is a Data Dictionary Important?</h3>
+
+    <div class="compare-2">
+      <div class="cbox blue-box">
+        <h4>🏗️ For Developers &amp; DBAs</h4>
+        <ul>
+          <li>Quickly understand database structure without reading all tables</li>
+          <li>Avoids creating duplicate tables or columns</li>
+          <li>Essential reference when writing complex queries</li>
+          <li>Helps new team members understand the system</li>
+          <li>Planning schema changes safely</li>
+        </ul>
+      </div>
+      <div class="cbox good-box">
+        <h4>🛡️ For Database Integrity</h4>
+        <ul>
+          <li>Enforces constraints automatically (NOT NULL, FK checks)</li>
+          <li>Tracks all relationships — prevents orphaned records</li>
+          <li>Ensures consistent data types across the whole database</li>
+          <li>Validates data before it is stored</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="compare-2" style="margin-top:0;">
+      <div class="cbox amber-box">
+        <h4>🔐 For Security</h4>
+        <ul>
+          <li>Controls who can access which tables and columns</li>
+          <li>Records audit logs of data access</li>
+          <li>Defines roles and permissions</li>
+          <li>Sensitive columns can be flagged as restricted</li>
+        </ul>
+      </div>
+      <div class="cbox purple-box">
+        <h4>⚙️ For the DBMS Itself</h4>
+        <ul>
+          <li>Used by the query optimiser to plan efficient execution</li>
+          <li>Validates SQL statements before running them</li>
+          <li>Manages storage allocation</li>
+          <li>Enables backup, recovery, and replication</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout info"><div class="callout-label">📋 How the Data Dictionary is Maintained</div>
+    The data dictionary is <strong>automatically maintained</strong> by the Database Management System (DBMS). Every time you run a CREATE TABLE, ALTER TABLE, or DROP TABLE statement, the DBMS updates the data dictionary accordingly. Users do not normally edit it directly — it is managed by the system.</div>
+
+    <div class="callout purple"><div class="callout-label">💡 Viewing the Data Dictionary in SQL</div>
+    Most database systems expose the data dictionary through special system tables or views. For example:<br>
+    In MySQL: <code>SELECT * FROM information_schema.columns WHERE table_name = 'Students';</code><br>
+    In SQLite: <code>PRAGMA table_info(Students);</code><br>
+    These queries let you inspect column names, data types, and constraints programmatically.</div>
+  </div>
+
+  <!-- KC -->
+  <div class="kc-section">
+    <div class="kc-header"><span class="kc-badge">✅ Knowledge Check — Data Dictionary</span></div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">1</span>What is stored in a data dictionary?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','dd1')"><span class="opt-l">A</span>The actual data inserted into the database tables (e.g., student names and scores)</div>
+        <div class="mcq-opt" onclick="mc(this,'c','dd1')"><span class="opt-l">B</span>Metadata — descriptions of the database structure: table names, column types, constraints, relationships, and permissions</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dd1')"><span class="opt-l">C</span>A list of all SQL queries that have ever been run</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dd1')"><span class="opt-l">D</span>Backup copies of deleted data</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">2</span>Who maintains (updates) the data dictionary in a relational database system?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','dd2')"><span class="opt-l">A</span>The database administrator manually types in entries</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dd2')"><span class="opt-l">B</span>Application programmers update it when they change the code</div>
+        <div class="mcq-opt" onclick="mc(this,'c','dd2')"><span class="opt-l">C</span>The DBMS automatically updates it whenever DDL commands (CREATE, ALTER, DROP) are executed</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dd2')"><span class="opt-l">D</span>End users update it through the application interface</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">3</span>A developer joins a company and needs to understand an existing database with 30 tables. Which resource is MOST useful?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','dd3')"><span class="opt-l">A</span>Selecting all data from every table to look at the contents</div>
+        <div class="mcq-opt" onclick="mc(this,'c','dd3')"><span class="opt-l">B</span>Consulting the data dictionary to understand table structures, column types, relationships, and constraints</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dd3')"><span class="opt-l">C</span>Asking each application user what data they think is stored</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dd3')"><span class="opt-l">D</span>Dropping and recreating all tables from scratch</div>
+      </div>
+    </div>
+    <div class="mcq-block">
+      <div class="mcq-q"><span class="qnum">4</span>A data dictionary records that column "email" has constraint UNIQUE. What does this mean for the database?</div>
+      <div class="mcq-options">
+        <div class="mcq-opt" onclick="mc(this,'w','dd4')"><span class="opt-l">A</span>The email column can only store one email address</div>
+        <div class="mcq-opt" onclick="mc(this,'c','dd4')"><span class="opt-l">B</span>The DBMS enforces that no two rows can have the same email value — any INSERT or UPDATE that would create a duplicate is rejected</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dd4')"><span class="opt-l">C</span>The email column is a primary key</div>
+        <div class="mcq-opt" onclick="mc(this,'w','dd4')"><span class="opt-l">D</span>Email addresses must be in alphabetical order</div>
+      </div>
+    </div>
+    <div class="gap-task">
+      <p class="gap-p">A data dictionary stores <input class="gap-input" id="g_dd1"> — information about the database structure, not the actual data. It records column <input class="gap-input" id="g_dd2">, data types, constraints, and <input class="gap-input" id="g_dd3"> between tables. It is maintained automatically by the <input class="gap-input" id="g_dd4">. It helps ensure data <input class="gap-input" id="g_dd5"> by enforcing constraints before data is stored.</p>
+      <div class="wordbank">Word bank: <em>metadata / names / relationships / DBMS / integrity</em></div>
+      <button class="check-btn" onclick="checkGaps(['g_dd1','g_dd2','g_dd3','g_dd4','g_dd5'],['metadata','names','relationships','dbms','integrity'],'fb_dd1')">✓ Check Answers</button>
+      <div class="feedback" id="fb_dd1"></div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style — Data Dictionary</span><span class="exam-marks">10 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>Define the term "data dictionary" in the context of a relational database. [2]</div>
+    <textarea class="answer-input" placeholder="A data dictionary is..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">b</span>State FOUR types of information that a data dictionary contains. [4]</div>
+    <textarea class="answer-input" style="min-height:100px;" placeholder="1. ...&#10;2. ...&#10;3. ...&#10;4. ..."></textarea>
+    <div class="exam-q"><span class="exam-qnum">c</span>Explain TWO ways in which a data dictionary is useful to a database developer or administrator. [4]</div>
+    <textarea class="answer-input" style="min-height:110px;" placeholder="1. ...&#10;2. ..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>(a) A data dictionary is a repository that stores metadata — information about the structure and organisation of a database [1]; it describes table names, column definitions, data types, constraints, relationships, and access permissions rather than the actual user data [1]</li>
+      <li>(b) Any four: table names and descriptions [1]; column/field names, data types, and sizes [1]; constraints (PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE) [1]; relationships between tables [1]; user access permissions / security settings [1]; indexes defined on columns [1]; default values for columns [1]</li>
+      <li>(c) Any two with explanation: Developers can quickly understand the structure of a complex database without reading all data — saves time and avoids errors [1+1]; Prevents duplicate table/column creation and naming clashes [1+1]; Ensures constraints are consistently enforced — database integrity maintained automatically [1+1]; New developers can onboard quickly by reading the dictionary rather than examining raw data [1+1]; Helps plan schema changes (ALTER TABLE) safely by showing all dependencies [1+1]</li>
+    </ul></div>
+  </div>
+
+  <div class="exam-section">
+    <div class="exam-header"><span class="exam-badge">📝 Exam-Style 2 — Data Dictionary vs Data</span><span class="exam-marks">4 marks</span></div>
+    <div class="exam-q"><span class="exam-qnum">a</span>A database stores medical patient records. Distinguish between the data stored in the database and the information stored in the data dictionary. Give ONE example of each from this context. [4]</div>
+    <textarea class="answer-input" style="min-height:130px;" placeholder="Data stored: ...&#10;Example: ...&#10;&#10;Data dictionary stores: ...&#10;Example: ..."></textarea>
+    <button class="show-ms-btn" onclick="lockMS(this)">📋 Show Mark Scheme</button>
+    <div class="mark-scheme"><h5>✅ Mark Scheme</h5><ul>
+      <li>Data stored: the actual patient records — values entered by staff or the system [1]; example: "patient ID 1042, John Smith, age 45, diagnosis: hypertension" [1]</li>
+      <li>Data dictionary: metadata about the structure of the database — descriptions of tables and fields [1]; example: "table Patients has column dateOfBirth of type DATE, which is NOT NULL, and column patientID is the PRIMARY KEY" [1]</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     TRUE / FALSE QUIZ
+══════════════════════════════════════════════════════ -->
+<div class="section" id="tf_sec">
+  <div class="lo-header">
+    <div class="lo-pill"><div class="lo-badge">✅ Quiz</div></div>
+    <div class="lo-title"><h2>True / False Quiz — All SQL Topics</h2><p>30 questions covering DDL, DML, multi-table SELECT, and data dictionaries</p></div>
+  </div>
+  <div class="tf-scoreboard">
+    <div class="tf-score-item"><div class="tf-num-big" id="tfScore">0</div><div class="tf-lbl">Correct</div></div>
+    <div class="tf-score-item"><div class="tf-num-big" id="tfTotal">0</div><div class="tf-lbl">Answered</div></div>
+    <div class="tf-score-item"><div class="tf-num-big" id="tfPct">0%</div><div class="tf-lbl">Accuracy</div></div>
+    <div class="tf-bar-wrap"><div class="tf-bar-bg"><div class="tf-bar" id="tfBar"></div></div></div>
+    <button class="reset-btn" onclick="buildTF()">🔀 Shuffle &amp; Reset</button>
+  </div>
+  <div id="tfContainer"></div>
+</div>
+
+</div><!-- end .page -->
+
+<script>
+// ── NAV ──
+function show(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const s=document.getElementById(id); if(s)s.classList.add('active');
+  if(btn)btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── MCQ ──
+function mc(el,res,grp){
+  const c=el.closest('.mcq-options');
+  if(c.querySelector('.correct')||c.querySelector('.wrong'))return;
+  if(res==='c'){el.classList.add('correct');}
+  else{
+    el.classList.add('wrong');
+    c.querySelectorAll('.mcq-opt').forEach(o=>{
+      if(o.getAttribute('onclick')&&o.getAttribute('onclick').includes("'c'"))o.classList.add('correct');
+    });
+  }
+}
+
+// ── GAP FILL ──
+function checkGaps(ids,answers,fbId){
+  let ok=0;
+  ids.forEach((id,i)=>{
+    const el=document.getElementById(id); if(!el)return;
+    const v=el.value.trim().toLowerCase().replace(/\s+/g,' ');
+    const a=answers[i].toLowerCase();
+    if(v===a){el.classList.remove('kc-wrong');el.classList.add('kc-correct');ok++;}
+    else{el.classList.remove('kc-correct');el.classList.add('kc-wrong');}
+  });
+  const fb=document.getElementById(fbId);
+  if(fb){
+    fb.style.display='block';
+    if(ok===ids.length){fb.className='feedback correct';fb.textContent='🎉 All '+ok+' correct!';}
+    else{fb.className='feedback wrong';fb.textContent=ok+'/'+ids.length+' correct. Review highlighted gaps.';}
+  }
+}
+
+// ── MARK SCHEME TOGGLE ──
+function lockMS(btn){
+  const sec=btn.closest('.exam-section,.ws-section');
+  const ms=btn.nextElementSibling;
+  if(ms.style.display==='block'){
+    ms.style.display='none';
+    btn.textContent=btn.textContent.replace('🙈','📋').replace('Hide','Show');
+    btn.style.background='';
+  } else {
+    if(sec) sec.querySelectorAll('textarea.answer-input,input.answer-line').forEach(el=>{
+      el.disabled=true; el.style.background='#f0f0f0'; el.style.color='#555';
+      el.style.cursor='not-allowed'; el.style.borderColor='#ddd';
+    });
+    ms.style.display='block';
+    btn.textContent=btn.textContent.replace('📋','🙈').replace('Show','Hide');
+    btn.style.background='#D85A30';
+  }
+}
+
+// ── TRUE/FALSE DATA ──
+const tfQ=[
+  // DDL
+  {q:"DDL stands for Data Definition Language and includes CREATE, ALTER, and DROP commands.",ans:true},
+  {q:"The CREATE TABLE statement adds new rows of data to an existing table.",ans:false,hint:"CREATE TABLE creates the TABLE STRUCTURE (schema). To add rows you use INSERT INTO, which is a DML command."},
+  {q:"ALTER TABLE can be used to add, modify, or remove columns from an existing table.",ans:true},
+  {q:"DROP TABLE removes all data from a table but keeps the table structure intact.",ans:false,hint:"DROP TABLE removes BOTH the data AND the table structure permanently. To keep the structure while removing data, use DELETE FROM (DML)."},
+  {q:"A PRIMARY KEY constraint ensures a column has unique, non-null values that identify each row.",ans:true},
+  {q:"VARCHAR(50) and CHAR(50) both store exactly 50 characters for every value.",ans:false,hint:"VARCHAR(50) stores VARIABLE-length text up to 50 characters, using only the space needed. CHAR(50) always stores exactly 50 characters, padding with spaces if the value is shorter."},
+  {q:"A FOREIGN KEY creates a link between two tables by referencing the PRIMARY KEY of another table.",ans:true},
+  {q:"The UNIQUE constraint means a column cannot contain any NULL values.",ans:false,hint:"UNIQUE means all values must be different — but UNIQUE columns CAN contain NULL values (unless also constrained NOT NULL). NOT NULL is what prevents NULL values."},
+  // DML Single Table
+  {q:"DML stands for Data Manipulation Language and includes SELECT, INSERT, UPDATE, and DELETE.",ans:true},
+  {q:"SELECT * FROM Students retrieves only the first column of the Students table.",ans:false,hint:"SELECT * means 'select ALL columns'. The asterisk (*) is a wildcard that retrieves every column. To select one column, you write its name explicitly: SELECT firstName."},
+  {q:"A WHERE clause in a SELECT statement filters which rows are returned.",ans:true},
+  {q:"Running UPDATE Students SET grade = 12 without a WHERE clause only updates the first row.",ans:false,hint:"Without a WHERE clause, UPDATE affects EVERY row in the table. ALL students would have their grade set to 12. This is why a WHERE clause is essential."},
+  {q:"ORDER BY score DESC sorts results from the lowest score to the highest.",ans:false,hint:"DESC means DESCENDING — from highest to lowest. ASC (ascending) goes from lowest to highest. To sort lowest first, use ORDER BY score ASC."},
+  {q:"The LIKE operator with % can match any sequence of characters in a pattern search.",ans:true},
+  {q:"COUNT(*) returns the sum of all numeric values in a column.",ans:false,hint:"COUNT(*) counts the NUMBER OF ROWS. To sum numeric values, use SUM(columnName). These are different aggregate functions."},
+  {q:"INSERT INTO always requires you to specify the column names as well as the values.",ans:false,hint:"You CAN omit column names if you provide values for ALL columns in the correct order. However, specifying column names is best practice as it protects against schema changes."},
+  {q:"DELETE FROM Students WHERE grade = 12 removes all grade 12 students from the table.",ans:true},
+  {q:"The IN operator allows you to check if a value matches any value in a given list.",ans:true},
+  // Multi-table SELECT
+  {q:"INNER JOIN returns all rows from both tables, including rows that have no match.",ans:false,hint:"INNER JOIN returns only rows that have a MATCHING value in both tables. Unmatched rows are excluded. LEFT JOIN or RIGHT JOIN include unmatched rows from one side."},
+  {q:"The ON clause in a JOIN specifies the condition used to match rows between two tables.",ans:true},
+  {q:"When two tables have a column with the same name, you must qualify it with the table name (e.g., Students.studentID) to avoid ambiguity.",ans:true},
+  {q:"A table alias (e.g., FROM Students s) allows you to use the shorter name 's' instead of 'Students' in the rest of the query.",ans:true},
+  {q:"A LEFT JOIN returns only the rows that have a match in the right table.",ans:false,hint:"A LEFT JOIN returns ALL rows from the LEFT table plus matching rows from the right table. Where there is no match, the right table's columns appear as NULL."},
+  {q:"Foreign keys in a database exist to link related tables and enforce referential integrity.",ans:true},
+  {q:"Storing data across multiple related tables is done to INCREASE redundancy in a database.",ans:false,hint:"Multiple related tables exist to REDUCE redundancy. Storing the same data in one place prevents inconsistencies and saves storage. This principle is called normalisation."},
+  // Data Dictionary
+  {q:"A data dictionary stores the actual business data, such as student names and scores.",ans:false,hint:"A data dictionary stores METADATA — descriptions about the database structure (table names, column types, constraints). The actual business data is stored in the tables themselves."},
+  {q:"A data dictionary records information such as column names, data types, constraints, and relationships between tables.",ans:true},
+  {q:"The DBMS automatically updates the data dictionary whenever DDL commands are executed.",ans:true},
+  {q:"A data dictionary is only useful during the initial design of a database and is no longer needed once the database is live.",ans:false,hint:"A data dictionary is essential throughout the entire lifetime of a database. It is used by developers, DBAs, the query optimiser, security systems, and anyone who needs to understand or work with the database structure."},
+  {q:"The data dictionary helps the DBMS enforce integrity constraints before data is stored in tables.",ans:true},
+];
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+let tfAns=0,tfCor=0,tfShuf=[];
+
+function buildTF(){
+  tfShuf=shuffle([...tfQ]); tfAns=0; tfCor=0; updateTF();
+  const c=document.getElementById('tfContainer'); c.innerHTML='';
+  tfShuf.forEach((q,i)=>{
+    c.innerHTML+=`<div class="tf-card" id="tfc${i}">
+      <div class="tf-num">${i+1}</div>
+      <div class="tf-body">
+        <div class="tf-q">${q.q}</div>
+        <div class="tf-btns">
+          <button class="tf-btn tf-true" onclick="answerTF(${i},true)">✓ TRUE</button>
+          <button class="tf-btn tf-false" onclick="answerTF(${i},false)">✗ FALSE</button>
+        </div>
+        <div class="tf-fb" id="tffb${i}" style="display:none;"></div>
+      </div>
+    </div>`;
+  });
+}
+
+function answerTF(i,chosen){
+  const q=tfShuf[i];
+  const card=document.getElementById('tfc'+i);
+  const fb=document.getElementById('tffb'+i);
+  if(card.classList.contains('tf-done'))return;
+  card.classList.add('tf-done');
+  card.querySelectorAll('.tf-btn').forEach(b=>b.disabled=true);
+  const ok=(chosen===q.ans);
+  if(ok){
+    tfCor++;
+    card.style.borderColor='#1D9E75'; card.style.background='#F0FAF5';
+    fb.style.display='block'; fb.className='tf-fb correct';
+    fb.innerHTML='✅ Correct!';
+  } else {
+    card.style.borderColor='#C0392B'; card.style.background='#FDF0EE';
+    fb.style.display='block'; fb.className='tf-fb wrong';
+    fb.innerHTML=`❌ Incorrect — <strong>${q.ans?'TRUE':'FALSE'}</strong>.${q.hint?' <em>'+q.hint+'</em>':''}`;
+  }
+  card.querySelectorAll('.tf-btn').forEach(b=>{
+    if((b.classList.contains('tf-true')&&chosen===true)||(b.classList.contains('tf-false')&&chosen===false)){
+      b.style.opacity='1'; b.style.background=ok?'#1D9E75':'#C0392B'; b.style.color='white';
+    } else b.style.opacity='0.4';
+  });
+  tfAns++; updateTF();
+}
+
+function updateTF(){
+  document.getElementById('tfScore').textContent=tfCor;
+  document.getElementById('tfTotal').textContent=tfAns;
+  const pct=tfAns>0?Math.round((tfCor/tfAns)*100):0;
+  document.getElementById('tfPct').textContent=pct+'%';
+  document.getElementById('tfBar').style.width=(tfAns>0?(tfAns/tfShuf.length*100):0)+'%';
+  document.getElementById('tfBar').style.background=
+    pct>=80?'linear-gradient(90deg,#1D9E75,#185FA5)':
+    pct>=60?'linear-gradient(90deg,#EF9F27,#D85A30)':
+    'linear-gradient(90deg,#C0392B,#8A1A1A)';
+}
+
+document.addEventListener('DOMContentLoaded',buildTF);
+</script>
+</body>
+</html>
