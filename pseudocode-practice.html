@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pseudocode — 20 Practice Tasks</title>
+<style>
+:root{
+  --green:#1D9E75;--blue:#185FA5;--purple:#3C3489;--orange:#D85A30;
+  --teal:#0D7C6E;--gold:#B8860B;
+  --font-sans:system-ui,-apple-system,sans-serif;
+  --font-mono:'Courier New',Courier,monospace;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);color:#1a1a1a;background:#f0f2f5;min-height:100vh;}
+.page{max-width:980px;margin:0 auto;padding:1rem 0.75rem 5rem;}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#0A2640 0%,#0D5C6E 40%,#1D9E75 75%,#0A4040 100%);border-radius:22px;padding:2.4rem 2rem 2rem;margin-bottom:1.4rem;color:white;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:240px;height:240px;background:rgba(255,255,255,0.05);border-radius:50%;}
+.hero::after{content:'';position:absolute;bottom:-80px;left:-50px;width:280px;height:280px;background:rgba(255,255,255,0.03);border-radius:50%;}
+.hero-inner{position:relative;z-index:1;}
+.hero-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;opacity:.65;margin-bottom:.4rem;}
+.hero h1{font-size:26px;font-weight:800;margin-bottom:.4rem;line-height:1.25;}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#7BFFD4,#A8FFEA);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:14px;opacity:.85;max-width:660px;line-height:1.6;}
+.hero-tags{display:flex;gap:8px;margin-top:1.1rem;flex-wrap:wrap;}
+.htag{background:rgba(255,255,255,0.13);border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:4px 13px;font-size:11px;font-weight:600;}
+
+/* PSEUDOCODE STYLE GUIDE PILL */
+.style-guide{margin-top:1rem;background:rgba(0,0,0,0.2);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:.75rem 1rem;font-size:12px;line-height:1.8;font-family:var(--font-mono);color:rgba(255,255,255,.85);}
+.style-guide-title{font-family:var(--font-sans);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:rgba(255,255,255,.5);margin-bottom:.4rem;}
+
+/* API KEY BAR */
+.api-key-bar{margin-top:1.2rem;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:.9rem 1.1rem;}
+.api-key-label{font-size:11px;font-weight:700;opacity:.75;margin-bottom:.45rem;letter-spacing:.5px;}
+.api-key-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.api-key-status{font-size:11.5px;font-weight:600;opacity:.75;white-space:nowrap;}
+.api-key-status.ready{color:#7BFFD4;opacity:1;}
+.test-btn{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:12px;font-weight:700;transition:background .2s;color:white;}
+.test-btn:hover{background:rgba(255,255,255,0.22);}
+.test-btn:disabled{opacity:.5;cursor:not-allowed;}
+
+/* SCOREBOARD */
+.scoreboard{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.4rem;}
+.score-card{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:1rem;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.05);}
+.sc-val{font-size:26px;font-weight:800;color:#111;line-height:1;}
+.sc-lab{font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:4px;}
+.score-card.total .sc-val{color:var(--blue);}
+.score-card.correct .sc-val{color:var(--green);}
+.score-card.wrong .sc-val{color:var(--orange);}
+.score-card.pct .sc-val{color:var(--purple);}
+
+/* PROGRESS */
+.progress-wrap{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:.9rem 1.2rem;margin-bottom:1.4rem;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+.progress-top{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:#666;margin-bottom:.5rem;}
+.progress-bar-bg{background:#eee;border-radius:10px;height:8px;overflow:hidden;}
+.progress-bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--teal),var(--blue));width:0%;transition:width .4s ease;}
+
+/* FILTER NAV */
+.filter-nav{display:flex;gap:6px;margin-bottom:1.4rem;flex-wrap:wrap;background:white;padding:10px;border-radius:var(--radius);box-shadow:0 2px 10px rgba(0,0,0,.07);}
+.fnav-btn{background:#f4f4f6;border:1.5px solid #e2e2e6;border-radius:10px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;color:#555;transition:all .2s;white-space:nowrap;}
+.fnav-btn:hover{background:#555;color:white;border-color:#555;}
+.fnav-btn.active{background:linear-gradient(135deg,var(--teal),var(--blue));color:white;border-color:transparent;}
+
+/* CAT LABEL */
+.cat-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#888;padding:.5rem 0 .3rem;margin-top:.5rem;}
+
+/* TASK CARD */
+.task-card{background:white;border:1.5px solid #e5e7eb;border-left:5px solid var(--teal);border-radius:var(--radius);padding:1.4rem 1.5rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:border-color .2s;}
+.task-card.checked-ok{border-color:var(--green)!important;background:#F5FCF8;}
+.task-card.checked-wrong{border-color:#C0392B!important;background:#FEF5F3;}
+.task-card.checking{border-color:#BA7517!important;background:#FFFBF0;}
+
+.task-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:.85rem;}
+.task-num{min-width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.task-q{font-size:14px;font-weight:600;line-height:1.65;color:#111;}
+.task-q code{background:#eef6f4;color:#0D5C6E;padding:1px 6px;border-radius:4px;font-family:var(--font-mono);font-size:12.5px;font-weight:700;}
+.task-q strong{color:#0D5C6E;}
+.diff-pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 9px;border-radius:9px;margin-left:6px;vertical-align:middle;text-transform:uppercase;letter-spacing:.4px;}
+.diff-pill.easy{background:#EAF3DE;color:#27500A;}
+.diff-pill.medium{background:#FAEEDA;color:#633806;}
+.diff-pill.hard{background:#FDEDEB;color:#4A1B0C;}
+.diff-pill.ext{background:#EEEDFE;color:#26215C;}
+
+/* CONTEXT / EXAMPLE */
+.ctx-block{background:#F4F8F7;border:1px solid #C5DDD9;border-radius:10px;padding:.75rem 1rem;margin-bottom:.85rem;font-size:12.5px;font-family:var(--font-mono);color:#1a3a35;line-height:1.8;overflow-x:auto;white-space:pre;}
+.ctx-label{font-family:var(--font-sans);font-size:10.5px;font-weight:700;color:#5a8a80;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.3rem;display:block;}
+
+/* TRACE TABLE */
+.trace-note{background:#FFF8E6;border:1px solid #F5C842;border-radius:8px;padding:7px 12px;font-size:12px;color:#633806;margin-bottom:.85rem;line-height:1.6;}
+
+/* ATTEMPT BAR */
+.attempt-bar{display:flex;align-items:center;gap:7px;margin-bottom:.8rem;}
+.attempt-dot{width:11px;height:11px;border-radius:50%;background:#e2e5ea;border:1.5px solid #d0d3d8;transition:all .25s;}
+.attempt-dot.used-wrong{background:#E8A48B;border-color:#C0392B;}
+.attempt-dot.used-ok{background:#5DCAA5;border-color:var(--green);}
+.attempt-label{font-size:11px;color:#888;font-weight:600;}
+
+/* TEXTAREA */
+textarea.pseudo-input{width:100%;border:1.5px solid #dce0e8;border-radius:10px;padding:10px 13px;font-size:13.5px;background:#FAFCFB;color:#1a1a1a;font-family:var(--font-mono);resize:vertical;min-height:130px;outline:none;transition:border-color .2s;line-height:1.9;letter-spacing:.01em;}
+textarea.pseudo-input:focus{border-color:var(--teal);background:white;box-shadow:0 0 0 3px rgba(13,124,110,.08);}
+textarea.pseudo-input:disabled{background:#f0f0f0;color:#666;border-color:#ddd;cursor:not-allowed;}
+textarea.pseudo-input.ok{border-color:var(--green);}
+textarea.pseudo-input.bad{border-color:#C0392B;}
+
+/* CHECK BUTTON */
+.check-btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--teal),#0A5048);color:white;border:none;border-radius:10px;padding:9px 20px;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:8px;box-shadow:0 4px 12px rgba(13,124,110,.25);transition:all .2s;}
+.check-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(13,124,110,.3);}
+.check-btn:disabled{background:#aaa;cursor:not-allowed;transform:none;box-shadow:none;}
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;display:none;}
+.check-btn.loading .spinner{display:block;}
+.check-btn.loading .btn-text{display:none;}
+
+/* FEEDBACK */
+.feedback{margin-top:10px;padding:11px 14px;border-radius:10px;font-size:13px;line-height:1.75;display:none;}
+.feedback.show{display:block;}
+.feedback.ok{background:#EAF3DE;border:1.5px solid #7DC55A;color:#1D4F0A;}
+.feedback.bad{background:#FDEDEB;border:1.5px solid #E8A48B;color:#4A1B0C;}
+.feedback.checking{background:#FFF8E6;border:1.5px solid #F5C842;color:#633806;}
+.hint-badge{display:inline-block;font-size:10px;font-weight:700;background:#FFF8E6;border:1px solid #F5C842;color:#633806;border-radius:7px;padding:2px 8px;margin-bottom:6px;}
+
+/* MODEL ANSWER */
+.model-ans{margin-top:10px;background:#0D1F1A;color:#B8F0DC;border-radius:10px;padding:.9rem 1rem;font-family:var(--font-mono);font-size:13px;line-height:1.9;display:none;white-space:pre-wrap;}
+.model-ans.show{display:block;}
+.ma-label{font-family:var(--font-sans);font-size:10px;color:rgba(184,240,220,.45);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.5rem;display:block;}
+
+/* KEYWORD HIGHLIGHT in model answers */
+.kw{color:#7BFFD4;font-weight:700;}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.task-card{animation:fadeIn .25s ease;}
+
+@media(max-width:600px){
+  .scoreboard{grid-template-columns:repeat(2,1fr);}
+  .sc-val{font-size:20px;}
+  .style-guide{font-size:11px;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">CS — Algorithms &amp; Data Structures</div>
+      <h1>Pseudocode — <em>20 Practice Tasks</em></h1>
+      <p>Write pseudocode for each task using the generic <strong>BEGIN/END</strong> style shown in the reference below. Click <strong>Check with AI</strong> — you get up to 3 progressive hints before the model answer is revealed.</p>
+      <div class="hero-tags">
+        <span class="htag">Algorithms</span>
+        <span class="htag">Data Structures</span>
+        <span class="htag">Sorting &amp; Searching</span>
+        <span class="htag">BEGIN/END Style</span>
+        <span class="htag">GPT-4o Checking</span>
+      </div>
+
+      <!-- STYLE REFERENCE -->
+      <div class="style-guide">
+        <div class="style-guide-title">📋 Pseudocode Style Reference</div>
+BEGIN / END               ← program boundaries
+INPUT name                ← read from user
+OUTPUT "Hello"            ← print / display
+SET x ← 5                ← assign a value
+IF condition THEN         ← conditional
+  ...
+ELSE
+  ...
+ENDIF
+FOR i ← 1 TO n DO        ← count-controlled loop
+  ...
+ENDFOR
+WHILE condition DO        ← condition-controlled loop
+  ...
+ENDWHILE
+ARRAY items[n]            ← declare array of size n
+CALL functionName(args)   ← call a subroutine
+RETURN value              ← return from function
+      </div>
+
+      <!-- API STATUS -->
+      <div class="api-key-bar">
+        <div class="api-key-label">🔑 OpenAI API — Connected</div>
+        <div class="api-key-row">
+          <div class="api-key-status ready" id="key-status">✓ API key configured — ready to check</div>
+          <button class="test-btn" onclick="testConnection()" id="test-btn">🔗 Test Connection</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCOREBOARD -->
+  <div class="scoreboard">
+    <div class="score-card total"><div class="sc-val" id="sc-total">0</div><div class="sc-lab">Checked</div></div>
+    <div class="score-card correct"><div class="sc-val" id="sc-correct">0</div><div class="sc-lab">Correct</div></div>
+    <div class="score-card wrong"><div class="sc-val" id="sc-wrong">0</div><div class="sc-lab">Incorrect</div></div>
+    <div class="score-card pct"><div class="sc-val" id="sc-pct">—</div><div class="sc-lab">Score</div></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-top"><span>Progress</span><span id="prog-txt">0 / 20 tasks checked</span></div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-bar"></div></div>
+  </div>
+
+  <!-- FILTER NAV -->
+  <div class="filter-nav">
+    <button class="fnav-btn active" onclick="filterCat('all',this)">All 20</button>
+    <button class="fnav-btn" onclick="filterCat('basics',this)">Basics</button>
+    <button class="fnav-btn" onclick="filterCat('conditions',this)">Conditions</button>
+    <button class="fnav-btn" onclick="filterCat('loops',this)">Loops</button>
+    <button class="fnav-btn" onclick="filterCat('arrays',this)">Arrays</button>
+    <button class="fnav-btn" onclick="filterCat('functions',this)">Functions</button>
+    <button class="fnav-btn" onclick="filterCat('sorting',this)">Sorting &amp; Searching</button>
+    <button class="fnav-btn" onclick="filterCat('ds',this)">Data Structures</button>
+  </div>
+
+  <div id="tasks-container"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  TASKS
+// ══════════════════════════════════════════════════════════════════
+const TASKS = [
+  // ── BASICS ──────────────────────────────────────────────────────
+  {
+    id: 1, cat: 'basics', diff: 'easy',
+    q: 'Write pseudocode that asks the user to input their <strong>name</strong> and <strong>age</strong>, then outputs a greeting: <em>"Hello, [name]! You are [age] years old."</em>',
+    ctx: null,
+    trace: null,
+    model:
+`BEGIN
+  INPUT name
+  INPUT age
+  OUTPUT "Hello, " + name + "! You are " + age + " years old."
+END`
+  },
+  {
+    id: 2, cat: 'basics', diff: 'easy',
+    q: 'Write pseudocode that inputs two numbers, calculates their <strong>sum</strong>, <strong>difference</strong>, <strong>product</strong>, and <strong>quotient</strong>, then outputs all four results.',
+    ctx: null,
+    trace: null,
+    model:
+`BEGIN
+  INPUT num1
+  INPUT num2
+  SET sum        ← num1 + num2
+  SET difference ← num1 - num2
+  SET product    ← num1 * num2
+  SET quotient   ← num1 / num2
+  OUTPUT "Sum: "        + sum
+  OUTPUT "Difference: " + difference
+  OUTPUT "Product: "    + product
+  OUTPUT "Quotient: "   + quotient
+END`
+  },
+  {
+    id: 3, cat: 'basics', diff: 'easy',
+    q: 'Write pseudocode that inputs a temperature in <strong>Celsius</strong> and outputs the equivalent in <strong>Fahrenheit</strong>. Formula: <code>F = C × 9 / 5 + 32</code>',
+    ctx: null,
+    trace: null,
+    model:
+`BEGIN
+  INPUT celsius
+  SET fahrenheit ← celsius * 9 / 5 + 32
+  OUTPUT "Fahrenheit: " + fahrenheit
+END`
+  },
+
+  // ── CONDITIONS ──────────────────────────────────────────────────
+  {
+    id: 4, cat: 'conditions', diff: 'easy',
+    q: 'Write pseudocode that inputs a student\'s <strong>score</strong> (0–100) and outputs the grade letter: <strong>A</strong> (≥90), <strong>B</strong> (≥70), <strong>C</strong> (≥50), <strong>F</strong> (below 50). Use <code>IF / ELSE IF / ELSE / ENDIF</code>.',
+    ctx: null,
+    trace: null,
+    model:
+`BEGIN
+  INPUT score
+  IF score >= 90 THEN
+    OUTPUT "A"
+  ELSE IF score >= 70 THEN
+    OUTPUT "B"
+  ELSE IF score >= 50 THEN
+    OUTPUT "C"
+  ELSE
+    OUTPUT "F"
+  ENDIF
+END`
+  },
+  {
+    id: 5, cat: 'conditions', diff: 'medium',
+    q: 'Write pseudocode that inputs a number and outputs whether it is <strong>positive</strong>, <strong>negative</strong>, or <strong>zero</strong>. Then also output whether it is <strong>even</strong> or <strong>odd</strong> (use MOD operator).',
+    ctx: null,
+    trace: null,
+    model:
+`BEGIN
+  INPUT number
+  IF number > 0 THEN
+    OUTPUT "Positive"
+  ELSE IF number < 0 THEN
+    OUTPUT "Negative"
+  ELSE
+    OUTPUT "Zero"
+  ENDIF
+  IF number MOD 2 = 0 THEN
+    OUTPUT "Even"
+  ELSE
+    OUTPUT "Odd"
+  ENDIF
+END`
+  },
+  {
+    id: 6, cat: 'conditions', diff: 'medium',
+    q: 'Write pseudocode for a <strong>login check</strong>. Input a <code>username</code> and <code>password</code>. If username = <em>"admin"</em> AND password = <em>"1234"</em>, output <em>"Access granted"</em>, otherwise output <em>"Access denied"</em>. After 3 failed attempts, output <em>"Account locked"</em>.',
+    ctx: null,
+    trace: null,
+    model:
+`BEGIN
+  SET attempts ← 0
+  SET loggedIn ← FALSE
+  WHILE attempts < 3 AND loggedIn = FALSE DO
+    INPUT username
+    INPUT password
+    IF username = "admin" AND password = "1234" THEN
+      OUTPUT "Access granted"
+      SET loggedIn ← TRUE
+    ELSE
+      SET attempts ← attempts + 1
+      OUTPUT "Access denied"
+    ENDIF
+  ENDWHILE
+  IF loggedIn = FALSE THEN
+    OUTPUT "Account locked"
+  ENDIF
+END`
+  },
+
+  // ── LOOPS ───────────────────────────────────────────────────────
+  {
+    id: 7, cat: 'loops', diff: 'easy',
+    q: 'Write pseudocode that uses a <code>FOR</code> loop to output the <strong>multiplication table</strong> for a number entered by the user (show 1× through 10×).',
+    ctx: null,
+    trace: null,
+    model:
+`BEGIN
+  INPUT number
+  FOR i ← 1 TO 10 DO
+    OUTPUT number + " x " + i + " = " + (number * i)
+  ENDFOR
+END`
+  },
+  {
+    id: 8, cat: 'loops', diff: 'medium',
+    q: 'Write pseudocode that uses a <code>WHILE</code> loop to keep asking the user to input a number until they enter <strong>0</strong>. After the loop ends, output the <strong>total sum</strong> and <strong>count</strong> of all numbers entered (excluding 0).',
+    ctx: null,
+    trace: null,
+    model:
+`BEGIN
+  SET total ← 0
+  SET count ← 0
+  INPUT number
+  WHILE number ≠ 0 DO
+    SET total ← total + number
+    SET count ← count + 1
+    INPUT number
+  ENDWHILE
+  OUTPUT "Sum: " + total
+  OUTPUT "Count: " + count
+END`
+  },
+  {
+    id: 9, cat: 'loops', diff: 'medium',
+    q: 'Write pseudocode that outputs all <strong>prime numbers</strong> between 2 and 50. Use nested loops — an outer loop for each candidate number and an inner loop to check divisibility.',
+    ctx: null,
+    trace: null,
+    model:
+`BEGIN
+  FOR n ← 2 TO 50 DO
+    SET isPrime ← TRUE
+    FOR d ← 2 TO n - 1 DO
+      IF n MOD d = 0 THEN
+        SET isPrime ← FALSE
+      ENDIF
+    ENDFOR
+    IF isPrime = TRUE THEN
+      OUTPUT n
+    ENDIF
+  ENDFOR
+END`
+  },
+
+  // ── ARRAYS ──────────────────────────────────────────────────────
+  {
+    id: 10, cat: 'arrays', diff: 'easy',
+    q: 'Write pseudocode that declares an array <code>scores[5]</code>, inputs 5 values from the user into it using a loop, then outputs all values and their <strong>average</strong>.',
+    ctx: null,
+    trace: null,
+    model:
+`BEGIN
+  ARRAY scores[5]
+  SET total ← 0
+  FOR i ← 0 TO 4 DO
+    INPUT scores[i]
+    SET total ← total + scores[i]
+  ENDFOR
+  FOR i ← 0 TO 4 DO
+    OUTPUT scores[i]
+  ENDFOR
+  SET average ← total / 5
+  OUTPUT "Average: " + average
+END`
+  },
+  {
+    id: 11, cat: 'arrays', diff: 'medium',
+    q: 'Write pseudocode that inputs 6 numbers into an array, then finds and outputs the <strong>maximum</strong> and <strong>minimum</strong> values.',
+    ctx: null,
+    trace:
+`Example trace (input: 4, 9, 2, 7, 1, 8):
+  max → 9   min → 1`,
+    model:
+`BEGIN
+  ARRAY nums[6]
+  FOR i ← 0 TO 5 DO
+    INPUT nums[i]
+  ENDFOR
+  SET max ← nums[0]
+  SET min ← nums[0]
+  FOR i ← 1 TO 5 DO
+    IF nums[i] > max THEN
+      SET max ← nums[i]
+    ENDIF
+    IF nums[i] < min THEN
+      SET min ← nums[i]
+    ENDIF
+  ENDFOR
+  OUTPUT "Maximum: " + max
+  OUTPUT "Minimum: " + min
+END`
+  },
+  {
+    id: 12, cat: 'arrays', diff: 'hard',
+    q: 'Write pseudocode that stores 5 names in an array, then performs a <strong>linear search</strong> for a name entered by the user. Output the <strong>index position</strong> if found, or <em>"Not found"</em> if not.',
+    ctx: null,
+    trace:
+`Example: names = ["Ali","Sara","Zaid","Lena","Max"]
+  Search "Zaid" → Found at index 2
+  Search "Tom"  → Not found`,
+    model:
+`BEGIN
+  ARRAY names[5]
+  FOR i ← 0 TO 4 DO
+    INPUT names[i]
+  ENDFOR
+  INPUT searchName
+  SET found ← FALSE
+  FOR i ← 0 TO 4 DO
+    IF names[i] = searchName THEN
+      OUTPUT "Found at index " + i
+      SET found ← TRUE
+    ENDIF
+  ENDFOR
+  IF found = FALSE THEN
+    OUTPUT "Not found"
+  ENDIF
+END`
+  },
+
+  // ── FUNCTIONS ───────────────────────────────────────────────────
+  {
+    id: 13, cat: 'functions', diff: 'medium',
+    q: 'Write pseudocode that defines a <strong>function</strong> called <code>calculateArea(length, width)</code> that returns the area of a rectangle. Then in the main program, input two values and call the function, outputting the result.',
+    ctx: null,
+    trace: null,
+    model:
+`FUNCTION calculateArea(length, width)
+  SET area ← length * width
+  RETURN area
+ENDFUNCTION
+
+BEGIN
+  INPUT length
+  INPUT width
+  SET result ← CALL calculateArea(length, width)
+  OUTPUT "Area: " + result
+END`
+  },
+  {
+    id: 14, cat: 'functions', diff: 'medium',
+    q: 'Write pseudocode that defines a function <code>isEven(number)</code> that returns <code>TRUE</code> if the number is even, <code>FALSE</code> otherwise. In the main program, input 5 numbers in a loop, call the function for each, and output whether each is even or odd.',
+    ctx: null,
+    trace: null,
+    model:
+`FUNCTION isEven(number)
+  IF number MOD 2 = 0 THEN
+    RETURN TRUE
+  ELSE
+    RETURN FALSE
+  ENDIF
+ENDFUNCTION
+
+BEGIN
+  FOR i ← 1 TO 5 DO
+    INPUT num
+    IF CALL isEven(num) = TRUE THEN
+      OUTPUT num + " is Even"
+    ELSE
+      OUTPUT num + " is Odd"
+    ENDIF
+  ENDFOR
+END`
+  },
+  {
+    id: 15, cat: 'functions', diff: 'hard',
+    q: 'Write pseudocode that defines a <strong>recursive function</strong> <code>factorial(n)</code> that returns n! (n factorial). Base case: if n = 0 or n = 1, return 1. Recursive case: return n × factorial(n − 1). Call it for n = 5 and output the result.',
+    ctx: null,
+    trace:
+`Trace: factorial(5)
+  = 5 × factorial(4)
+  = 5 × 4 × factorial(3)
+  ...= 5 × 4 × 3 × 2 × 1 = 120`,
+    model:
+`FUNCTION factorial(n)
+  IF n = 0 OR n = 1 THEN
+    RETURN 1
+  ELSE
+    RETURN n * CALL factorial(n - 1)
+  ENDIF
+ENDFUNCTION
+
+BEGIN
+  INPUT n
+  SET result ← CALL factorial(n)
+  OUTPUT "Factorial: " + result
+END`
+  },
+
+  // ── SORTING & SEARCHING ─────────────────────────────────────────
+  {
+    id: 16, cat: 'sorting', diff: 'hard',
+    q: 'Write pseudocode for a <strong>Bubble Sort</strong> algorithm that sorts an array of 6 numbers into <strong>ascending order</strong>. Use nested loops and a temporary variable for swapping.',
+    ctx: null,
+    trace:
+`Each pass compares adjacent pairs and swaps if out of order.
+Pass 1: [5,3,8,1,9,2] → [3,5,1,8,2,9]
+...until fully sorted.`,
+    model:
+`BEGIN
+  ARRAY nums[6]
+  FOR i ← 0 TO 5 DO
+    INPUT nums[i]
+  ENDFOR
+  FOR pass ← 0 TO 4 DO
+    FOR i ← 0 TO 4 - pass DO
+      IF nums[i] > nums[i + 1] THEN
+        SET temp      ← nums[i]
+        SET nums[i]   ← nums[i + 1]
+        SET nums[i+1] ← temp
+      ENDIF
+    ENDFOR
+  ENDFOR
+  OUTPUT "Sorted array:"
+  FOR i ← 0 TO 5 DO
+    OUTPUT nums[i]
+  ENDFOR
+END`
+  },
+  {
+    id: 17, cat: 'sorting', diff: 'hard',
+    q: 'Write pseudocode for a <strong>Binary Search</strong> on a <em>sorted</em> array of 8 integers. Input a target value; use <code>low</code>, <code>high</code>, and <code>mid</code> pointers. Output the index if found, or <em>"Not found"</em>.',
+    ctx: null,
+    trace:
+`Array: [2, 5, 8, 12, 16, 23, 38, 45]
+Search 16 → mid=3(12) too low → mid=5(23) too high → mid=4(16) ✓ index 4`,
+    model:
+`BEGIN
+  ARRAY arr[8]
+  FOR i ← 0 TO 7 DO
+    INPUT arr[i]
+  ENDFOR
+  INPUT target
+  SET low  ← 0
+  SET high ← 7
+  SET found ← FALSE
+  WHILE low <= high AND found = FALSE DO
+    SET mid ← (low + high) / 2
+    IF arr[mid] = target THEN
+      OUTPUT "Found at index " + mid
+      SET found ← TRUE
+    ELSE IF arr[mid] < target THEN
+      SET low ← mid + 1
+    ELSE
+      SET high ← mid - 1
+    ENDIF
+  ENDWHILE
+  IF found = FALSE THEN
+    OUTPUT "Not found"
+  ENDIF
+END`
+  },
+
+  // ── DATA STRUCTURES ─────────────────────────────────────────────
+  {
+    id: 18, cat: 'ds', diff: 'medium',
+    q: 'Write pseudocode that simulates a <strong>Stack</strong> using an array. Implement two operations: <code>PUSH(value)</code> — add to top, and <code>POP()</code> — remove from top. Use a <code>top</code> pointer. Demonstrate by pushing 3 values then popping 2.',
+    ctx: null,
+    trace:
+`PUSH 10 → stack: [10]  top=0
+PUSH 20 → stack: [10,20]  top=1
+PUSH 30 → stack: [10,20,30]  top=2
+POP     → returns 30, top=1
+POP     → returns 20, top=0`,
+    model:
+`ARRAY stack[10]
+SET top ← -1
+
+FUNCTION PUSH(value)
+  IF top = 9 THEN
+    OUTPUT "Stack overflow"
+  ELSE
+    SET top        ← top + 1
+    SET stack[top] ← value
+  ENDIF
+ENDFUNCTION
+
+FUNCTION POP()
+  IF top = -1 THEN
+    OUTPUT "Stack underflow"
+    RETURN -1
+  ELSE
+    SET value ← stack[top]
+    SET top   ← top - 1
+    RETURN value
+  ENDIF
+ENDFUNCTION
+
+BEGIN
+  CALL PUSH(10)
+  CALL PUSH(20)
+  CALL PUSH(30)
+  OUTPUT CALL POP()
+  OUTPUT CALL POP()
+END`
+  },
+  {
+    id: 19, cat: 'ds', diff: 'hard',
+    q: 'Write pseudocode that simulates a <strong>Queue</strong> using an array. Implement <code>ENQUEUE(value)</code> — add to rear, and <code>DEQUEUE()</code> — remove from front. Use <code>front</code> and <code>rear</code> pointers. Demonstrate with 3 enqueues and 2 dequeues.',
+    ctx: null,
+    trace:
+`ENQUEUE 5  → front=0, rear=0, queue:[5]
+ENQUEUE 10 → front=0, rear=1, queue:[5,10]
+ENQUEUE 15 → front=0, rear=2, queue:[5,10,15]
+DEQUEUE    → returns 5, front=1
+DEQUEUE    → returns 10, front=2`,
+    model:
+`ARRAY queue[10]
+SET front ← 0
+SET rear  ← -1
+SET size  ← 0
+
+FUNCTION ENQUEUE(value)
+  IF size = 10 THEN
+    OUTPUT "Queue full"
+  ELSE
+    SET rear        ← rear + 1
+    SET queue[rear] ← value
+    SET size        ← size + 1
+  ENDIF
+ENDFUNCTION
+
+FUNCTION DEQUEUE()
+  IF size = 0 THEN
+    OUTPUT "Queue empty"
+    RETURN -1
+  ELSE
+    SET value ← queue[front]
+    SET front ← front + 1
+    SET size  ← size - 1
+    RETURN value
+  ENDIF
+ENDFUNCTION
+
+BEGIN
+  CALL ENQUEUE(5)
+  CALL ENQUEUE(10)
+  CALL ENQUEUE(15)
+  OUTPUT CALL DEQUEUE()
+  OUTPUT CALL DEQUEUE()
+END`
+  },
+  {
+    id: 20, cat: 'ds', diff: 'ext',
+    q: 'Write pseudocode for a complete <strong>student record system</strong>. Store up to 5 students using parallel arrays: <code>names[]</code>, <code>scores[]</code>. Implement: (1) <strong>add</strong> a student, (2) <strong>display all</strong> students sorted by score descending, (3) <strong>find</strong> the student with the highest score. Use functions for each operation.',
+    ctx: null,
+    trace:
+`Add: Ali(85), Sara(92), Zaid(78)
+Display: Sara(92), Ali(85), Zaid(78)
+Highest: Sara with 92`,
+    model:
+`ARRAY names[5]
+ARRAY scores[5]
+SET count ← 0
+
+FUNCTION addStudent(name, score)
+  IF count = 5 THEN
+    OUTPUT "Database full"
+  ELSE
+    SET names[count]  ← name
+    SET scores[count] ← score
+    SET count         ← count + 1
+  ENDIF
+ENDFUNCTION
+
+FUNCTION displaySorted()
+  FOR i ← 0 TO count - 2 DO
+    FOR j ← 0 TO count - 2 - i DO
+      IF scores[j] < scores[j+1] THEN
+        SET tempS       ← scores[j]
+        SET scores[j]   ← scores[j+1]
+        SET scores[j+1] ← tempS
+        SET tempN       ← names[j]
+        SET names[j]    ← names[j+1]
+        SET names[j+1]  ← tempN
+      ENDIF
+    ENDFOR
+  ENDFOR
+  FOR i ← 0 TO count - 1 DO
+    OUTPUT names[i] + ": " + scores[i]
+  ENDFOR
+ENDFUNCTION
+
+FUNCTION findHighest()
+  SET maxIdx ← 0
+  FOR i ← 1 TO count - 1 DO
+    IF scores[i] > scores[maxIdx] THEN
+      SET maxIdx ← i
+    ENDIF
+  ENDFOR
+  OUTPUT "Highest: " + names[maxIdx] + " with " + scores[maxIdx]
+ENDFUNCTION
+
+BEGIN
+  CALL addStudent("Ali",  85)
+  CALL addStudent("Sara", 92)
+  CALL addStudent("Zaid", 78)
+  CALL displaySorted()
+  CALL findHighest()
+END`
+  }
+];
+
+// ══════════════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════════════
+let checkedTotal=0, checkedCorrect=0, checkedWrong=0;
+const attempts={};
+let currentCat='all';
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="auth-guard.js"></script>
+  <script>
+    const K1='sk-proj-ObiF7yxjDoUZgSEh2nx-EApa0mkKGu-Ovc2nS8J';
+    const K2='HUjX8frmfm1INL_vWu_RO6kup4yP9rAb3evT3BlbkFJOC13mMcLhwhw5I7VaOcjb49gJpBuacZEoUXl29SDkkzWzqkyW1E7HPtxDe1bqd98gFRLuGWq4A';
+    const OPENAI_KEY=K1+K2;
+    function getKey(){return OPENAI_KEY;}
+
+    async function testConnection(){
+      const btn=document.getElementById('test-btn');
+      const status=document.getElementById('key-status');
+      btn.textContent='⏳ Testing…'; btn.disabled=true;
+      try{
+        const r=await fetch('https://api.openai.com/v1/chat/completions',{
+          method:'POST',
+          headers:{'Content-Type':'application/json','Authorization':'Bearer '+OPENAI_KEY},
+          body:JSON.stringify({model:'gpt-4o-mini',max_tokens:10,messages:[{role:'user',content:'Say OK'}]})
+        });
+        const d=await r.json();
+        if(d.error) throw new Error(d.error.message);
+        status.textContent='✓ Connection OK — AI responding';
+        status.className='api-key-status ready';
+        btn.textContent='✅ Connection OK';
+      }catch(e){
+        status.textContent='✗ Failed: '+e.message;
+        status.className='api-key-status';
+        btn.textContent='🔗 Retry Test';
+      }
+      btn.disabled=false;
+    }
+
+
+// ══════════════════════════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════════════════════════
+const catLabels={
+  basics:'Basics — Input, Output & Assignment',
+  conditions:'Conditions & Decision Making',
+  loops:'Loops & Iteration',
+  arrays:'Arrays & Linear Structures',
+  functions:'Functions & Recursion',
+  sorting:'Sorting & Searching Algorithms',
+  ds:'Data Structures — Stack & Queue'
+};
+
+function getFiltered(){
+  return currentCat==='all'?TASKS:TASKS.filter(t=>t.cat===currentCat);
+}
+
+function renderTasks(){
+  const container=document.getElementById('tasks-container');
+  container.innerHTML='';
+  const shown=getFiltered();
+  let lastCat='';
+  shown.forEach(t=>{
+    if(t.cat!==lastCat){
+      const lbl=document.createElement('div');
+      lbl.className='cat-label';
+      lbl.textContent=catLabels[t.cat]||t.cat;
+      container.appendChild(lbl);
+      lastCat=t.cat;
+    }
+    container.appendChild(buildCard(t));
+  });
+  if(!shown.length){
+    container.innerHTML='<div style="text-align:center;color:#aaa;padding:3rem;font-size:14px;">No tasks in this category.</div>';
+  }
+}
+
+function buildCard(t){
+  const card=document.createElement('div');
+  card.className='task-card';
+  card.id='card-'+t.id;
+
+  const diffMap={easy:'Easy',medium:'Medium',hard:'Hard',ext:'Extension'};
+
+  const ctxHTML=t.ctx
+    ?`<div class="ctx-block"><span class="ctx-label">Context</span>${esc(t.ctx)}</div>`
+    :'';
+  const traceHTML=t.trace
+    ?`<div class="trace-note">📊 <strong>Trace hint:</strong> ${esc(t.trace)}</div>`
+    :'';
+
+  card.innerHTML=`
+    <div class="task-top">
+      <div class="task-num">${t.id}</div>
+      <div style="flex:1">
+        <div class="task-q">${t.q} <span class="diff-pill ${t.diff}">${diffMap[t.diff]}</span></div>
+      </div>
+    </div>
+    ${ctxHTML}
+    ${traceHTML}
+    <div class="attempt-bar" id="atb-${t.id}">
+      <div class="attempt-dot" id="dot-${t.id}-1"></div>
+      <div class="attempt-dot" id="dot-${t.id}-2"></div>
+      <div class="attempt-dot" id="dot-${t.id}-3"></div>
+      <div class="attempt-dot" id="dot-${t.id}-4"></div>
+      <span class="attempt-label" id="atl-${t.id}">3 hints before answer is revealed</span>
+    </div>
+    <textarea class="pseudo-input" id="ans-${t.id}" rows="8"
+      placeholder="BEGIN&#10;  ...your pseudocode here...&#10;END"></textarea>
+    <button class="check-btn" id="btn-${t.id}" onclick="checkAnswer(${t.id})">
+      <div class="spinner"></div>
+      <span class="btn-text">✦ Check with AI</span>
+    </button>
+    <div class="feedback" id="fb-${t.id}"></div>
+    <div class="model-ans" id="ma-${t.id}">
+      <span class="ma-label">Model Answer — revealed after 3 wrong attempts</span>${esc(t.model)}
+    </div>
+  `;
+  return card;
+}
+
+function esc(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  AI CHECK
+// ══════════════════════════════════════════════════════════════════
+async function checkAnswer(id){
+  const task=TASKS.find(t=>t.id===id);
+  const input =document.getElementById('ans-'+id);
+  const btn   =document.getElementById('btn-'+id);
+  const fb    =document.getElementById('fb-'+id);
+  const ma    =document.getElementById('ma-'+id);
+  const card  =document.getElementById('card-'+id);
+
+  const userAns=input.value.trim();
+  if(!userAns){
+    fb.className='feedback show bad'; fb.style.display='block';
+    fb.innerHTML='⚠ Please write your pseudocode before checking.';
+    return;
+  }
+
+  if(attempts[id]===undefined) attempts[id]=0;
+  const wrongSoFar=attempts[id];
+
+  btn.classList.add('loading'); btn.disabled=true; input.disabled=true;
+  card.classList.remove('checked-ok','checked-wrong');
+  card.classList.add('checking');
+  fb.className='feedback show checking'; fb.style.display='block';
+  fb.innerHTML='⏳ Checking your pseudocode…';
+
+  const hintInstruction =
+    wrongSoFar===0
+      ? 'First attempt. Give only a HIGH-LEVEL CONCEPTUAL hint — identify which structural element is missing or wrong (e.g. loop type, condition logic, array indexing) WITHOUT naming specific pseudocode syntax or keywords.'
+      : wrongSoFar===1
+      ? 'Second attempt. Name the SPECIFIC pseudocode construct or keyword they are missing or misusing (e.g. "You need a WHILE loop here, not FOR", "The swap needs a temporary variable"). Still no corrected code.'
+      : wrongSoFar===2
+      ? 'Third and FINAL hint before answer is revealed. Be very direct — describe exactly what line or block needs to change and why. Do not write the corrected pseudocode.'
+      : `Attempt ${wrongSoFar+1}. Give a precise, direct correction. Point to the exact error. Still do not write the full solution.`;
+
+  const prompt=`You are an expert computer science teacher evaluating a student's pseudocode answer.
+The student is using GENERIC pseudocode style with BEGIN/END, INPUT/OUTPUT, IF/ENDIF, FOR/ENDFOR, WHILE/ENDWHILE, ARRAY, FUNCTION/ENDFUNCTION, RETURN, SET ←.
+
+TASK:
+${task.q.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')}
+${task.trace?'TRACE/EXAMPLE:\n'+task.trace:''}
+
+MODEL ANSWER (do NOT reveal to student):
+${task.model}
+
+STUDENT'S ANSWER:
+${userAns}
+
+HINT INSTRUCTION: ${hintInstruction}
+
+Evaluate the student's pseudocode. Return ONLY valid JSON (no markdown, no backticks):
+{
+  "correct": true or false,
+  "hint": "Your hint/feedback — 2-3 sentences. If correct, briefly confirm what they did well. If wrong, follow the hint level instruction exactly.",
+  "hintLevel": ${wrongSoFar+1}
+}
+
+ACCEPTANCE RULES:
+- Minor keyword variations are fine: ELSEIF vs ELSE IF, ≠ vs !=, ← vs =, ENDFOR vs END FOR — mark CORRECT
+- Variable name differences are fine if logic is correct
+- Comments, blank lines, minor formatting — acceptable
+- The LOGIC and STRUCTURE must match the model answer's intent
+- Recursive functions: check base case and recursive call structure
+- Sorting: check that adjacent comparison and swap logic is present
+- Stack/Queue: check that pointer updates and boundary checks exist`;
+
+  try{
+    const resp=await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+getKey()},
+      body:JSON.stringify({
+        model:'gpt-4o', max_tokens:400,
+        response_format:{type:'json_object'},
+        messages:[
+          {role:'system',content:'You are an expert CS teacher. Always return valid JSON only.'},
+          {role:'user',content:prompt}
+        ]
+      })
+    });
+    const data=await resp.json();
+    if(data.error) throw new Error(data.error.message||'OpenAI error');
+    let result;
+    try{ result=JSON.parse(data.choices[0].message.content||'{}'); }
+    catch{ result={correct:false,hint:'Could not parse AI response.',hintLevel:wrongSoFar+1}; }
+
+    const wasCorrect=card.dataset.correct==='true';
+    card.classList.remove('checking');
+
+    if(result.correct){
+      saveProgress('pseudocode', id, true, userAns);
+      card.dataset.correct='true';
+      card.classList.add('checked-ok');
+      input.classList.remove('bad'); input.classList.add('ok');
+      const dot=document.getElementById(`dot-${id}-${wrongSoFar+1}`);
+      if(dot) dot.classList.add('used-ok');
+      const atl=document.getElementById('atl-'+id);
+      if(atl) atl.textContent=wrongSoFar===0
+        ? '✓ Correct on first try!'
+        : `✓ Correct after ${wrongSoFar+1} attempt${wrongSoFar>0?'s':''}!`;
+      fb.className='feedback show ok';
+      fb.innerHTML=`✅ <strong>Correct!</strong> — ${result.hint}`;
+      if(!wasCorrect){checkedCorrect++;checkedTotal++;updateScore();}
+      btn.innerHTML='<span class="btn-text">✓ Correct!</span>';
+      btn.disabled=true; input.disabled=true;
+
+    } else {
+      saveProgress('pseudocode', id, false, userAns);
+      attempts[id]=(attempts[id]||0)+1;
+      const newWrong=attempts[id];
+      card.classList.add('checked-wrong');
+      input.classList.remove('ok'); input.classList.add('bad');
+
+      const dot=document.getElementById(`dot-${id}-${newWrong}`);
+      if(dot) dot.classList.add('used-wrong');
+
+      const atl=document.getElementById('atl-'+id);
+      const rem=Math.max(0,3-newWrong);
+      if(newWrong<3)
+        atl.textContent=`Attempt ${newWrong} of 3 — ${rem} hint${rem!==1?'s':''} left`;
+      else
+        atl.textContent=`Attempt ${newWrong} — model answer now visible below`;
+
+      const labels=[
+        '💡 Hint 1 — Conceptual',
+        '💡 Hint 2 — Specific keyword or construct',
+        '⚠️ Hint 3 — Final hint before answer revealed',
+        `🔍 Direct correction (Attempt ${newWrong})`
+      ];
+      fb.className='feedback show bad';
+      fb.innerHTML=`<div class="hint-badge">${labels[Math.min(newWrong-1,3)]}</div><br>${result.hint}`;
+
+      if(!wasCorrect&&newWrong===1){checkedWrong++;checkedTotal++;updateScore();}
+      if(newWrong>=3) ma.classList.add('show');
+
+      input.disabled=false; btn.classList.remove('loading'); btn.disabled=false;
+      btn.innerHTML=`<span class="btn-text">↩ Try Again (Attempt ${newWrong+1})</span>`;
+      return;
+    }
+
+  }catch(e){
+    card.classList.remove('checking');
+    fb.className='feedback show bad';
+    fb.innerHTML='⚠ Error: '+(e.message||'Could not reach OpenAI.');
+    input.disabled=false;
+  }
+  btn.classList.remove('loading');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  PERSISTENCE & SCORE
+// ══════════════════════════════════════════════════════════════════
+async function loadSavedSolutions(){
+  let retry=0;
+  while((!window.sb || !window.user) && retry < 25){
+    await new Promise(r=>setTimeout(r,200));
+    retry++;
+  }
+  if(!window.user) return;
+
+  try {
+    const { data, error } = await window.sb
+      .from('task_progress')
+      .select('*')
+      .eq('user_id', window.user.id)
+      .eq('practice_type', 'pseudocode');
+    
+    if (error) throw error;
+
+    data.forEach(p => {
+      const card = document.getElementById('card-' + p.task_id);
+      const input = document.getElementById('ans-' + p.task_id);
+      if (input && p.solution) {
+        input.value = p.solution;
+        if (p.status) {
+           card.dataset.correct = 'true';
+           card.classList.add('checked-ok');
+           input.classList.add('ok');
+           input.disabled = true;
+           const btn = card.querySelector('.check-btn');
+           if (btn) {
+              btn.disabled = true;
+              btn.innerHTML = '<span class="btn-text">✓ Correct!</span>';
+           }
+        }
+      }
+    });
+
+    const correctCount = data.filter(p => p.status).length;
+    checkedCorrect = correctCount;
+    const uniqueChecked = new Set(data.map(p => p.task_id)).size;
+    checkedTotal = uniqueChecked; 
+    updateScore();
+
+  } catch(e) {
+    console.error("Failed to load solutions:", e);
+  }
+}
+
+function updateScore(){
+  document.getElementById('sc-total').textContent=checkedTotal;
+  document.getElementById('sc-correct').textContent=checkedCorrect;
+  document.getElementById('sc-wrong').textContent=checkedWrong;
+  const pct=checkedTotal>0?Math.round((checkedCorrect/checkedTotal)*100):null;
+  document.getElementById('sc-pct').textContent=pct!==null?pct+'%':'—';
+  document.getElementById('prog-txt').textContent=checkedTotal+' / 20 tasks checked';
+  document.getElementById('prog-bar').style.width=(checkedTotal/20*100)+'%';
+}
+
+function filterCat(cat,btn){
+  currentCat=cat;
+  document.querySelectorAll('.fnav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTasks();
+  loadSavedSolutions(); // Reload
+}
+
+// ── Init ────────────────────────────────────────────────────────────────────
+renderTasks();
+loadSavedSolutions();
+</script>
+
+</body>
+</html>

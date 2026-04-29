@@ -165,6 +165,10 @@
                     <div class="stat-val" id="avg-php">0%</div>
                     <div class="stat-label">Avg PHP/JS Progress</div>
                 </div>
+                <div class="stat-card">
+                    <div class="stat-val" id="avg-pseudo">0%</div>
+                    <div class="stat-label">Avg Pseudocode Progress</div>
+                </div>
             </div>
 
             <div class="user-table-wrap">
@@ -174,6 +178,7 @@
                             <th>Student Email</th>
                             <th>SQL Mastery</th>
                             <th>PHP & JS Mastery</th>
+                            <th>Pseudocode</th>
                             <th>Last Active</th>
                         </tr>
                     </thead>
@@ -251,16 +256,20 @@
             
             let totalSql = 0;
             let totalPhp = 0;
+            let totalPseudo = 0;
 
             profiles.forEach(user => {
                 const userSqlCount = progress.filter(p => p.user_id === user.id && p.practice_type === 'sql').length;
                 const userPhpCount = progress.filter(p => p.user_id === user.id && p.practice_type === 'php_js').length;
+                const userPseudoCount = progress.filter(p => p.user_id === user.id && p.practice_type === 'pseudocode').length;
                 
                 const sqlPct = Math.round((userSqlCount / 40) * 100);
                 const phpPct = Math.round((userPhpCount / 40) * 100);
+                const pseudoPct = Math.round((userPseudoCount / 20) * 100);
 
                 totalSql += sqlPct;
                 totalPhp += phpPct;
+                totalPseudo += pseudoPct;
 
                 const row = document.createElement('tr');
                 row.innerHTML = `
@@ -275,6 +284,11 @@
                         <div class="progress-bar-bg"><div class="progress-fill" style="width:${phpPct}%; background:#1D9E75;"></div></div>
                         <span style="font-size:11px; color:#999; margin-left:8px;">${userPhpCount}/40</span>
                     </td>
+                    <td>
+                        <span class="prog-badge" style="background:#EEEDFE; color:#26215C;">${pseudoPct}%</span>
+                        <div class="progress-bar-bg"><div class="progress-fill" style="width:${pseudoPct}%; background:#3C3489;"></div></div>
+                        <span style="font-size:11px; color:#999; margin-left:8px;">${userPseudoCount}/20</span>
+                    </td>
                     <td class="time-cell">${new Date(user.last_active).toLocaleString()}</td>
                 `;
                 tbody.appendChild(row);
@@ -284,6 +298,7 @@
             document.getElementById('total-users').textContent = profiles.length;
             document.getElementById('avg-sql').textContent = Math.round(totalSql / (profiles.length || 1)) + '%';
             document.getElementById('avg-php').textContent = Math.round(totalPhp / (profiles.length || 1)) + '%';
+            document.getElementById('avg-pseudo').textContent = Math.round(totalPseudo / (profiles.length || 1)) + '%';
         }
 
         document.addEventListener('DOMContentLoaded', initAdmin);

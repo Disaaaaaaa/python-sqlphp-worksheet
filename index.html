@@ -393,6 +393,25 @@
                 <span class="badge badge-exam">40 Tasks</span>
             </div>
         </a>
+
+        <!-- Practice: Pseudocode 20 Tasks -->
+        <a href="pseudocode-practice.html" class="module-card" id="pseudocode-practice-card">
+            <div class="module-icon"><span>📝</span></div>
+            <h2>Pseudocode Practice (20 Tasks)</h2>
+            <p>Master algorithm logic with BEGIN/END syntax and AI-powered progressive hints.</p>
+            <div class="progress-container" style="margin-bottom: 12px; display:none;" id="pseudocode-progress">
+                <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; margin-bottom:4px;">
+                    <span>PROGRESS</span><span id="pseudocode-pct">0%</span>
+                </div>
+                <div style="background:#eee; height:6px; border-radius:3px; overflow:hidden;">
+                    <div id="pseudocode-bar" style="background:var(--accent2); height:100%; width:0%; transition:width 0.5s;"></div>
+                </div>
+            </div>
+            <div class="module-meta">
+                <span class="badge badge-practice">Interactive</span>
+                <span class="badge badge-exam">20 Challenges</span>
+            </div>
+        </a>
     </div>
 
     <footer>
@@ -436,6 +455,11 @@
             const phpTasks = data.filter(d => d.practice_type === 'php_js');
             const phpUnique = new Set(phpTasks.map(t => t.task_id)).size;
             updateCardProgress('php-js', phpUnique, 40);
+
+            // Process Pseudocode progress
+            const pseudoTasks = data.filter(d => d.practice_type === 'pseudocode');
+            const pseudoUnique = new Set(pseudoTasks.map(t => t.task_id)).size;
+            updateCardProgress('pseudocode', pseudoUnique, 20);
 
         } catch (e) {
             console.error("Dashboard progress failed:", e);
