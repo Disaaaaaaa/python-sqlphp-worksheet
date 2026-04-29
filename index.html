@@ -375,6 +375,25 @@
             </div>
         </a>
 
+        <!-- Practice: Prolog 20 Tasks -->
+        <a href="prolog-practice.html" class="module-card" id="prolog-practice-card">
+            <div class="module-icon"><span>🧠</span></div>
+            <h2>Prolog Practice (20 Tasks)</h2>
+            <p>Master logic programming, facts, and rules with AI-driven validation.</p>
+            <div class="progress-container" style="margin-bottom: 12px; display:none;" id="prolog-progress">
+                <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; margin-bottom:4px;">
+                    <span>PROGRESS</span><span id="prolog-pct">0%</span>
+                </div>
+                <div style="background:#eee; height:6px; border-radius:3px; overflow:hidden;">
+                    <div id="prolog-bar" style="background:#C0392B; height:100%; width:0%; transition:width 0.5s;"></div>
+                </div>
+            </div>
+            <div class="module-meta">
+                <span class="badge badge-practice">Logic</span>
+                <span class="badge badge-exam">20 Tasks</span>
+            </div>
+        </a>
+
         <!-- Practice: SQL 40 Tasks -->
         <a href="sql-practice.html" class="module-card" id="sql-practice-card">
             <div class="module-icon"><span>🤖</span></div>
@@ -450,12 +469,14 @@
             let sqlCompleted = 0;
             let phpJsCompleted = 0;
             let pseudoCompleted = 0;
+            let prologCompleted = 0;
 
             if (data) {
                 data.forEach(task => {
                     if (task.practice_type === 'sql') sqlCompleted++;
                     if (task.practice_type === 'php_js') phpJsCompleted++;
                     if (task.practice_type === 'pseudocode') pseudoCompleted++;
+                    if (task.practice_type === 'prolog') prologCompleted++;
                 });
             }
 
@@ -476,6 +497,12 @@
             document.getElementById('pseudocode-progress').style.display = 'block';
             document.getElementById('pseudocode-pct').textContent = pseudoPct + '%';
             document.getElementById('pseudocode-bar').style.width = pseudoPct + '%';
+
+            // Update Prolog Progress (20 tasks max)
+            const prologPct = Math.min(100, Math.round((prologCompleted / 20) * 100));
+            document.getElementById('prolog-progress').style.display = 'block';
+            document.getElementById('prolog-pct').textContent = prologPct + '%';
+            document.getElementById('prolog-bar').style.width = prologPct + '%';
 
         } catch (e) {
             console.error("Dashboard progress failed:", e);

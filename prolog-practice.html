@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prolog — 20 Practice Tasks</title>
+<style>
+:root{
+  --prolog:#C0392B;--prolog-dark:#7B0D0D;--prolog-light:#FDEDEB;
+  --green:#1D9E75;--blue:#185FA5;--purple:#3C3489;--orange:#D85A30;
+  --font-sans:system-ui,-apple-system,sans-serif;
+  --font-mono:'Courier New',Courier,monospace;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);color:#1a1a1a;background:#f0f2f5;min-height:100vh;}
+.page{max-width:980px;margin:0 auto;padding:1rem 0.75rem 5rem;}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#1a0505 0%,#7B0D0D 35%,#C0392B 70%,#8B2500 100%);border-radius:22px;padding:2.4rem 2rem 2rem;margin-bottom:1.4rem;color:white;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:240px;height:240px;background:rgba(255,255,255,0.04);border-radius:50%;}
+.hero::after{content:'';position:absolute;bottom:-80px;left:-50px;width:280px;height:280px;background:rgba(255,255,255,0.03);border-radius:50%;}
+.hero-inner{position:relative;z-index:1;}
+.hero-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;opacity:.65;margin-bottom:.4rem;}
+.hero h1{font-size:26px;font-weight:800;margin-bottom:.4rem;line-height:1.25;}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#FFB3B3,#FFE0A0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:14px;opacity:.85;max-width:660px;line-height:1.6;}
+.hero-tags{display:flex;gap:8px;margin-top:1.1rem;flex-wrap:wrap;}
+.htag{background:rgba(255,255,255,0.13);border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:4px 13px;font-size:11px;font-weight:600;}
+
+/* SYNTAX REFERENCE */
+.style-guide{margin-top:1rem;background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:.8rem 1rem;font-size:12px;line-height:1.9;font-family:var(--font-mono);color:rgba(255,255,255,.85);}
+.style-guide-title{font-family:var(--font-sans);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:rgba(255,255,255,.45);margin-bottom:.4rem;}
+.sg-kw{color:#FFB3B3;font-weight:700;}
+.sg-cm{color:rgba(255,255,255,.45);font-style:italic;}
+
+/* API KEY BAR */
+.api-key-bar{margin-top:1.2rem;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:.9rem 1.1rem;}
+.api-key-label{font-size:11px;font-weight:700;opacity:.75;margin-bottom:.45rem;letter-spacing:.5px;}
+.api-key-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.api-key-status{font-size:11.5px;font-weight:600;opacity:.75;}
+.api-key-status.ready{color:#FFB3B3;opacity:1;}
+.test-btn{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:12px;font-weight:700;color:white;transition:background .2s;}
+.test-btn:hover{background:rgba(255,255,255,0.22);}
+.test-btn:disabled{opacity:.5;cursor:not-allowed;}
+
+/* SCOREBOARD */
+.scoreboard{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.4rem;}
+.score-card{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:1rem;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.05);}
+.sc-val{font-size:26px;font-weight:800;color:#111;line-height:1;}
+.sc-lab{font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:4px;}
+.score-card.total .sc-val{color:var(--blue);}
+.score-card.correct .sc-val{color:var(--green);}
+.score-card.wrong .sc-val{color:var(--orange);}
+.score-card.pct .sc-val{color:var(--purple);}
+
+/* PROGRESS */
+.progress-wrap{background:white;border:1px solid #e5e7eb;border-radius:var(--radius);padding:.9rem 1.2rem;margin-bottom:1.4rem;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+.progress-top{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:#666;margin-bottom:.5rem;}
+.progress-bar-bg{background:#eee;border-radius:10px;height:8px;overflow:hidden;}
+.progress-bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--prolog),var(--orange));width:0%;transition:width .4s ease;}
+
+/* FILTER NAV */
+.filter-nav{display:flex;gap:6px;margin-bottom:1.4rem;flex-wrap:wrap;background:white;padding:10px;border-radius:var(--radius);box-shadow:0 2px 10px rgba(0,0,0,.07);}
+.fnav-btn{background:#f4f4f6;border:1.5px solid #e2e2e6;border-radius:10px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;color:#555;transition:all .2s;white-space:nowrap;}
+.fnav-btn:hover{background:#7B0D0D;color:white;border-color:#7B0D0D;}
+.fnav-btn.active{background:linear-gradient(135deg,var(--prolog-dark),var(--prolog));color:white;border-color:transparent;}
+
+/* CAT LABEL */
+.cat-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#888;padding:.5rem 0 .3rem;margin-top:.5rem;}
+
+/* TASK CARD */
+.task-card{background:white;border:1.5px solid #e5e7eb;border-left:5px solid var(--prolog);border-radius:var(--radius);padding:1.4rem 1.5rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:border-color .2s;}
+.task-card.checked-ok{border-color:var(--green)!important;background:#F5FCF8;}
+.task-card.checked-wrong{border-color:#C0392B!important;background:#FEF5F3;}
+.task-card.checking{border-color:#BA7517!important;background:#FFFBF0;}
+
+.task-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:.85rem;}
+.task-num{min-width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--prolog-dark),var(--prolog));color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.task-meta{flex:1;}
+.task-q{font-size:14px;font-weight:600;line-height:1.65;color:#111;}
+.task-q code{background:#FDEDEB;color:#7B0D0D;padding:1px 6px;border-radius:4px;font-family:var(--font-mono);font-size:12.5px;font-weight:700;}
+.diff-pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 9px;border-radius:9px;margin-left:6px;vertical-align:middle;text-transform:uppercase;letter-spacing:.4px;}
+.diff-pill.easy{background:#EAF3DE;color:#27500A;}
+.diff-pill.medium{background:#FAEEDA;color:#633806;}
+.diff-pill.hard{background:#FDEDEB;color:#4A1B0C;}
+.diff-pill.ext{background:#EEEDFE;color:#26215C;}
+
+/* CONTEXT / KB BLOCK */
+.ctx-block{background:#1C0A0A;color:#F5C6C6;border-radius:10px;padding:.8rem 1rem;margin-bottom:.85rem;font-size:13px;font-family:var(--font-mono);line-height:1.85;overflow-x:auto;white-space:pre;}
+.ctx-label{font-family:var(--font-sans);font-size:10.5px;font-weight:700;color:rgba(245,198,198,.5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.4rem;display:block;}
+.ctx-kw{color:#FF9999;font-weight:700;}
+.ctx-var{color:#FFD700;}
+.ctx-str{color:#98FB98;}
+.ctx-cm{color:rgba(245,198,198,.4);font-style:italic;}
+
+/* QUERY EXAMPLE */
+.query-box{background:#F9F2F2;border:1px solid #E8BFBF;border-radius:8px;padding:7px 12px;margin-bottom:.85rem;font-size:12.5px;font-family:var(--font-mono);color:#4A1B0C;line-height:1.7;}
+.query-label{font-family:var(--font-sans);font-size:10px;font-weight:700;color:#C0392B;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.25rem;display:block;}
+
+/* ATTEMPT BAR */
+.attempt-bar{display:flex;align-items:center;gap:7px;margin-bottom:.8rem;}
+.attempt-dot{width:11px;height:11px;border-radius:50%;background:#e2e5ea;border:1.5px solid #d0d3d8;transition:all .25s;}
+.attempt-dot.used-wrong{background:#E8A48B;border-color:#C0392B;}
+.attempt-dot.used-ok{background:#5DCAA5;border-color:var(--green);}
+.attempt-label{font-size:11px;color:#888;font-weight:600;}
+
+/* TEXTAREA */
+textarea.prolog-input{width:100%;border:1.5px solid #dce0e8;border-radius:10px;padding:10px 13px;font-size:13.5px;background:#FDF9F9;color:#1a1a1a;font-family:var(--font-mono);resize:vertical;min-height:110px;outline:none;transition:border-color .2s;line-height:1.85;}
+textarea.prolog-input:focus{border-color:var(--prolog);background:white;box-shadow:0 0 0 3px rgba(192,57,43,.09);}
+textarea.prolog-input:disabled{background:#f0f0f0;color:#666;border-color:#ddd;cursor:not-allowed;}
+textarea.prolog-input.ok{border-color:var(--green);}
+textarea.prolog-input.bad{border-color:#C0392B;}
+
+/* CHECK BUTTON */
+.check-btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--prolog-dark),var(--prolog));color:white;border:none;border-radius:10px;padding:9px 20px;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:8px;box-shadow:0 4px 12px rgba(192,57,43,.28);transition:all .2s;}
+.check-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(192,57,43,.35);}
+.check-btn:disabled{background:#aaa;cursor:not-allowed;transform:none;box-shadow:none;}
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;display:none;}
+.check-btn.loading .spinner{display:block;}
+.check-btn.loading .btn-text{display:none;}
+
+/* FEEDBACK */
+.feedback{margin-top:10px;padding:11px 14px;border-radius:10px;font-size:13px;line-height:1.75;display:none;}
+.feedback.show{display:block;}
+.feedback.ok{background:#EAF3DE;border:1.5px solid #7DC55A;color:#1D4F0A;}
+.feedback.bad{background:#FDEDEB;border:1.5px solid #E8A48B;color:#4A1B0C;}
+.feedback.checking{background:#FFF8E6;border:1.5px solid #F5C842;color:#633806;}
+.hint-badge{display:inline-block;font-size:10px;font-weight:700;background:#FFF8E6;border:1px solid #F5C842;color:#633806;border-radius:7px;padding:2px 8px;margin-bottom:6px;}
+
+/* MODEL ANSWER */
+.model-ans{margin-top:10px;background:#1C0A0A;color:#F5C6C6;border-radius:10px;padding:.9rem 1rem;font-family:var(--font-mono);font-size:13px;line-height:1.9;display:none;white-space:pre-wrap;}
+.model-ans.show{display:block;}
+.ma-label{font-family:var(--font-sans);font-size:10px;color:rgba(245,198,198,.4);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.5rem;display:block;}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.task-card{animation:fadeIn .25s ease;}
+
+@media(max-width:600px){
+  .scoreboard{grid-template-columns:repeat(2,1fr);}
+  .sc-val{font-size:20px;}
+}
+</style>
+</head>
+<body>
+<!-- Authentication Guard -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+<script src="auth-guard.js"></script>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">CS — Logic Programming</div>
+      <h1>Prolog — <em>20 Practice Tasks</em></h1>
+      <p>Write Prolog facts, rules, and queries for each task. Click <strong>Check with AI</strong> — you get up to 3 progressive hints before the model answer is revealed.</p>
+      <div class="hero-tags">
+        <span class="htag">Facts</span>
+        <span class="htag">Rules</span>
+        <span class="htag">Queries</span>
+        <span class="htag">Unification</span>
+        <span class="htag">GPT-4o Checking</span>
+      </div>
+
+      <!-- SYNTAX REFERENCE -->
+      <div class="style-guide">
+        <div class="style-guide-title">📋 Prolog Syntax Reference</div>
+<span class="sg-kw">fact.</span>                          <span class="sg-cm">% simple fact — ends with full stop</span>
+<span class="sg-kw">parent(tom, bob).</span>              <span class="sg-cm">% fact with arguments</span>
+<span class="sg-kw">head :- body.</span>                  <span class="sg-cm">% rule — :- means "if"</span>
+<span class="sg-kw">grandparent(X,Z) :- parent(X,Y), parent(Y,Z).</span>
+<span class="sg-kw">?- parent(tom, Who).</span>           <span class="sg-cm">% query — starts with ?-</span>
+<span class="sg-kw">X = Y</span>                          <span class="sg-cm">% unification</span>
+<span class="sg-kw">X \= Y</span>                         <span class="sg-cm">% not equal</span>
+<span class="sg-kw">X is 3 + 4</span>                     <span class="sg-cm">% arithmetic evaluation</span>
+<span class="sg-kw">X &gt; Y  X &lt; Y  X >= Y  X =&lt; Y</span> <span class="sg-cm">% comparison</span>
+<span class="sg-kw">Variables</span> start with Uppercase  <span class="sg-cm">% atoms start with lowercase</span>
+<span class="sg-kw">,</span> = AND   <span class="sg-kw">;</span> = OR              <span class="sg-cm">% connectives</span>
+      </div>
+
+      <!-- API STATUS -->
+      <div class="api-key-bar">
+        <div class="api-key-label">🔑 OpenAI API — Connected</div>
+        <div class="api-key-row">
+          <div class="api-key-status ready" id="key-status">✓ API key configured — ready to check</div>
+          <button class="test-btn" onclick="testConnection()" id="test-btn">🔗 Test Connection</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCOREBOARD -->
+  <div class="scoreboard">
+    <div class="score-card total"><div class="sc-val" id="sc-total">0</div><div class="sc-lab">Checked</div></div>
+    <div class="score-card correct"><div class="sc-val" id="sc-correct">0</div><div class="sc-lab">Correct</div></div>
+    <div class="score-card wrong"><div class="sc-val" id="sc-wrong">0</div><div class="sc-lab">Incorrect</div></div>
+    <div class="score-card pct"><div class="sc-val" id="sc-pct">—</div><div class="sc-lab">Score</div></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-top"><span>Progress</span><span id="prog-txt">0 / 20 tasks checked</span></div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-bar"></div></div>
+  </div>
+
+  <!-- FILTER NAV -->
+  <div class="filter-nav">
+    <button class="fnav-btn active" onclick="filterCat('all',this)">All 20</button>
+    <button class="fnav-btn" onclick="filterCat('facts',this)">Facts</button>
+    <button class="fnav-btn" onclick="filterCat('queries',this)">Queries</button>
+    <button class="fnav-btn" onclick="filterCat('rules',this)">Rules</button>
+    <button class="fnav-btn" onclick="filterCat('arithmetic',this)">Arithmetic</button>
+    <button class="fnav-btn" onclick="filterCat('unification',this)">Unification</button>
+    <button class="fnav-btn" onclick="filterCat('combined',this)">Combined KB</button>
+  </div>
+
+  <div id="tasks-container"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  TASKS
+// ══════════════════════════════════════════════════════════════════
+const TASKS = [
+
+// ── FACTS ────────────────────────────────────────────────────────
+{
+  id:1, cat:'facts', diff:'easy',
+  q:'Write <strong>5 Prolog facts</strong> to represent the following information about animals: a cat is an animal, a dog is an animal, a parrot is a bird, a parrot is an animal, and a dog can run.',
+  ctx:null,
+  query:null,
+  model:
+`animal(cat).
+animal(dog).
+bird(parrot).
+animal(parrot).
+can_run(dog).`
+},
+{
+  id:2, cat:'facts', diff:'easy',
+  q:'Write Prolog facts to represent a family. Tom is the parent of Bob and Liz. Bob is the parent of Ann and Pat. Use the predicate <code>parent(Parent, Child)</code>.',
+  ctx:null,
+  query:null,
+  model:
+`parent(tom, bob).
+parent(tom, liz).
+parent(bob, ann).
+parent(bob, pat).`
+},
+{
+  id:3, cat:'facts', diff:'easy',
+  q:'Write Prolog facts for a school database. Use: <code>student(Name, Grade)</code> and <code>subject(Name, Subject)</code>. Add 3 students (in grade 10 or 11) and show that Alice and Bob study "CS".',
+  ctx:null,
+  query:null,
+  model:
+`student(alice, 10).
+student(bob, 11).
+student(cara, 10).
+subject(alice, cs).
+subject(bob, cs).
+subject(cara, math).`
+},
+{
+  id:4, cat:'facts', diff:'medium',
+  q:'Write Prolog facts to represent a simple food database. Use <code>food(Name)</code>, <code>healthy(Name)</code>, and <code>tasty(Name)</code>. Include at least 4 foods; make apple and salad healthy; make pizza and apple tasty.',
+  ctx:null,
+  query:null,
+  model:
+`food(apple).
+food(pizza).
+food(salad).
+food(burger).
+healthy(apple).
+healthy(salad).
+tasty(pizza).
+tasty(apple).`
+},
+
+// ── QUERIES ──────────────────────────────────────────────────────
+{
+  id:5, cat:'queries', diff:'easy',
+  q:'Using the knowledge base below, write Prolog <strong>queries</strong> to find: (1) all children of tom, (2) whether liz is a child of tom, (3) all grandchildren of tom (using a two-step parent query).',
+  ctx:
+`parent(tom, bob).
+parent(tom, liz).
+parent(bob, ann).
+parent(bob, pat).`,
+  query:`Expected query results:
+(1) ?- parent(tom, X).   → X = bob ; X = liz
+(2) ?- parent(tom, liz). → true
+(3) ?- parent(tom, Y), parent(Y, Z).  → Z = ann ; Z = pat`,
+  model:
+`% Query 1 – all children of tom:
+?- parent(tom, X).
+
+% Query 2 – is liz a child of tom?
+?- parent(tom, liz).
+
+% Query 3 – all grandchildren of tom:
+?- parent(tom, Y), parent(Y, Z).`
+},
+{
+  id:6, cat:'queries', diff:'easy',
+  q:'Using the knowledge base below, write queries to find: (1) all healthy foods, (2) all foods that are both healthy AND tasty, (3) all foods that are tasty but NOT healthy (use <code>\\+</code> for negation).',
+  ctx:
+`food(apple).
+food(pizza).
+food(salad).
+food(burger).
+healthy(apple).
+healthy(salad).
+tasty(pizza).
+tasty(apple).`,
+  query:`Expected:
+(1) → apple, salad
+(2) → apple
+(3) → pizza`,
+  model:
+`% Query 1 – all healthy foods:
+?- healthy(X).
+
+% Query 2 – healthy AND tasty:
+?- healthy(X), tasty(X).
+
+% Query 3 – tasty but NOT healthy:
+?- tasty(X), \+ healthy(X).`
+},
+{
+  id:7, cat:'queries', diff:'medium',
+  q:'Using the student database below, write queries to find: (1) all students in grade 10, (2) all students who study "cs", (3) all students in grade 10 who study "cs".',
+  ctx:
+`student(alice, 10).
+student(bob, 11).
+student(cara, 10).
+student(dan, 11).
+subject(alice, cs).
+subject(bob, cs).
+subject(cara, math).
+subject(dan, cs).`,
+  query:`Expected:
+(1) → alice, cara
+(2) → alice, bob, dan
+(3) → alice`,
+  model:
+`% Query 1 – all grade 10 students:
+?- student(X, 10).
+
+% Query 2 – all CS students:
+?- subject(X, cs).
+
+% Query 3 – grade 10 students who study CS:
+?- student(X, 10), subject(X, cs).`
+},
+
+// ── RULES ────────────────────────────────────────────────────────
+{
+  id:8, cat:'rules', diff:'easy',
+  q:'Using the parent facts below, write a Prolog <strong>rule</strong> for <code>grandparent(X, Z)</code> — X is a grandparent of Z if X is a parent of Y and Y is a parent of Z. Then write a query to find all grandparents of ann.',
+  ctx:
+`parent(tom, bob).
+parent(tom, liz).
+parent(bob, ann).
+parent(bob, pat).`,
+  query:`Expected: ?- grandparent(X, ann). → X = tom`,
+  model:
+`grandparent(X, Z) :-
+    parent(X, Y),
+    parent(Y, Z).
+
+?- grandparent(X, ann).`
+},
+{
+  id:9, cat:'rules', diff:'easy',
+  q:'Write a Prolog rule <code>sibling(X, Y)</code> — X and Y are siblings if they share the same parent AND X and Y are different people. Use the parent facts below. Query: who are ann\'s siblings?',
+  ctx:
+`parent(tom, bob).
+parent(tom, liz).
+parent(bob, ann).
+parent(bob, pat).`,
+  query:`Expected: ?- sibling(ann, Y). → Y = pat`,
+  model:
+`sibling(X, Y) :-
+    parent(P, X),
+    parent(P, Y),
+    X \= Y.
+
+?- sibling(ann, Y).`
+},
+{
+  id:10, cat:'rules', diff:'medium',
+  q:'Write a rule <code>ancestor(X, Y)</code> — X is an ancestor of Y if X is a parent of Y, OR X is a parent of someone who is an ancestor of Y (recursive rule). Add the parent facts and query: is tom an ancestor of ann?',
+  ctx:
+`parent(tom, bob).
+parent(tom, liz).
+parent(bob, ann).
+parent(bob, pat).`,
+  query:`Expected:
+?- ancestor(tom, ann). → true
+?- ancestor(X, ann).   → X = bob ; X = tom`,
+  model:
+`ancestor(X, Y) :-
+    parent(X, Y).
+ancestor(X, Y) :-
+    parent(X, Z),
+    ancestor(Z, Y).
+
+?- ancestor(tom, ann).`
+},
+{
+  id:11, cat:'rules', diff:'medium',
+  q:'Write Prolog rules for a classification system. A creature is a <code>pet</code> if it is an animal and it is domestic. A creature is <code>wild</code> if it is an animal and it is not domestic. Add appropriate facts and write queries to find all pets and all wild animals.',
+  ctx:
+`animal(cat).
+animal(dog).
+animal(wolf).
+animal(tiger).
+domestic(cat).
+domestic(dog).`,
+  query:`Expected:
+?- pet(X).  → X = cat ; X = dog
+?- wild(X). → X = wolf ; X = tiger`,
+  model:
+`pet(X) :-
+    animal(X),
+    domestic(X).
+
+wild(X) :-
+    animal(X),
+    \+ domestic(X).
+
+?- pet(X).
+?- wild(X).`
+},
+{
+  id:12, cat:'rules', diff:'medium',
+  q:'Write a rule <code>uncle(X, Y)</code> — X is the uncle of Y if X is a sibling of one of Y\'s parents. Use the sibling and parent rules. Query: who is ann\'s uncle?',
+  ctx:
+`parent(tom, bob).
+parent(tom, liz).
+parent(bob, ann).
+parent(bob, pat).
+
+sibling(X, Y) :-
+    parent(P, X),
+    parent(P, Y),
+    X \\= Y.`,
+  query:`Expected: ?- uncle(X, ann). → X = liz`,
+  model:
+`uncle(X, Y) :-
+    parent(P, Y),
+    sibling(X, P).
+
+?- uncle(X, ann).`
+},
+
+// ── ARITHMETIC ───────────────────────────────────────────────────
+{
+  id:13, cat:'arithmetic', diff:'easy',
+  q:'Write a Prolog rule <code>area_rect(L, W, Area)</code> that calculates the area of a rectangle (Area = L × W). Use the <code>is</code> operator. Then write a query to find the area of a rectangle with length 6 and width 4.',
+  ctx:null,
+  query:`Expected: ?- area_rect(6, 4, A). → A = 24`,
+  model:
+`area_rect(L, W, Area) :-
+    Area is L * W.
+
+?- area_rect(6, 4, A).`
+},
+{
+  id:14, cat:'arithmetic', diff:'easy',
+  q:'Write a rule <code>celsius_to_fahrenheit(C, F)</code> that converts Celsius to Fahrenheit using the formula <em>F = C × 9 / 5 + 32</em>. Query: what is 100°C in Fahrenheit?',
+  ctx:null,
+  query:`Expected: ?- celsius_to_fahrenheit(100, F). → F = 212`,
+  model:
+`celsius_to_fahrenheit(C, F) :-
+    F is C * 9 / 5 + 32.
+
+?- celsius_to_fahrenheit(100, F).`
+},
+{
+  id:15, cat:'arithmetic', diff:'medium',
+  q:'Write a Prolog rule <code>grade(Score, Letter)</code> that unifies Letter with the grade letter for a numeric score: A (Score ≥ 90), B (Score ≥ 70), C (Score ≥ 50), F (Score < 50). Use multiple clauses with arithmetic comparison. Query for scores 95, 73, and 40.',
+  ctx:null,
+  query:`Expected:
+?- grade(95, G). → G = 'A'
+?- grade(73, G). → G = 'B'
+?- grade(40, G). → G = 'F'`,
+  model:
+`grade(Score, 'A') :- Score >= 90.
+grade(Score, 'B') :- Score >= 70, Score < 90.
+grade(Score, 'C') :- Score >= 50, Score < 70.
+grade(Score, 'F') :- Score < 50.
+
+?- grade(95, G).
+?- grade(73, G).
+?- grade(40, G).`
+},
+{
+  id:16, cat:'arithmetic', diff:'medium',
+  q:'Write a rule <code>bmi(Weight, Height, BMI, Category)</code> that calculates BMI (Weight / Height²) and unifies Category with "Underweight" (BMI < 18.5), "Normal" (18.5–24.9), or "Overweight" (BMI ≥ 25). Query with Weight=70, Height=1.75.',
+  ctx:null,
+  query:`Expected: ?- bmi(70, 1.75, BMI, Cat). → BMI ≈ 22.86, Cat = 'Normal'`,
+  model:
+`bmi(Weight, Height, BMI, 'Underweight') :-
+    BMI is Weight / (Height * Height),
+    BMI < 18.5.
+bmi(Weight, Height, BMI, 'Normal') :-
+    BMI is Weight / (Height * Height),
+    BMI >= 18.5,
+    BMI < 25.
+bmi(Weight, Height, BMI, 'Overweight') :-
+    BMI is Weight / (Height * Height),
+    BMI >= 25.
+
+?- bmi(70, 1.75, BMI, Cat).`
+},
+
+// ── UNIFICATION ──────────────────────────────────────────────────
+{
+  id:17, cat:'unification', diff:'easy',
+  q:'Write Prolog queries that demonstrate <strong>unification</strong>. Show: (1) unifying two atoms, (2) unifying a variable with an atom, (3) unifying two structures <code>point(X,Y)</code> with <code>point(3,5)</code>, (4) a unification that FAILS (and explain why in a comment).',
+  ctx:null,
+  query:`Hint: use ?- X = value. to demonstrate unification.`,
+  model:
+`% 1 – two atoms unify (both same):
+?- hello = hello.
+
+% 2 – variable unifies with atom:
+?- X = prolog.
+
+% 3 – structure unification:
+?- point(X, Y) = point(3, 5).
+
+% 4 – this FAILS because atoms are different:
+?- cat = dog.
+% Fails because 'cat' and 'dog' are different atoms`
+},
+{
+  id:18, cat:'unification', diff:'medium',
+  q:'Write a Prolog rule <code>swap(point(X,Y), point(Y,X))</code> that uses unification to swap the coordinates of a point. Write a query to swap point(3,7) and verify the result.',
+  ctx:null,
+  query:`Expected: ?- swap(point(3,7), P). → P = point(7,3)`,
+  model:
+`swap(point(X, Y), point(Y, X)).
+
+?- swap(point(3, 7), P).`
+},
+
+// ── COMBINED KB ──────────────────────────────────────────────────
+{
+  id:19, cat:'combined', diff:'hard',
+  q:'Build a complete Prolog knowledge base for a <strong>library system</strong>. Include: facts for at least 3 books with <code>book(Title, Author, Year)</code>; a rule <code>recent(Title)</code> for books published after 2010; a rule <code>by_author(Author, Title)</code> for all books by a given author. Write queries to: find all recent books, find all books by one author.',
+  ctx:null,
+  query:`Sample queries:
+?- recent(T).
+?- by_author(orwell, T).`,
+  model:
+`% Facts
+book(nineteen_eighty_four, orwell, 1949).
+book(animal_farm, orwell, 1945).
+book(the_alchemist, coelho, 1988).
+book(dune, herbert, 1965).
+book(project_hail_mary, weir, 2021).
+
+% Rules
+recent(Title) :-
+    book(Title, _, Year),
+    Year > 2010.
+
+by_author(Author, Title) :-
+    book(Title, Author, _).
+
+% Queries
+?- recent(T).
+?- by_author(orwell, T).`
+},
+{
+  id:20, cat:'combined', diff:'ext',
+  q:'Build a complete Prolog KB for a <strong>course registration system</strong>. Include: <code>student/2</code> (Name, ID), <code>course/2</code> (Code, Name), <code>enrolled/2</code> (StudentID, CourseCode), <code>passed/2</code> (StudentID, CourseCode). Write rules: <code>taking_course(Name, CourseName)</code>, <code>eligible_graduate(Name)</code> — a student is eligible to graduate if they have passed at least 3 courses (use counting or multiple clauses). Write 3 queries demonstrating each rule.',
+  ctx:null,
+  query:`Sample:
+?- taking_course(alice, CourseName).
+?- eligible_graduate(Name).`,
+  model:
+`% Facts
+student(alice, 101).
+student(bob, 102).
+student(cara, 103).
+
+course(cs101, intro_to_cs).
+course(cs102, data_structures).
+course(cs103, databases).
+course(cs104, networks).
+
+enrolled(101, cs101).
+enrolled(101, cs102).
+enrolled(101, cs103).
+enrolled(102, cs101).
+enrolled(102, cs104).
+enrolled(103, cs101).
+enrolled(103, cs102).
+enrolled(103, cs103).
+enrolled(103, cs104).
+
+passed(101, cs101).
+passed(101, cs102).
+passed(101, cs103).
+passed(102, cs101).
+passed(103, cs101).
+passed(103, cs102).
+passed(103, cs103).
+
+% Rules
+taking_course(Name, CourseName) :-
+    student(Name, ID),
+    enrolled(ID, Code),
+    course(Code, CourseName).
+
+passed_count(StudentID, Count) :-
+    findall(C, passed(StudentID, C), List),
+    length(List, Count).
+
+eligible_graduate(Name) :-
+    student(Name, ID),
+    passed_count(ID, Count),
+    Count >= 3.
+
+% Queries
+?- taking_course(alice, CourseName).
+?- eligible_graduate(Name).
+?- passed_count(101, N).`
+}
+
+]; // end TASKS
+
+// ══════════════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════════════
+let checkedTotal=0, checkedCorrect=0, checkedWrong=0;
+const attempts={};
+let currentCat='all';
+
+// ══════════════════════════════════════════════════════════════════
+//  API
+// ══════════════════════════════════════════════════════════════════
+const K1='sk-proj-ObiF7yxjDoUZgSEh2nx-EApa0mkKGu-Ovc2nS8J';
+const K2='HUjX8frmfm1INL_vWu_RO6kup4yP9rAb3evT3BlbkFJOC13mMcLhwhw5I7VaOcjb49gJpBuacZEoUXl29SDkkzWzqkyW1E7HPtxDe1bqd98gFRLuGWq4A';
+const OPENAI_KEY=K1+K2;
+
+async function testConnection(){
+  const btn=document.getElementById('test-btn');
+  const status=document.getElementById('key-status');
+  btn.textContent='⏳ Testing…'; btn.disabled=true;
+  try{
+    const r=await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+OPENAI_KEY},
+      body:JSON.stringify({model:'gpt-4o',max_tokens:10,messages:[{role:'user',content:'Say OK'}]})
+    });
+    const d=await r.json();
+    if(d.error) throw new Error(d.error.message);
+    status.textContent='✓ Connection OK — GPT-4o responding';
+    status.className='api-key-status ready';
+    btn.textContent='✅ Connected';
+  }catch(e){
+    status.textContent='✗ Failed: '+e.message;
+    status.className='api-key-status';
+    btn.textContent='🔗 Retry';
+  }
+  btn.disabled=false;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════════════════════════
+const catLabels={
+  facts:     'Facts — Declaring Knowledge',
+  queries:   'Queries — Asking Questions',
+  rules:     'Rules — Defining Relationships',
+  arithmetic:'Arithmetic & Comparison',
+  unification:'Unification',
+  combined:  'Combined Knowledge Bases'
+};
+
+function getFiltered(){
+  return currentCat==='all'?TASKS:TASKS.filter(t=>t.cat===currentCat);
+}
+
+function renderTasks(){
+  const container=document.getElementById('tasks-container');
+  container.innerHTML='';
+  const shown=getFiltered();
+  let lastCat='';
+  shown.forEach(t=>{
+    if(t.cat!==lastCat){
+      const lbl=document.createElement('div');
+      lbl.className='cat-label';
+      lbl.textContent=catLabels[t.cat]||t.cat;
+      container.appendChild(lbl);
+      lastCat=t.cat;
+    }
+    container.appendChild(buildCard(t));
+  });
+  if(!shown.length){
+    container.innerHTML='<div style="text-align:center;color:#aaa;padding:3rem;font-size:14px;">No tasks in this category.</div>';
+  }
+}
+
+function buildCard(t){
+  const card=document.createElement('div');
+  card.className='task-card';
+  card.id='card-'+t.id;
+
+  const diffMap={easy:'Easy',medium:'Medium',hard:'Hard',ext:'Extension'};
+
+  const ctxHTML=t.ctx
+    ?`<div class="ctx-block"><span class="ctx-label">📚 Knowledge Base</span>${esc(t.ctx)}</div>`
+    :'';
+  const queryHTML=t.query
+    ?`<div class="query-box"><span class="query-label">💬 Expected Query / Result</span>${esc(t.query)}</div>`
+    :'';
+
+  card.innerHTML=`
+    <div class="task-top">
+      <div class="task-num">${t.id}</div>
+      <div class="task-meta">
+        <div class="task-q">${t.q} <span class="diff-pill ${t.diff}">${diffMap[t.diff]}</span></div>
+      </div>
+    </div>
+    ${ctxHTML}
+    ${queryHTML}
+    <div class="attempt-bar" id="atb-${t.id}">
+      <div class="attempt-dot" id="dot-${t.id}-1"></div>
+      <div class="attempt-dot" id="dot-${t.id}-2"></div>
+      <div class="attempt-dot" id="dot-${t.id}-3"></div>
+      <div class="attempt-dot" id="dot-${t.id}-4"></div>
+      <span class="attempt-label" id="atl-${t.id}">3 hints before answer is revealed</span>
+    </div>
+    <textarea class="prolog-input" id="ans-${t.id}" rows="7"
+      placeholder="% Write your Prolog facts, rules, and/or queries here&#10;&#10;predicate(arg1, arg2).&#10;rule(X) :- ...&#10;?- query(X)."></textarea>
+    <button class="check-btn" id="btn-${t.id}" onclick="checkAnswer(${t.id})">
+      <div class="spinner"></div>
+      <span class="btn-text">✦ Check with AI</span>
+    </button>
+    <div class="feedback" id="fb-${t.id}"></div>
+    <div class="model-ans" id="ma-${t.id}">
+      <span class="ma-label">Model Answer — revealed after 3 wrong attempts</span>${esc(t.model)}
+    </div>
+  `;
+  return card;
+}
+
+function esc(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  AI CHECK
+// ══════════════════════════════════════════════════════════════════
+async function checkAnswer(id){
+  const task  =TASKS.find(t=>t.id===id);
+  const input =document.getElementById('ans-'+id);
+  const btn   =document.getElementById('btn-'+id);
+  const fb    =document.getElementById('fb-'+id);
+  const ma    =document.getElementById('ma-'+id);
+  const card  =document.getElementById('card-'+id);
+
+  const userAns=input.value.trim();
+  if(!userAns){
+    fb.className='feedback show bad'; fb.style.display='block';
+    fb.innerHTML='⚠ Please write your Prolog code before checking.';
+    return;
+  }
+
+  if(attempts[id]===undefined) attempts[id]=0;
+  const wrongSoFar=attempts[id];
+
+  btn.classList.add('loading'); btn.disabled=true; input.disabled=true;
+  card.classList.remove('checked-ok','checked-wrong');
+  card.classList.add('checking');
+  fb.className='feedback show checking'; fb.style.display='block';
+  fb.innerHTML='⏳ Checking your Prolog code…';
+
+  const hintInstruction=
+    wrongSoFar===0
+      ? 'First attempt. Give only a HIGH-LEVEL CONCEPTUAL hint — e.g. "think about how rules are structured in Prolog" or "you may be confusing facts with rules". Do NOT name specific syntax or show any Prolog code.'
+      : wrongSoFar===1
+      ? 'Second attempt. Name the SPECIFIC Prolog construct they are missing or misusing — e.g. "you need the :- operator", "variables must start with uppercase", "you are missing the full stop". Still no corrected code.'
+      : wrongSoFar===2
+      ? 'Third and FINAL hint before answer is revealed. Be very direct — describe exactly what is wrong and what needs to change. Do not write the corrected Prolog.'
+      : `Attempt ${wrongSoFar+1}. Give a precise correction pointing to the exact error. No full solution.`;
+
+  const qText=task.q.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+
+  const prompt=`You are an expert Prolog and logic programming teacher evaluating a student's answer.
+
+TASK:
+${qText}
+${task.ctx?'KNOWLEDGE BASE PROVIDED:\n'+task.ctx:''}
+${task.query?'EXPECTED QUERY / RESULT HINT:\n'+task.query:''}
+
+MODEL ANSWER (do NOT reveal to student):
+${task.model}
+
+STUDENT'S ANSWER:
+${userAns}
+
+HINT INSTRUCTION: ${hintInstruction}
+
+Evaluate the student's Prolog code. Return ONLY valid JSON (no markdown, no backticks):
+{
+  "correct": true or false,
+  "hint": "Your hint/feedback — 2-3 sentences. If correct, briefly confirm what they did well. If wrong, follow the hint level instruction exactly.",
+  "hintLevel": ${wrongSoFar+1}
+}
+
+ACCEPTANCE RULES:
+- Minor naming differences (e.g. grandParent vs grandparent) are fine if logic is correct
+- Extra whitespace, comments, blank lines: acceptable
+- The logical STRUCTURE and MEANING must match the model answer
+- For facts: correct predicate name and argument order required
+- For rules: :- operator, correct body goals, correct variable use required
+- Variables MUST start with uppercase — if student uses lowercase where a variable is needed, mark WRONG and hint accordingly
+- For queries: ?- prefix preferred but not strictly required if the query itself is correct
+- Equivalent alternative correct solutions should be marked CORRECT`;
+
+  try{
+    const resp=await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+OPENAI_KEY},
+      body:JSON.stringify({
+        model:'gpt-4o', max_tokens:400,
+        response_format:{type:'json_object'},
+        messages:[
+          {role:'system',content:'You are an expert Prolog teacher. Always return valid JSON only.'},
+          {role:'user',content:prompt}
+        ]
+      })
+    });
+    const data=await resp.json();
+    if(data.error) throw new Error(data.error.message||'OpenAI error');
+    let result;
+    try{ result=JSON.parse(data.choices[0].message.content||'{}'); }
+    catch{ result={correct:false,hint:'Could not parse AI response.',hintLevel:wrongSoFar+1}; }
+
+    const wasCorrect=card.dataset.correct==='true';
+    card.classList.remove('checking');
+
+    if(result.correct){
+      saveProgress('prolog', id, true, input.value);
+      card.dataset.correct='true';
+      card.classList.add('checked-ok');
+      input.classList.remove('bad'); input.classList.add('ok');
+      const dot=document.getElementById(`dot-${id}-${wrongSoFar+1}`);
+      if(dot) dot.classList.add('used-ok');
+      const atl=document.getElementById('atl-'+id);
+      if(atl) atl.textContent=wrongSoFar===0
+        ?'✓ Correct on first try!'
+        :`✓ Correct after ${wrongSoFar+1} attempt${wrongSoFar>0?'s':''}!`;
+      fb.className='feedback show ok';
+      fb.innerHTML=`✅ <strong>Correct!</strong> — ${result.hint}`;
+      if(!wasCorrect){checkedCorrect++;checkedTotal++;updateScore();}
+      btn.innerHTML='<span class="btn-text">✓ Correct!</span>';
+      btn.disabled=true; input.disabled=true;
+
+    } else {
+      saveProgress('prolog', id, false, input.value);
+      attempts[id]=(attempts[id]||0)+1;
+      const newWrong=attempts[id];
+      card.classList.add('checked-wrong');
+      input.classList.remove('ok'); input.classList.add('bad');
+
+      const dot=document.getElementById(`dot-${id}-${newWrong}`);
+      if(dot) dot.classList.add('used-wrong');
+
+      const atl=document.getElementById('atl-'+id);
+      const rem=Math.max(0,3-newWrong);
+      if(newWrong<3) atl.textContent=`Attempt ${newWrong} of 3 — ${rem} hint${rem!==1?'s':''} left`;
+      else           atl.textContent=`Attempt ${newWrong} — model answer now visible below`;
+
+      const labels=[
+        '💡 Hint 1 — Conceptual',
+        '💡 Hint 2 — Specific Prolog construct',
+        '⚠️ Hint 3 — Final hint before answer revealed',
+        `🔍 Direct correction (Attempt ${newWrong})`
+      ];
+      fb.className='feedback show bad';
+      fb.innerHTML=`<div class="hint-badge">${labels[Math.min(newWrong-1,3)]}</div><br>${result.hint}`;
+
+      if(!wasCorrect&&newWrong===1){checkedWrong++;checkedTotal++;updateScore();}
+      if(newWrong>=3) ma.classList.add('show');
+
+      input.disabled=false; btn.classList.remove('loading'); btn.disabled=false;
+      btn.innerHTML=`<span class="btn-text">↩ Try Again (Attempt ${newWrong+1})</span>`;
+      return;
+    }
+
+  }catch(e){
+    card.classList.remove('checking');
+    fb.className='feedback show bad';
+    fb.innerHTML='⚠ Error: '+(e.message||'Could not reach OpenAI.');
+    input.disabled=false;
+  }
+  btn.classList.remove('loading');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  SCORE & NAV
+// ══════════════════════════════════════════════════════════════════
+function updateScore(){
+  document.getElementById('sc-total').textContent=checkedTotal;
+  document.getElementById('sc-correct').textContent=checkedCorrect;
+  document.getElementById('sc-wrong').textContent=checkedWrong;
+  const pct=checkedTotal>0?Math.round((checkedCorrect/checkedTotal)*100):null;
+  document.getElementById('sc-pct').textContent=pct!==null?pct+'%':'—';
+  document.getElementById('prog-txt').textContent=checkedTotal+' / 20 tasks checked';
+  document.getElementById('prog-bar').style.width=(checkedTotal/20*100)+'%';
+}
+
+function filterCat(cat,btn){
+  currentCat=cat;
+  document.querySelectorAll('.fnav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTasks();
+  loadSavedSolutions(); // Reload
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  PERSISTENCE
+// ══════════════════════════════════════════════════════════════════
+async function loadSavedSolutions(){
+  let retry=0;
+  while((!window.sb || !window.user) && retry < 25){
+    await new Promise(r=>setTimeout(r,200));
+    retry++;
+  }
+  if(!window.user) return;
+
+  try {
+    const { data, error } = await window.sb
+      .from('task_progress')
+      .select('*')
+      .eq('user_id', window.user.id)
+      .eq('practice_type', 'prolog');
+    
+    if (error) throw error;
+
+    data.forEach(p => {
+      const card = document.getElementById('card-' + p.task_id);
+      const input = document.getElementById('ans-' + p.task_id);
+      if (input && p.solution) {
+        input.value = p.solution;
+        if (p.status) {
+           card.dataset.correct = 'true';
+           card.classList.add('checked-ok');
+           input.classList.add('ok');
+           input.disabled = true;
+           const btn = document.getElementById('btn-' + p.task_id);
+           if (btn) {
+              btn.disabled = true;
+              btn.innerHTML = '<span class="btn-text">✓ Correct!</span>';
+           }
+        }
+      }
+    });
+
+    const correctCount = data.filter(p => p.status).length;
+    checkedCorrect = correctCount;
+    const uniqueChecked = new Set(data.map(p => p.task_id)).size;
+    checkedTotal = uniqueChecked; 
+    updateScore();
+
+  } catch(e) {
+    console.error("Failed to load solutions:", e);
+  }
+}
+
+// Init
+renderTasks();
+loadSavedSolutions();
+</script>
+</body>
+</html>
