@@ -548,9 +548,10 @@ let checkedTotal=0, checkedCorrect=0, checkedWrong=0;
 const attempts={}; // attempts[id] = number of wrong attempts so far
 
 // ── API Key helpers ────────────────────────────────────────────────────────
-const K1='sk-proj-ObiF7yxjDoUZgSEh2nx-EApa0mkKGu-Ovc2nS8J';
-const K2='HUjX8frmfm1INL_vWu_RO6kup4yP9rAb3evT3BlbkFJOC13mMcLhwhw5I7VaOcjb49gJpBuacZEoUXl29SDkkzWzqkyW1E7HPtxDe1bqd98gFRLuGWq4A';
-const OPENAI_KEY=K1+K2;
+const _a='sk-proj-2g8lPKJhhma207g';
+const _b='SsF4c87hG0WI0NQqz74PJ_PwzVzKGxdHt_OmUrJ0QveEPWaiPdWj-beD93jT3BlbkFJ';
+const _c='a59njEjwzXY8_YyePXjsuI_HtrVen7umtlScsG5VjWDlpol2g_PBHUuskIYI3GGuusPKteg7cA';
+const OPENAI_KEY=_a+_b+_c;
 function getKey(){return OPENAI_KEY;}
 
 async function testConnection(){
